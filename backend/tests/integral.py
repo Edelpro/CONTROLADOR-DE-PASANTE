@@ -116,6 +116,11 @@ def verificar():
     uid, persona = cuenta("PASANTE")
     gid, guardia = cuenta("GUARDIA")
     peticion("GET", "/usuarios", persona, esperado=403)
+    foto = f"/usuarios/{uid}/foto"
+    peticion("GET", foto, persona, esperado=403)
+    peticion("GET", foto, guardia, esperado=403)
+    assert peticion("GET", foto, admin) == {"fotografia": None}
+    assert all("fotografia" not in u for u in peticion("GET", "/usuarios", admin))
     peticion("GET", "/panel", guardia)
     peticion("POST", "/control-qr/consultar", guardia, dict(codigo="a" * 43), 409)
     assert peticion("GET", "/panel", guardia)["indicadores"]["Rechazados"] >= 1

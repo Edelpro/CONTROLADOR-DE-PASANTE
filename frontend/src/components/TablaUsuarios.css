@@ -29,7 +29,6 @@
 .tabla-usuarios th{font-size:12px;color:#61766e;background:#f3f7f5;position:sticky;top:0;z-index:1;padding:12px 10px}
 .tabla-usuarios td{border-top:1px solid #e4eeec;padding:13px 10px;vertical-align:middle}
 .tabla-persona{display:flex;gap:9px;align-items:center;min-width:160px}
-.tabla-iniciales{display:grid;place-items:center;background:#E4EEEC;color:#294C40;flex:none;width:36px;height:36px;border-radius:50%;font-weight:700;font-size:12px}
 .tabla-persona strong{display:block;font-size:12px;color:#294C40;line-height:1.35}
 .tabla-persona small{display:block;font-size:11px;color:#61766e;overflow-wrap:anywhere;margin-top:3px}
 .tabla-rol,.tabla-estado{display:inline-block;font-size:11px;font-weight:600;padding:5px 7px;border-radius:7px;white-space:nowrap;background:#E4EEEC;color:#294C40}
@@ -38,7 +37,7 @@
 .tabla-mensaje{text-align:center;color:#61766e;font-size:14px;margin:15px 0}
 .tabla-total{color:#61766e;font-size:12px;text-align:right;margin:0}
 @media(min-width:1240px){.usuarios-workspace{grid-template-columns:minmax(0,0.94fr) minmax(0,1.06fr)}}
-@media(max-width:600px){.usuarios-workspace .usuario-card,.tabla-usuarios{padding:18px;border-radius:16px}.tabla-usuarios th,.tabla-usuarios td{padding:9px 7px}.tabla-iniciales{display:none}.tabla-persona{min-width:130px}}
+@media(max-width:600px){.usuarios-workspace .usuario-card,.tabla-usuarios{padding:18px;border-radius:16px}.tabla-usuarios th,.tabla-usuarios td{padding:9px 7px}.tabla-persona{min-width:130px}}
 
 .usuarios-workspace .usuario-seccion{width:100%;align-items:stretch;grid-area:auto}
 .usuarios-workspace .usuario-seccion label{width:100%}

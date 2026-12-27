@@ -77,7 +77,19 @@
   border-radius: 14px;
 }
 
-.pasante-avatar {
+.persona-ficha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.persona-ficha > div,
+.pasante-identidad > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.foto-directorio.pasante-avatar {
   flex-shrink: 0;
   width: 60px;
   height: 60px;

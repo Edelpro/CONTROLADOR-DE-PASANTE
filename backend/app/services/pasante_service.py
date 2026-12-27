@@ -120,6 +120,7 @@ def listar_pasantes(db: Session):
             "cedula": usuario.cedula,
             "nombres": usuario.nombres,
             "apellidos": usuario.apellidos,
+            "tiene_foto": bool(usuario.fotografia),
             "correo": usuario.correo
         })
 

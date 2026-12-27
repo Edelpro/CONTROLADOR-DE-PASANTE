@@ -1,4 +1,5 @@
 import Administrar from './Administrar'
+import FotoUsuario from './FotoUsuario'
 import { useEffect, useMemo, useState } from 'react'
 import { listarUsuarios } from '../services/usuarioService'
 import type { UsuarioListado } from '../services/usuarioService'
@@ -84,7 +85,7 @@ export default function TablaUsuarios({ token, revision }: { token: string; revi
                 {visibles.slice(pagina*12,pagina*12+12).map(u => <tr key={u.id_usuario}>
                   <td data-titulo="Usuario">
                     <div className="tabla-persona">
-                      <span className="tabla-iniciales" aria-hidden="true">{u.nombres[0]}{u.apellidos[0]}</span>
+                      <FotoUsuario persona={u} token={token} className="tabla-iniciales" />
                       <div><strong>{u.nombres} {u.apellidos}</strong><small>{u.cedula}</small><small>{u.correo}</small></div>
                     </div>
                   </td>

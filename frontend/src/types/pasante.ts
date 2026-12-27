@@ -22,6 +22,7 @@ export interface PasanteRespuesta extends PasanteCrear {
 }
 
 export interface PasanteListado extends PasanteRespuesta {
+  tiene_foto: boolean
   cedula: string
   nombres: string
   apellidos: string

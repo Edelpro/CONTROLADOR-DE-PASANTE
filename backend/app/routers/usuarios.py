@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import requerir_administrador
 from app.models.usuario import Usuario
+from app.models.rol import Rol
 
 from app.schemas.usuario import (
     UsuarioRegistro,
@@ -44,3 +46,22 @@ def consultar_usuarios(
     administrador: Usuario = Depends(requerir_administrador)
 ):
     return listar_usuarios(db)
+
+
+# El directorio solo anuncia la disponibilidad. La imagen se consulta al mostrar
+# la ficha o una fila visible, con los mismos permisos que la lista de usuarios.
+@router.get("/{id_usuario}/foto")
+def consultar_foto(
+    id_usuario: int,
+    db: Session = Depends(get_db),
+    administrador: Usuario = Depends(requerir_administrador),
+):
+    fila = db.execute(
+        select(Usuario.fotografia)
+        .join(Rol, Usuario.id_rol == Rol.id_rol)
+        .where(Usuario.id_usuario == id_usuario, Rol.nombre.in_(["PASANTE", "GUARDIA"]))
+    ).first()
+    if fila is None:
+        raise HTTPException(404, "La cuenta no está en el directorio.")
+    foto = fila.fotografia or ""
+    return {"fotografia": foto if foto.startswith(("data:image/jpeg;base64,", "data:image/png;base64,")) else None}

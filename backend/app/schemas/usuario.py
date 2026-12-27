@@ -122,4 +122,5 @@ class UsuarioListado(BaseModel):
     apellidos: str
     correo: EmailStr
     rol: Literal["PASANTE", "GUARDIA"]
+    tiene_foto: bool
     activo: bool

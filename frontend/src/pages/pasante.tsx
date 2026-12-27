@@ -1,5 +1,6 @@
 import CredencialQR from '../components/CredencialQR'
 import Administrar from '../components/Administrar'
+import FotoUsuario from '../components/FotoUsuario'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -177,10 +178,7 @@ export default function Pasante({ token }: { token: string }) {
           {usuario && (
             <div className="pasante-identidad">
 
-              <div className="pasante-avatar">
-                {usuario.nombres[0]}
-                {usuario.apellidos[0]}
-              </div>
+              <FotoUsuario persona={usuario} token={token} className="pasante-avatar" />
 
               <div>
                 <strong>
@@ -356,9 +354,14 @@ export default function Pasante({ token }: { token: string }) {
                   <tr key={p.id_pasante}>
 
                     <td data-titulo="Pasante">
-                      <strong>{p.nombres} {p.apellidos}</strong>
-                      <small>{p.cedula}</small>
-                      <small>{p.universidad}</small>
+                      <div className="persona-ficha">
+                        <FotoUsuario persona={p} token={token} className="foto-ficha" />
+                        <div>
+                          <strong>{p.nombres} {p.apellidos}</strong>
+                          <small>{p.cedula}</small>
+                          <small>{p.universidad}</small>
+                        </div>
+                      </div>
                     </td>
 
                     <td data-titulo="Carrera">{p.carrera}</td>

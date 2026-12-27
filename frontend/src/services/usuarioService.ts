@@ -2,6 +2,7 @@ import { api } from './api'
 
 export type UsuarioListado = {
   id_usuario: number
+  tiene_foto: boolean
   cedula: string
   nombres: string
   apellidos: string

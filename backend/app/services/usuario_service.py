@@ -105,6 +105,7 @@ def listar_usuarios(db: Session):
             Usuario.apellidos,
             Usuario.correo,
             Rol.nombre.label("rol"),
+            Usuario.fotografia.is_not(None).label("tiene_foto"),
             Usuario.activo
         )
         .join(Rol, Usuario.id_rol == Rol.id_rol)

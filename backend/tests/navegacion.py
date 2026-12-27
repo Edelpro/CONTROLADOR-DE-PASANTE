@@ -46,7 +46,7 @@ with motor.begin() as c:
 from app.core.validaciones import validar_cedula_ecuatoriana
 
 
-def preparar(rol):
+def preparar(rol, con_ficha=True):
     with motor.begin() as c:
         for _ in range(300):
             try:
@@ -64,7 +64,7 @@ def preparar(rol):
             SELECT id_rol,:doc,'Docencia','Ensayo',:correo,:doc,:h,true FROM roles WHERE nombre=:rol RETURNING id_usuario"""),
             dict(doc=doc, correo=doc + "@example.org", h=generar_hash(clave), rol=rol),
         ).scalar_one()
-        if rol == "PASANTE":
+        if rol == "PASANTE" and con_ficha:
             pid = c.execute(
                 text("""INSERT INTO pasantes(id_usuario,universidad,carrera,servicio,fecha_inicio,fecha_fin,estado_academico)
                 VALUES(:uid,'Ensayo','Enfermería','Ensayo',(CURRENT_DATE-3),CURRENT_DATE+40,'ACTIVO') RETURNING id_pasante"""),
@@ -80,6 +80,7 @@ def preparar(rol):
 
 guardia = preparar("GUARDIA")
 persona = preparar("PASANTE")
+pendiente = preparar("PASANTE", con_ficha=False)
 s = socket.socket()
 s.bind(("127.0.0.1", 0))
 puerto = s.getsockname()[1]
@@ -95,6 +96,7 @@ r = subprocess.run(
         **os.environ,
         "TEST_GUARD": guardia,
         "TEST_PERSON": persona,
+        "TEST_PENDING": pendiente,
         "TEST_ACCOUNT": alias,
         "TEST_LOGIN": clave,
         "TEST_ORIGIN": "http://127.0.0.1:" + str(puerto),

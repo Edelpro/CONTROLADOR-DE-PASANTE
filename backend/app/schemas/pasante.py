@@ -80,6 +80,7 @@ class PasanteRespuesta(PasanteBase):
 
 # Listado con información personal y académica
 class PasanteListado(PasanteRespuesta):
+    tiene_foto: bool
 
     cedula: str
     nombres: str

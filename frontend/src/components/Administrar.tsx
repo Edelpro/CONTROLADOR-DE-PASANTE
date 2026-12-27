@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../services/api'
+import FotoUsuario from './FotoUsuario'
 import type { UsuarioListado } from '../services/usuarioService'
 import type { PasanteListado } from '../types/pasante'
 import type { TipoTurno } from '../types/horario'
@@ -159,7 +160,11 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                     }}
                   />
                 </label>
-                {foto && <img width={86} src={foto} alt="Nueva foto" />}
+                {foto ? (
+                  <img width={86} src={foto} alt="Nueva foto" />
+                ) : cuenta.tiene_foto && (
+                  <FotoUsuario persona={cuenta} token={token} className="foto-edicion" />
+                )}
               </>
             )}
             {ficha && (

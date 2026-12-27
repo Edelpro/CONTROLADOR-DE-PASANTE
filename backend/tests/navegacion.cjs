@@ -2,6 +2,16 @@ const {
   chromium,
 } = require('playwright')
 const path = require('path')
+// Verifica la imagen recibida al volver a consultar la API, no solo la previsualización local.
+async function verificarFoto(contenedor) {
+  const foto = contenedor.locator('.foto-directorio img')
+  await foto.waitFor({state:'visible'})
+  await foto.evaluate(img => img.decode())
+  if (!(await foto.evaluate(img => img.naturalWidth === 40 && img.src.startsWith('data:image/jpeg;base64,')))) {
+    throw Error('La foto guardada no se recuperó desde el directorio')
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({
     executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -78,23 +88,27 @@ async function run() {
           // Una cuenta puede cambiar de correo sin reemplazar la foto ni la contraseña.
           const directorio = p.locator('.tabla-usuarios')
           const filtro = directorio.locator('input[type=search]')
-          for (const [doc, conFoto] of [[process.env.TEST_PERSON, true], [process.env.TEST_GUARD, false]]) {
+          for (const [doc, conFoto] of [[process.env.TEST_PERSON, true], [process.env.TEST_PENDING, true], [process.env.TEST_GUARD, false]]) {
             await filtro.fill(doc)
             const fila = directorio.locator('tbody tr').filter({ hasText: doc })
             await fila.getByRole('button', { name: 'Editar', exact: true }).click()
             const modal = p.locator('dialog[open]')
             const correo = 'docencia' + width + '.' + doc + '@example.org'
             await modal.locator('input[name=correo]').fill(correo)
+            if (doc === process.env.TEST_PENDING) await modal.locator('input[name=nombres]').fill('Pendiente')
             if (conFoto) {
               const png = await p.evaluate(() => {
                 const imagen = document.createElement('canvas')
                 imagen.width = imagen.height = 40
+                const ctx = imagen.getContext('2d')
+                ctx.fillStyle = '#007746'
+                ctx.fillRect(0, 0, 40, 40)
                 return imagen.toDataURL('image/png').split(',')[1]
               })
               await modal.locator('input[type=file]').setInputFiles({
                 name: 'ensayo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
               })
-              await modal.locator('img').waitFor()
+              await modal.getByAltText('Nueva foto').waitFor()
             }
             p.once('dialog', d => d.accept())
             const [respuesta] = await Promise.all([
@@ -107,8 +121,23 @@ async function run() {
                 Boolean(datos.fotografia) !== conFoto) throw Error('Campos de edición incorrectos')
             await modal.waitFor({ state: 'detached' })
             await fila.getByText(correo, { exact: true }).waitFor()
+            if (conFoto) {
+              await verificarFoto(fila)
+              await fila.getByRole('button', { name: 'Editar', exact: true }).click()
+              await verificarFoto(modal)
+              await modal.getByRole('button', { name: 'Cancelar' }).click()
+            }
           }
           console.log(width, 'Edición de pasante con foto y guardia sin foto OK')
+        }
+        if (section === 'Pasantes') {
+          const selector = p.locator('select[name=id_usuario]')
+          const opcion = selector.locator('option').filter({ hasText: 'PENDIENTE ENSAYO' })
+          await opcion.waitFor({state:'attached'})
+          await selector.selectOption(await opcion.getAttribute('value'))
+          await verificarFoto(p.locator('.pasante-identidad'))
+          await verificarFoto(p.locator('.pasante-tabla tbody tr').filter({hasText:process.env.TEST_PERSON}))
+          console.log(width, 'Foto recuperada en la ficha pendiente y en el directorio académico OK')
         }
         if (section === 'Horarios') {
           for (const nombre of ['Día', 'Mes', 'Semana']) {
