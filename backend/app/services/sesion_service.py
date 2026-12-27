@@ -8,7 +8,7 @@ from app.core.tokens import (
     calcular_expiracion
 )
 from datetime import datetime, timezone
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 
 
@@ -77,3 +77,12 @@ def cerrar_sesion(db: Session, token: str):
     db.commit()
 
     return True
+
+
+# Revoca las sesiones de la cuenta para que el siguiente acceso utilice sus permisos actuales.
+def invalidar(db: Session, id_usuario: int):
+    db.execute(
+        update(Sesion)
+        .where(Sesion.id_usuario == id_usuario, Sesion.activa.is_(True))
+        .values(activa=False, fecha_cierre=datetime.now(timezone.utc))
+    )

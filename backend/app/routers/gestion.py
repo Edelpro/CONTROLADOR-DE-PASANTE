@@ -1,9 +1,9 @@
-from datetime import datetime, time, timezone
+from datetime import datetime, time
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
-from sqlalchemy import select, text, update
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db
@@ -12,7 +12,6 @@ from app.core.seguridad import generar_hash
 from app.models.horario import Horario
 from app.models.pasante import Pasante
 from app.models.rol import Rol
-from app.models.sesion import Sesion
 from app.models.tipo_turno import TipoTurno
 from app.models.usuario import Usuario
 from app.schemas.horario import HorarioCrear, HorarioRespuesta, TipoTurnoRespuesta
@@ -20,6 +19,7 @@ from app.schemas.pasante import PasanteBase
 from app.services.asistencia_service import auditar
 from app.services.foto import foto_segura
 from app.services.horario_service import ECUADOR, registrar_horario, versionar
+from app.services.sesion_service import invalidar
 
 router = APIRouter(tags=["Administración"])
 
@@ -41,15 +41,6 @@ class Edicion(Datos):
 class Cambio(Datos):
     actual: SecretStr
     nueva: SecretStr = Field(min_length=8, max_length=128)
-
-
-# Revoca las sesiones de la cuenta para que el siguiente acceso utilice sus permisos actuales.
-def invalidar(db, id):
-    db.execute(
-        update(Sesion)
-        .where(Sesion.id_usuario == id, Sesion.activa.is_(True))
-        .values(activa=False, fecha_cierre=datetime.now(timezone.utc))
-    )
 
 
 def guardar(db):

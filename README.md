@@ -54,6 +54,18 @@ npm.cmd run lint
 
 5. Inicia el servidor con las instrucciones locales. Revisa la zona horaria y el catálogo desde Horarios antes de publicar.
 
+## Acceso de Docencia en el servidor
+
+Desde la carpeta del proyecto, abre **Administrar-Docencia.cmd** en Windows. Comprueba el nombre de la base y el estado del administrador. El programa utiliza la conexión de backend/.env. Restringe el acceso a esa carpeta y a la consola al personal autorizado para administrar PostgreSQL.
+
+- **1. Recuperar acceso.** Para una cuenta existente y activa introduce su alias o cédula y el correo registrado. Escribe RESTABLECER y define la nueva contraseña dos veces. La operación cierra las sesiones anteriores y elimina el bloqueo temporal. Queda registrada en Auditoría.
+- **2. Crear primer administrador.** Disponible solo en instalaciones sin administrador. Un administrador inactivo también impide crear otro. Revisa esas bajas con el responsable de PostgreSQL.
+- **3. Completar roles.** Ejecuta database/roles.sql sobre el esquema existente. Agrega únicamente los roles ausentes y conserva los que estén desactivados. Vuelve a abrir el menú después de completar el catálogo.
+
+El menú es local. El formulario web de Usuarios requiere una sesión de administrador y solo permite altas de GUARDIA y PASANTE. Las contraseñas se introducen de forma oculta en la consola. Evita guardarlas en archivos SQL o incluirlas en el repositorio.
+
+Para consultar el estado desde PowerShell sin modificar datos, abre backend y ejecuta `.\.venv\Scripts\python.exe crear_admin.py --estado`.
+
 ## Organización del código
 
 - [La API](backend/app/main.py) registra las rutas de cada módulo. Los servicios calculan jornadas, horarios y reportes. Los cambios de estructura se versionan en [backend/migrations](backend/migrations).
