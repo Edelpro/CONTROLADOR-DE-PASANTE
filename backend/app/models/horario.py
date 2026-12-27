@@ -24,6 +24,8 @@ from app.models.pasante import Pasante
 from app.models.tipo_turno import TipoTurno
 
 
+# Asignación de un turno a un pasante en fechas concretas. Las marcas y los ajustes se vinculan
+# a esta jornada por su identificador.
 class Horario(Base):
 
     __tablename__ = "horarios"

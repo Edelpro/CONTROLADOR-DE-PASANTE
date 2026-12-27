@@ -20,6 +20,8 @@ router = APIRouter(
 
 
 # Registrar usuarios
+# La sesión determina quién realiza el alta. El identificador del administrador se envía al
+# servicio para registrar la autoría.
 @router.post(
     "",
     response_model=UsuarioRespuesta,

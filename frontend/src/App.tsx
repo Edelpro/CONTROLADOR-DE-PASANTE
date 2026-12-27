@@ -4,6 +4,10 @@ import { roles } from './services/roles'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 
+/**
+ * Mantiene la sesión en memoria. La fecha de expiración y el aviso de la API devuelven al usuario al
+ * acceso, incluso si dejó la pestaña abierta.
+ */
 export default function App(){
   const [session,setSession]=useState<Session|null>(null)
   function enter(s:Session){setSession(s);history.replaceState(null,'','#'+roles[s.profile.rol].route)}

@@ -110,6 +110,8 @@ export default function Horarios({ token }: { token: string }) {
       setError('')
 
       try {
+        // Una guardia puede cruzar el límite del mes. Se consultan los meses vecinos y se conserva
+        // una sola copia de cada horario.
         const [p, t, h] = await Promise.all([
           listarPasantes(token),
           listarTiposTurno(token),
@@ -241,6 +243,10 @@ export default function Horarios({ token }: { token: string }) {
     abrirModal(false)
     setError('')
   }
+  /**
+   * Anticipa en el formulario los problemas de vigencia y cruce de turnos. El servidor repite la
+   * validación al guardar para tener en cuenta cambios de otros usuarios.
+   */
   function motivoBloqueo(p: PasanteListado, dia: number, valor?: string) {
     const fecha = valor || periodo + '-' + String(dia).padStart(2, '0')
     if (!disponibles) return 'Actualiza el calendario antes de asignar.'
@@ -254,6 +260,7 @@ export default function Horarios({ token }: { token: string }) {
     )
       return 'La guardia termina después del último día académico. Elige un día anterior o un turno más corto.'
     if (!elegido.hora_entrada || !elegido.hora_salida) return 'El turno no tiene horas configuradas.'
+    // La guardia usa la hora de Ecuador aunque el dispositivo esté configurado en otra zona.
     const a = Date.parse(fecha + 'T' + elegido.hora_entrada + '-05:00')
     const b =
       Date.parse(fecha + 'T' + elegido.hora_salida + '-05:00') + (elegido.cruza_medianoche ? 86400000 : 0)
@@ -271,6 +278,10 @@ export default function Horarios({ token }: { token: string }) {
     return ''
   }
 
+  /**
+   * Un día ocupado abre el detalle existente. Un día libre prepara el formulario con el pasante y la
+   * fecha seleccionados.
+   */
   function solicitarTurno(pasante: PasanteListado, dia: number) {
     setError('')
     setMensaje('')
@@ -285,6 +296,10 @@ export default function Horarios({ token }: { token: string }) {
     abrirAsignacion(periodo + '-' + String(dia).padStart(2, '0'), pasante)
   }
 
+  /**
+   * Valida la fecha elegida y distingue entre crear una asignación y modificar la que se abrió desde
+   * la agenda.
+   */
   async function asignarTurno(pasante: PasanteListado, dia: number, valor?: string) {
     if (guardando || !disponibles) return
 

@@ -57,7 +57,10 @@ export function marcarCampo(
   return campo instanceof HTMLElement ? campo : undefined
 }
 
-// Validación matemática de la cédula ecuatoriana.
+/**
+ * Comprueba los componentes y el dígito verificador antes del envío. La API vuelve a validar la
+ * cédula al recibirla.
+ */
 export function validarCedulaEcuatoriana(
   cedula: string
 ): string {
@@ -100,7 +103,7 @@ export function validarCedulaEcuatoriana(
   return ''
 }
 
-// Validación general de formularios.
+/** Reúne los errores sin repetirlos y marca los campos para guiar al usuario al primero que debe corregir. */
 export function validarFormulario(
   formulario: HTMLFormElement
 ): string {
@@ -210,6 +213,8 @@ export function validarFormulario(
 
   // Mostrar el primer error encontrado.
   if (primero) {
+    // Se muestra el primer problema en su campo y se conserva la lista completa para el aviso del
+    // formulario.
     primero.setCustomValidity(problemas[0])
     primero.focus()
     primero.reportValidity()

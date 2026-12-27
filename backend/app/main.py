@@ -82,6 +82,7 @@ for modulo in (
     app.include_router(modulo.router)
 
 
+# Las respuestas pueden incluir datos de la ficha y credenciales. Se evita que queden en caché.
 @app.middleware("http")
 async def privado(request, call_next):
     response = await call_next(request)
@@ -95,6 +96,8 @@ async def privado(request, call_next):
     return response
 
 
+# Un fallo de persistencia deja incierto el resultado para el cliente. Se le pide revisar el
+# registro antes de repetir una operación que podría duplicarse.
 @app.exception_handler(SQLAlchemyError)
 async def fallo_db(request, exc):
     logging.getLogger("docencia").error(

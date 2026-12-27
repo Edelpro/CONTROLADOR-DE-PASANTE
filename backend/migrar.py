@@ -3,6 +3,7 @@ from sqlalchemy import create_engine
 from app.core.database import engine
 
 
+# Apunta a la base de ensayo seleccionada y rechaza que coincida con la base institucional.
 def pruebas():
     nombre = Path("prueba.local").read_text().strip()
     if not nombre.startswith("prueba_docencia_") or nombre == engine.url.database:
@@ -14,6 +15,8 @@ def pruebas():
     )
 
 
+# Ejecuta las migraciones numeradas en orden, dentro de una transacción. El bloqueo de
+# PostgreSQL serializa dos arranques concurrentes.
 def aplicar(motor):
     with motor.begin() as c:
         c.exec_driver_sql("SET LOCAL lock_timeout='4s'")

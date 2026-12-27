@@ -13,6 +13,8 @@ MAX_INTENTOS = 5
 MINUTOS_BLOQUEO = 15
 
 
+# Identifica la cuenta por cédula o por alias administrativo. El bloqueo de la fila evita perder
+# intentos fallidos si llegan dos solicitudes simultáneas.
 def autenticar_usuario(db: Session, usuario: str, password: str) -> Usuario | None:
 
     identificador = usuario.strip().lower()

@@ -6,6 +6,10 @@ import type { TipoTurno } from '../types/horario'
 import '../pages/Asistencia.css'
 
 type Props = { token: string; actualizar: () => void; cuenta?: UsuarioListado; ficha?: PasanteListado }
+/**
+ * Reutiliza el diálogo para editar cuentas, fichas académicas o el catálogo de turnos. Las
+ * propiedades recibidas determinan qué formulario se abre.
+ */
 export default function Administrar({ token, actualizar, cuenta, ficha }: Props) {
   const [abierto, abrir] = useState(false)
   const [ocupado, esperar] = useState(false)

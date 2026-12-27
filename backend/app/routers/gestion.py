@@ -43,6 +43,7 @@ class Cambio(Datos):
     nueva: SecretStr = Field(min_length=8, max_length=128)
 
 
+# Revoca las sesiones de la cuenta para que el siguiente acceso utilice sus permisos actuales.
 def invalidar(db, id):
     db.execute(
         update(Sesion)
@@ -62,6 +63,8 @@ def guardar(db):
     return {"mensaje": "Cambios guardados."}
 
 
+# Valida la contraseña anterior, actualiza la cuenta y revoca todas sus sesiones, incluida la
+# que inició el cambio.
 @router.put("/me/password")
 def clave(datos: Cambio, db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     from app.services.auth_service import autenticar_usuario
@@ -82,6 +85,8 @@ def clave(datos: Cambio, db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     return guardar(db)
 
 
+# Edita cuentas de pasantes y guardias. Los cambios de rol, contraseña o estado obligan a volver
+# a iniciar sesión.
 @router.put("/usuarios/{id}")
 def modificar(
     id: int, datos: Edicion, db=Depends(get_db), admin=Depends(requerir_administrador)
@@ -121,6 +126,8 @@ def modificar(
         u.intentos_fallidos = 0
         u.bloqueado_hasta = None
         u.password_hash = generar_hash(datos.password.get_secret_value())
+    # Al cambiar el acceso de la cuenta, se revocan las sesiones y la credencial asociada. Una
+    # edición del correo por sí sola conserva ambas.
     if datos.password or antes != [datos.rol, datos.activo]:
         invalidar(db, id)
         db.execute(
@@ -138,6 +145,8 @@ def modificar(
     return guardar(db)
 
 
+# Comprueba que las fechas sigan cubriendo los turnos activos antes de cambiar el período
+# académico.
 @router.put("/pasantes/{id}")
 def ficha(
     id: int,
@@ -164,6 +173,8 @@ def ficha(
         raise HTTPException(
             409, "El período excluye turnos existentes. Revisa el calendario."
         )
+    # Cambiar de estado invalida el QR. Ampliar solo la fecha final conserva la credencial que
+    # todavía esté vigente.
     if p.estado_academico != datos.estado_academico:
         db.execute(
             text(
@@ -250,6 +261,8 @@ def catalogar(datos: Tipo, db=Depends(get_db), admin=Depends(requerir_administra
     return guardar(db)
 
 
+# Bloquea el turno antes de editarlo o cancelarlo. Una jornada iniciada o con marcas ya forma
+# parte del historial.
 def modificable(db, id):
     h = db.scalar(select(Horario).where(Horario.id_horario == id).with_for_update())
     if (
@@ -266,6 +279,8 @@ def modificable(db, id):
     return h
 
 
+# Conserva la versión previa y desactiva el turno para que deje de aparecer en el calendario
+# vigente.
 @router.post("/horarios/{id}/cancelar")
 def cancelar(id: int, db=Depends(get_db), admin=Depends(requerir_administrador)):
     h = modificable(db, id)
@@ -275,6 +290,8 @@ def cancelar(id: int, db=Depends(get_db), admin=Depends(requerir_administrador))
     return guardar(db)
 
 
+# Mantiene al titular y vuelve a validar el horario con las mismas reglas que se usan al crear
+# un turno.
 @router.put("/horarios/{id}", response_model=HorarioRespuesta)
 def editar(
     id: int,

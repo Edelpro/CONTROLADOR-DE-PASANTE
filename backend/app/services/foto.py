@@ -4,6 +4,8 @@ from base64 import b64decode, b64encode
 from PIL import Image, ImageOps
 
 
+# Abre y valida la imagen, ajusta su orientación y produce un JPEG reducido para la
+# identificación visual.
 def foto_segura(valor):
     if not valor:
         return None

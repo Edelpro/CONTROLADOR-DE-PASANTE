@@ -18,6 +18,10 @@ const formato = (cantidad: number) => {
   return dos(Math.floor(valor / 60)) + 'h ' + dos(valor % 60) + 'm'
 }
 
+/**
+ * Usa los minutos definitivos cuando existen. En un turno abierto estima el tiempo hasta la hora de
+ * consulta y descuenta la comida, incluso si aún no hubo retorno.
+ */
 function tiempo(f: Jornada, ahora: number) {
   if (f.efectivas != null) return f.efectivas
   const { ENTRADA, SALIDA, COMIDA, RETORNO } = f.marcas
@@ -27,6 +31,7 @@ function tiempo(f: Jornada, ahora: number) {
   return Math.max(0, minutos(ahora - Date.parse(ENTRADA)) - pausa)
 }
 
+/** Suma los minutos de todos los turnos de la persona y señala si quedó una jornada sin cerrar. */
 function resumenDe(turnos: Jornada[], ahora: number) {
   let previsto = 0
   let trabajado = 0
@@ -40,6 +45,10 @@ function resumenDe(turnos: Jornada[], ahora: number) {
 }
 
 type Grupo = { id: number; nombre: string; turnos: Jornada[] }
+/**
+ * Reúne los turnos por identificador de pasante y muestra primero a quienes tienen una jornada en
+ * curso o una salida pendiente.
+ */
 function agrupar(filas: Jornada[]) {
   const mapa = new Map<number, Grupo>()
   for (const f of filas) {
@@ -52,6 +61,10 @@ function agrupar(filas: Jornada[]) {
   return Array.from(mapa.values()).sort((a,b) => orden(a) - orden(b))
 }
 
+/**
+ * El reloj prioriza una entrada sin salida dentro del margen, después el turno actual, el próximo y
+ * finalmente el último disponible.
+ */
 function destacado(turnos: Jornada[], ahora: number) {
   const abiertos = turnos.find(f => f.marcas.ENTRADA && !f.marcas.SALIDA && ahora < Date.parse(f.cierre))
   if (abiertos) return abiertos
@@ -135,6 +148,8 @@ export default function RelojJornada({filas, generado, detalle, credencial}:Prop
   const normalizar = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const termino = normalizar(busqueda.trim())
   const lista = termino ? grupos.filter(g => normalizar(g.nombre).includes(termino)) : grupos
+  // La hora de referencia procede del servidor, de modo que los relojes de cada fila parten del
+  // mismo instante.
   const ahora = Date.parse(generado)
   const limite = 10
   const posicion = Math.min(pagina, Math.max(0, Math.ceil(lista.length / limite) - 1))
@@ -195,6 +210,8 @@ function GrupoJornada({grupo, actual, previsto, trabajado, estado, sinCierre, ex
   expandido:boolean; alternar:()=>void; detalle:Props['detalle']
 }) {
   const f = actual
+  // Mientras siga abierta la ventana de salida, la marca está pendiente. Tras el cierre, su ausencia
+  // requiere revisión.
   const sinSalida = f.estado === 'Incompleta' ? 'Sin registrar' : 'Pendiente'
   return (
     <>

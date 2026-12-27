@@ -62,6 +62,8 @@ def crear_horario(
 
 
 # Consultar planificación mensual
+# La agenda administrativa recibe un año y un mes. El calendario del pasante se obtiene por la
+# consulta de asistencia, que restringe los datos al titular.
 @router.get(
     "",
     response_model=list[HorarioRespuesta]

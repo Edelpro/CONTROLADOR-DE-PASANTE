@@ -21,6 +21,8 @@ from app.core.database import Base
 from app.models.usuario import Usuario
 
 
+# Conserva la vigencia del acceso por dispositivo. Cerrar una sesión permite mantener las demás
+# abiertas cuando corresponda.
 class Sesion(Base):
 
     __tablename__ = "sesiones"

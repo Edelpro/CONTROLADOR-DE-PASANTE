@@ -26,6 +26,10 @@ const nombres: Record<string, string> = {
   RETORNO: 'Retorno de alimentación',
 }
 const fallo = (e: unknown) => (e instanceof Error ? e.message : 'No se pudo completar la operación.')
+/**
+ * El pasante presenta su credencial. El guardia utiliza la cámara o el lector para consultar la
+ * identidad y luego confirma cada movimiento.
+ */
 export default function ControlQR({ token, modo }: { token: string; modo: string }) {
   const [identidad, identificar] = useState<{
     nombre: string
@@ -87,6 +91,8 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
     }
   }, [token, personal, revision])
   useEffect(() => {
+    // Al volver a la pestaña, el titular puede ver si Docencia reemplazó su credencial mientras
+    // estaba fuera.
     if (!personal) return
     function revisar() {
       if (document.visibilityState === 'visible') actualizar((n) => n + 1)
@@ -129,6 +135,8 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
           canvas.width = 640
           canvas.height = Math.round((640 * v.videoHeight) / v.videoWidth)
           ctx.drawImage(v, 0, 0, 640, canvas.height)
+          // El gráfico se decodifica en el dispositivo. La consulta posterior utiliza el texto leído
+          // y no necesita enviar los fotogramas.
           const r = jsQR(ctx.getImageData(0, 0, 640, canvas.height).data, 640, canvas.height)
           if (r) {
             activar(false)
@@ -153,9 +161,15 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
     return () => {
       activo = false
       clearInterval(timer)
+      // Al cerrar la cámara o cambiar de dispositivo hay que liberar también las pistas de vídeo del
+      // teléfono.
       stream?.getTracks().forEach((t) => t.stop())
     }
   }, [camara, dispositivo])
+  /**
+   * Sin acción se consulta la identidad. Con acción se envían el horario revisado y la confirmación
+   * del guardia. Tras registrar la marca se limpia la ficha para el siguiente escaneo.
+   */
   async function procesar(accion?: string) {
     if (ocupado) return
     esperar(true)
@@ -229,6 +243,8 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
             </thead>
             <tbody>
               {jornadas.slice(0, historial ? 100 : 5).map((movimientos) => {
+                // La fila más reciente del turno incluye las marcas de ambos extremos. Si falta
+                // salida_real se muestra «Sin registrar» y se deja la hora prevista por separado.
                 const f = movimientos[0]
                 return (
                 <tr key={f.id_horario}>

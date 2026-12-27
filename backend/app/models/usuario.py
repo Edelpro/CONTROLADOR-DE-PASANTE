@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from app.models.sesion import Sesion
 
 
+# Cada cuenta tiene un rol. Solo las cuentas de pasante se vinculan a una ficha académica.
 class Usuario(Base):
 
     __tablename__ = "usuarios"

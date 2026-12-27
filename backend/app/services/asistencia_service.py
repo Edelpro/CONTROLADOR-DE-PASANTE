@@ -10,6 +10,8 @@ ZONA = ZoneInfo("America/Guayaquil")
 ACCIONES = ("ENTRADA", "COMIDA", "RETORNO", "SALIDA")
 
 
+# Escribe en la transacción de la operación. Quien confirma el cambio también confirma su
+# registro de auditoría.
 def auditar(db, persona, accion, modulo, descripcion):
     db.execute(
         text("""INSERT INTO auditoria(id_usuario,accion,modulo,descripcion)
@@ -38,6 +40,8 @@ def calcular(fila, marcas, ahora, tolerancia):
     inicio, fin = fila["inicio"], fila["fin"]
     entrada, comida, retorno, salida = (marcas.get(k) for k in ACCIONES)
     secuencia = [t for t in (entrada, comida, retorno, salida) if t]
+    # Una pausa abierta es válida mientras se come. Para finalizar se necesita el retorno y las
+    # marcas deben avanzar en el tiempo.
     inconsistente = (
         bool(secuencia and not entrada)
         or bool(retorno and not comida)
@@ -67,12 +71,13 @@ def calcular(fila, marcas, ahora, tolerancia):
         minutos(retorno - comida) if comida and retorno and not inconsistente else None
     )
     efectivas = None
+    # Por ejemplo, de 08:00 a 17:00 con 45 minutos de pausa se computan 495 minutos efectivos.
     if estado == "Finalizada":
         efectivas = minutos(salida - entrada) - (pausa or 0)
     previstas = minutos(fin - inicio)
+    # El horario aporta la pausa prevista. Las marcas del lector determinan la pausa real.
     if fila.get("comida") and fila.get("retorno"):
         previstas -= minutos(fila["retorno"] - fila["comida"])
-    # La pausa real solo se resta si ambas marcas existen.
     return dict(
         estado=estado,
         puntualidad=puntualidad,
@@ -126,6 +131,8 @@ def resumir(filas):
     }
 
 
+# Selecciona jornadas publicadas por fecha de inicio en Ecuador. El pasante solo recibe las
+# suyas. Los indicadores se calculan sobre las filas que pasan los filtros.
 def consultar(
     db,
     usuario,
@@ -146,6 +153,7 @@ def consultar(
         )
     if desde.year < 1900 or hasta.year > 2200 or not 0 <= (hasta - desde).days <= 365:
         raise HTTPException(422, "Revisa las fechas. El período máximo es de 366 días.")
+    # Todos los turnos del informe se evalúan contra el mismo instante de PostgreSQL.
     ahora = db.scalar(text("SELECT clock_timestamp()")).astimezone(ZONA)
     politica = reglas(db)
     datos = db.execute(
@@ -208,8 +216,10 @@ def consultar(
         }
         f.update(calcular(f, f["marcas"], ahora, politica["tolerancia"]))
         f["cierre"] = f["fin"] + timedelta(minutes=politica["margen_salida"])
+        # El calendario también muestra días sin control. Se distinguen de las ausencias.
         if not f["requiere_asistencia"]:
             f.update(estado="Sin control", puntualidad="")
+        # Durante el margen posterior al turno todavía se admite registrar la salida.
         if (
             f["estado"] == "Incompleta"
             and ahora < f["cierre"]

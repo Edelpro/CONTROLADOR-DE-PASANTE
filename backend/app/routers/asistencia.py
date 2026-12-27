@@ -18,6 +18,8 @@ router = APIRouter(tags=["Docencia"])
 router.post("/planificacion/extraer")(extraer)
 
 
+# La vista y las descargas usan esta misma consulta para que cada filtro tenga el mismo
+# significado en pantalla y en los archivos.
 def reporte(
     desde: date,
     hasta: date,
@@ -51,6 +53,8 @@ def asistencia(datos=Depends(reporte)):
     return datos
 
 
+# Genera el documento con los registros autorizados y deja constancia del formato, el rango y el
+# número de jornadas.
 @router.get("/reportes/{formato}")
 def descargar(
     formato: Literal["xlsx", "csv", "pdf"],
@@ -71,6 +75,8 @@ def descargar(
     return archivo
 
 
+# El guardia recibe los totales de sus propias verificaciones desde la medianoche de Ecuador.
+# Docencia recibe el resumen institucional de pasantes y turnos.
 @router.get("/panel")
 def panel(db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     hoy = db.scalar(
@@ -118,6 +124,7 @@ def panel(db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     )
 
 
+# Añade una versión de las reglas para mantener el historial de parámetros de Docencia.
 @router.put("/asistencia/reglas")
 def configurar(
     datos: Reglas, db=Depends(get_db), admin=Depends(requerir_administrador)
@@ -153,6 +160,8 @@ def descargar_evidencia(
     )
 
 
+# Solo se corrigen jornadas publicadas una vez cerrada la ventana de salida. Cada ajuste
+# conserva la versión anterior y su justificación.
 @router.post("/asistencia/{id}/ajustes")
 def ajustar(
     id: int, datos: Ajuste, db=Depends(get_db), admin=Depends(requerir_administrador)
@@ -179,6 +188,7 @@ def ajustar(
             ORDER BY id DESC LIMIT 1"""),
         dict(id=id),
     ).first()
+    # Si otro administrador ya corrigió la jornada, se exige actualizar antes de editar de nuevo.
     if datos.version != (ultimo.id if ultimo else 0):
         raise HTTPException(409, "La jornada cambió. Actualiza antes de corregir.")
     original = (
@@ -195,6 +205,8 @@ def ajustar(
         k: datetime.fromisoformat(v) if isinstance(v, str) else v
         for k, v in original.items()
     }
+    # Se modifica una copia para poder comparar y guardar ambos estados sin sobrescribir las marcas
+    # del lector.
     nuevo = anterior.copy()
     if datos.tipo == "CORRECCION":
         for accion, instante in datos.marcas.items():
@@ -235,6 +247,8 @@ def ajustar(
             422,
             "El motivo seleccionado no corresponde al registro actual. Revisa la jornada.",
         )
+    # El adjunto se recibe en Base64. El límite de 1,4 MB corresponde a los bytes del PDF después de
+    # decodificarlo.
     if datos.evidencia:
         try:
             contenido = base64.b64decode(datos.evidencia, validate=True)

@@ -28,6 +28,7 @@ def listar_tipos_turno(db: Session):
     return db.scalars(consulta).all()
 
 
+# Guarda la versión anterior de la jornada para reconstruir lo que cambió y quién lo hizo.
 def versionar(db, horario, autor, accion):
     db.execute(
         text("""INSERT INTO doc_versiones(id_horario,responsable,accion,anterior)
@@ -36,6 +37,8 @@ def versionar(db, horario, autor, accion):
     )
 
 
+# Una asignación manual, una edición y una fila importada comparten las mismas validaciones. Con
+# confirmar=False se delega el cierre de la transacción al proceso que valida el lote.
 def registrar_horario(
     db: Session,
     datos: HorarioCrear,
@@ -81,6 +84,8 @@ def registrar_horario(
 
     fin = datetime.combine(datos.fecha, turno.hora_salida, tzinfo=ECUADOR)
 
+    # La fecha elegida corresponde a la entrada. Una guardia de 20:00 a 08:00 termina al día
+    # siguiente.
     if turno.cruza_medianoche:
         fin += timedelta(days=1)
 
@@ -104,7 +109,7 @@ def registrar_horario(
         raise HTTPException(
             409, "Ya existe una asignación para ese día. Revisa el calendario."
         )
-    # Comprobar período académico
+    # El fin es exclusivo. Una guardia que termina a las 00:00 no ocupa el día siguiente.
     ultimo_dia = (fin - timedelta(microseconds=1)).date()
 
     if inicio.date() < pasante.fecha_inicio or ultimo_dia > pasante.fecha_fin:
@@ -113,7 +118,7 @@ def registrar_horario(
             detail=f"El turno debe estar dentro del período académico ({pasante.fecha_inicio} a {pasante.fecha_fin}). Selecciona otra fecha o un turno más corto.",
         )
 
-    # Detectar horarios superpuestos
+    # Dos turnos pueden tocarse en un extremo. Al editar se excluye el turno que se sustituye.
     conflicto = db.scalar(
         select(Horario).where(
             Horario.id_pasante == datos.id_pasante,
@@ -163,6 +168,8 @@ def registrar_horario(
         .with_for_update()
     )
     if existente and existente != edicion:
+        # Solo se puede reasignar un inicio cancelado sin marcas. El historial sigue vinculado al
+        # mismo identificador.
         reutilizable = db.scalar(
             text("""SELECT EXISTS(SELECT 1 FROM doc_versiones
              WHERE id_horario=:id AND accion='CANCELAR') AND NOT EXISTS (
@@ -209,6 +216,8 @@ def registrar_horario(
         horario = Horario(**valores)
     try:
         db.add(horario)
+        # El lote necesita detectar conflictos entre sus propias filas antes de confirmar el
+        # conjunto.
         db.flush()
         if confirmar:
             from app.services.asistencia_service import auditar
@@ -230,6 +239,7 @@ def registrar_horario(
     return horario
 
 
+# Incluye toda jornada que toque el mes, incluso una guardia iniciada la noche del mes anterior.
 def listar_horarios(db: Session, anio: int, mes: int):
 
     inicio = datetime(anio, mes, 1, tzinfo=ECUADOR)

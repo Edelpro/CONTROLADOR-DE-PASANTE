@@ -4,6 +4,10 @@ import {api} from '../services/api'
 type Evento={id_auditoria:number;modulo:string;accion:string;descripcion:string;fecha_registro:string;autor:string}
 type Version={id:number;fecha:string;accion:string;autor:string;inicio:string;fin:string;estado:string;codigo:string;grupo:string;servicio:string}
 
+/**
+ * Asocia la respuesta a la ruta consultada. Al elegir otro turno se descarta la respuesta anterior
+ * para evitar mezclar dos historiales.
+ */
 function useLectura<T>(token:string,ruta:string) {
   const [respuesta,guardar]=useState<{ruta:string;filas:T[];error?:string}>()
   useEffect(()=>{
@@ -15,6 +19,7 @@ function useLectura<T>(token:string,ruta:string) {
   return respuesta?.ruta===ruta?respuesta:null
 }
 
+/** Muestra el estado anterior de un turno junto con la fecha y el responsable de cada cambio. */
 export function Versiones({id,token}:{id:number;token:string}){
   const datos=useLectura<Version>(token,'/horarios/'+id+'/versiones')
   if(!datos)return <p>Consultando historial…</p>

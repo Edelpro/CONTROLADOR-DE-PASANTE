@@ -20,6 +20,8 @@ export default function CredencialQR({ ficha, token }: { ficha: PasanteListado; 
   useEffect(() => {
     if (!abierta) return
     const dialogo = ventana.current!
+    // La credencial se consulta de nuevo al abrir la ficha. Si se cierra antes de recibirla, se
+    // descarta la respuesta.
     dialogo.showModal()
     let vigente = true
     api<Credencial>(ruta, {}, token)
@@ -31,6 +33,10 @@ export default function CredencialQR({ ficha, token }: { ficha: PasanteListado; 
     }
   }, [abierta, ruta, token])
 
+  /**
+   * Envía la operación junto con la versión que se mostró al abrir la ficha. El servidor detecta si
+   * otra persona ya modificó esa credencial.
+   */
   async function gestionar(operacion: Operacion) {
     if (!datos || ocupado) return
     const pregunta = operacion === 'EMITIR'

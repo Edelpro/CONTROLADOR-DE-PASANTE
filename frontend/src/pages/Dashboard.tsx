@@ -19,6 +19,10 @@ const Horarios = lazy(() => import('./Horarios'))
 import './Dashboard.css'
 import './Adaptable.css'
 
+/**
+ * El panel monta el módulo seleccionado y le pasa la sesión del usuario. La API comprueba los
+ * permisos al recibir cada operación.
+ */
 export default function Dashboard({ session, onExit }: { session: Session; onExit: () => void }) {
   const { profile, token } = session
   const role = roles[profile.rol]
@@ -52,6 +56,10 @@ export default function Dashboard({ session, onExit }: { session: Session; onExi
     }
   }
 
+  /**
+   * El menú y los accesos de Inicio comparten este control. Tras elegir una sección, el foco pasa al
+   * título para anunciar la nueva pantalla.
+   */
   function abrirModulo(item: string) {
     if (!nav.includes(item)) {
       setError('Tu rol no tiene acceso a esta sección. Elige una opción del menú.')

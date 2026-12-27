@@ -17,6 +17,8 @@ from app.models.usuario import Usuario
 security = HTTPBearer(auto_error=False)
 
 
+# Verifica la sesión almacenada y el estado actual de la cuenta y del rol en cada solicitud
+# protegida. Así se aplican las bajas aunque el navegador siga abierto.
 def obtener_usuario_actual(
     credenciales: HTTPAuthorizationCredentials | None = Depends(security),
     db: Session = Depends(get_db)
@@ -76,6 +78,8 @@ def obtener_usuario_actual(
 
 
 # Permitir únicamente administradores
+# Protege las operaciones de Docencia incluso si se llama al endpoint directamente desde fuera
+# del menú.
 def requerir_administrador(
     usuario: Usuario = Depends(obtener_usuario_actual)
 ) -> Usuario:

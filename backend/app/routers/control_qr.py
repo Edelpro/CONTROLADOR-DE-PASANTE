@@ -125,6 +125,8 @@ def obtener_qr(id: int, db=Depends(get_db), admin=Depends(requerir_administrador
     )
 
 
+# Compara la versión que abrió Docencia con la guardada para impedir que una ficha antigua
+# reemplace un QR recién emitido.
 @router.post("/pasantes/{id}/qr")
 def administrar_qr(
     id: int,
@@ -158,6 +160,7 @@ def administrar_qr(
             vigente == (datos.operacion == "REEMPLAZAR"),
             "Actualiza la ficha y revisa el estado de la credencial.",
         )
+        # El margen hasta las 06:00 del día siguiente permite cerrar el último turno del período.
         codigo = token_urlsafe(32)
         db.execute(
             text("""INSERT INTO doc_qr(id_pasante,huella,vence,cifrado,version_qr)
@@ -201,6 +204,8 @@ class Marca(Codigo):
     identidad_confirmada: bool = Field(default=False, strict=True)
 
 
+# Decide qué movimientos admite el turno en este instante. Después de salir a comer se exige el
+# retorno antes de cerrar la jornada.
 def opciones(h, hechas, ahora, reglas):
     if "SALIDA" in hechas:
         return []
@@ -212,6 +217,8 @@ def opciones(h, hechas, ahora, reglas):
             < min(h.fin, h.inicio + timedelta(minutes=reglas["limite_entrada"]))
             else []
         )
+    # Si el pasante salió a comer a las 12:15, el siguiente escaneo solo permite RETORNO,
+    # incluso cuando ya se abrió la ventana de salida.
     if "COMIDA" in hechas and "RETORNO" not in hechas:
         return ["RETORNO"]
     posibles = (
@@ -230,6 +237,7 @@ def opciones(h, hechas, ahora, reglas):
     return posibles
 
 
+# Ante un rechazo, revierte la consulta y registra el intento en una transacción independiente.
 def revisar(db, codigo, responsable):
     try:
         return validar_codigo(db, codigo)
@@ -243,6 +251,8 @@ def revisar(db, codigo, responsable):
         raise
 
 
+# El horario se decide al consultar el código y se vuelve a resolver al marcar. Una ventana de
+# entrada puede coincidir con el cierre del turno anterior.
 def validar_codigo(db, codigo):
     """Bloquea la credencial y el turno hasta que termine la operación actual."""
     p = db.execute(
@@ -288,6 +298,7 @@ def validar_codigo(db, codigo):
         )
         acciones = opciones(h, hechas, ahora, r)
         if acciones:
+            # Si coinciden dos ventanas de marcación, se atiende primero la jornada ya abierta.
             if "ENTRADA" not in acciones:
                 return p, h, acciones, r
             candidato = (p, h, acciones, r)
@@ -299,6 +310,8 @@ def validar_codigo(db, codigo):
     )
 
 
+# Muestra al guardia los datos para cotejar la identidad. La lectura por sí sola no registra una
+# asistencia.
 @router.post("/consultar")
 def consultar(
     datos: Codigo,
@@ -333,6 +346,8 @@ def consultar(
     )
 
 
+# Exige la confirmación de identidad y vuelve a validar credencial, horario y acción. La jornada
+# puede haber cambiado desde que se mostró la ficha.
 @router.post("/registrar")
 def registrar(datos: Marca, db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     personal(u)
@@ -353,6 +368,7 @@ def registrar(datos: Marca, db=Depends(get_db), u=Depends(obtener_usuario_actual
         ahora <= h.fin + timedelta(minutes=politica["margen_salida"]),
         "Terminó la ventana de salida. Solicita revisión.",
     )
+    # Un segundo lector pudo registrar la misma acción mientras el guardia confirmaba la identidad.
     hechas = set(
         db.scalars(
             text("SELECT accion FROM doc_marcas WHERE id_horario=:id"), dict(id=h.id)
@@ -371,6 +387,8 @@ def registrar(datos: Marca, db=Depends(get_db), u=Depends(obtener_usuario_actual
         minutes=politica["tolerancia"]
     ):
         novedad = "Entrada posterior al inicio"
+    # La hora real se conserva incluso si la salida se anticipó. La novedad permite distinguirla del
+    # fin programado en el informe.
     if datos.accion == "SALIDA" and ahora < h.fin:
         novedad = "Salida anticipada"
     if (
@@ -392,10 +410,14 @@ def registrar(datos: Marca, db=Depends(get_db), u=Depends(obtener_usuario_actual
     return dict(instante=ahora, novedad=novedad)
 
 
+# Docencia ve todas las marcas, el pasante ve las propias y el guardia las que registró. Cada
+# fila vincula la entrada y la salida reales mediante el identificador del horario.
 @router.get("/historial")
 def historial(db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     rol = u.rol.nombre
     exigir(rol in ("GUARDIA", "PASANTE", "ADMINISTRADOR"), "Sin permiso.", 403)
+    # Los LEFT JOIN conservan turnos abiertos. Una salida nula indica que falta la marca, aunque ya
+    # exista una hora prevista.
     return (
         db.execute(
             text("""SELECT m.id,m.id_horario,m.instante,m.accion,m.novedad,
@@ -416,6 +438,8 @@ def historial(db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     )
 
 
+# Recupera el QR del titular habilitado y busca el primer turno publicado que siga en curso o
+# comience en las próximas 24 horas.
 @router.get("/credencial")
 def credencial(db=Depends(get_db), u=Depends(obtener_usuario_actual)):
     exigir(

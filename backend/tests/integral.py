@@ -36,6 +36,8 @@ def cedula():
     raise AssertionError("Cédula")
 
 
+# Ejercita la API contra PostgreSQL con cuentas de ensayo. El flujo enlaza cada horario,
+# credencial, movimiento, corrección y exportación para verificar su persistencia.
 def verificar():
     clave = token_hex(16)
     alias = "doc" + token_hex(5)
@@ -207,6 +209,8 @@ def verificar():
                         json=datos,
                     ).status_code
 
+            # Dos lectores intentan registrar la misma entrada. Solo uno debe obtener éxito y el
+            # otro debe recibir un conflicto.
             with ThreadPoolExecutor(max_workers=2) as pool:
                 assert sorted(pool.map(registrar, range(2))) == [200, 409]
         else:

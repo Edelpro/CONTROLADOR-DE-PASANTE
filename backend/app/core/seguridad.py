@@ -12,6 +12,8 @@ def generar_hash(password: str) -> str:
 
 
 # Verificar la contraseña al iniciar sesión
+# El verificador compara la clave recibida con el valor protegido que pertenece a la cuenta
+# seleccionada.
 def verificar_password(
     password: str,
     hash_guardado: str

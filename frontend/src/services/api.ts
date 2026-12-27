@@ -9,9 +9,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Centraliza las solicitudes JSON y los formularios con archivos. Convierte la respuesta de
+ * validación en un mensaje y una lista de campos para la pantalla.
+ */
 export async function api<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
   let response: Response
   try {
+    // Al enviar archivos el navegador completa la cabecera con el separador de las partes del
+    // formulario.
     response = await fetch('/api' + path, { ...options, cache: 'no-store', headers: {...(options.body instanceof FormData ? {} : {'Content-Type': 'application/json'}), ...(token ? {Authorization: 'Bearer ' + token} : {})} })
   } catch { throw new Error('No se pudo conectar con el servidor. Verifica que FastAPI esté ejecutándose e inténtalo de nuevo.') }
   const data = await response.json().catch(() => null)
@@ -28,6 +34,8 @@ export async function api<T>(path: string, options: RequestInit = {}, token?: st
       : response.status === 403 ? (detalle || 'Tu cuenta no tiene permiso para realizar esta acción.') + '. Consulta al administrador.'
       : response.status === 429 ? 'Demasiados intentos. Espera unos minutos antes de continuar.'
       : detalle || 'Revisa los datos ingresados. Si el problema continúa, consulta al administrador.'
+    // El rechazo de un acceso inicial se muestra en Login. Solo una solicitud que ya llevaba sesión
+    // puede cerrar el panel.
     if(response.status===401 && token) window.dispatchEvent(new Event("sesion-vencida"))
     throw new ApiError(mensaje, response.status, campos)
   }

@@ -16,6 +16,8 @@ CAMPOS = {
 }
 
 
+# Traduce los errores de los esquemas a mensajes por campo para que el formulario pueda señalar
+# el dato que debe corregirse.
 async def responder_validacion(request: Request, exc: RequestValidationError):
     errores = []
     for error in exc.errors():
@@ -75,6 +77,8 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": detalle, "errores": errores})
 
 
+# Comprueba provincia, tipo de identificación y dígito verificador. La cédula se trata como
+# texto para conservar los ceros iniciales.
 def validar_cedula_ecuatoriana(cedula: str) -> str:
     # Comprobar longitud y caracteres.
     if len(cedula) != 10 or not cedula.isascii() or not cedula.isdigit():

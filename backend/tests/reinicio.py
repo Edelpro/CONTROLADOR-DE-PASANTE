@@ -23,6 +23,8 @@ def revisar():
         ]
 
 
+# Inicia un servidor temporal en un puerto disponible, comprueba API y aplicación web y devuelve
+# los recuentos antes de detener el proceso.
 def arrancar():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))

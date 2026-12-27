@@ -191,6 +191,7 @@
 }
 /* Directorios y consultas: columnas en pantalla amplia, fichas con etiquetas al reducir el ancho. */
 .dashboard .pasantes-layout > .pasante-card:last-child {container:directorio / inline-size}
+/* El menú lateral ocupa parte de la pantalla. Las tablas se adaptan al ancho útil del módulo. */
 .dashboard .dash-main {container:zona-trabajo / inline-size}
 .dashboard .sidebar :is(button, a) {touch-action:manipulation}
 .dashboard .solo-lector {

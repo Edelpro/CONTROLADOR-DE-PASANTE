@@ -1,3 +1,5 @@
+-- Los ajustes guardan el estado previo y el corregido. Las marcas originales del lector se
+-- conservan para la auditoría.
 CREATE TABLE IF NOT EXISTS doc_ajustes (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  id_horario bigint NOT NULL REFERENCES horarios(id_horario),

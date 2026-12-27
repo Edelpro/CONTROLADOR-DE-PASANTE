@@ -14,6 +14,8 @@ from app.schemas.pasante import (
 
 
 # Registrar ficha académica
+# Vincula una única ficha académica a una cuenta activa con rol PASANTE. El bloqueo evita altas
+# simultáneas para la misma cuenta.
 def registrar_pasante(
     db: Session,
     datos: PasanteCrear, admin_id: int

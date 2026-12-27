@@ -12,5 +12,7 @@ if not (dist / "index.html").is_file():
     )
 
 local = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+# Las rutas de la API se montan antes de la raíz para que el servidor de archivos no intercepte las
+# consultas de React.
 local.mount("/api", app)
 local.mount("/", StaticFiles(directory=dist, html=True))

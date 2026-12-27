@@ -2,6 +2,10 @@ import { useState } from 'react'
 import type { Profile } from '../types/usuario'
 import { api } from '../services/api'
 
+/**
+ * Al cambiar la contraseña, la API invalida todas las sesiones de la cuenta. La pantalla vuelve al
+ * acceso después de recibir la confirmación.
+ */
 export default function Perfil({
   profile,
   token,

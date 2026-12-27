@@ -2,6 +2,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
 
 
+# La versión representa el último ajuste que vio Docencia. El servidor la compara antes de
+# aceptar una corrección posterior.
 class Ajuste(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     tipo: Literal["AUSENCIA", "ATRASO", "CORRECCION"]

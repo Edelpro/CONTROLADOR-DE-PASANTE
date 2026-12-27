@@ -59,6 +59,10 @@ export function Accesos({ modulos, ir }: { modulos: string[]; ir: (destino: stri
   )
 }
 
+/**
+ * Cuenta jornadas y entradas por fecha de inicio durante los últimos siete días. Ambas series usan
+ * la misma escala para que las alturas sean comparables.
+ */
 export function Actividad({ filas, hoy }: { filas: Jornada[]; hoy: string }) {
   const datos = Array.from({ length: 7 }, (_, i) => {
     const fecha = dia(new Date(Date.parse(hoy + 'T12:00:00-05:00') - (6 - i) * 86400000))

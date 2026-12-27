@@ -29,6 +29,8 @@ export default function TablaUsuarios({ token, revision }: { token: string; revi
     return () => { vigente = false }
   }, [token, revision, intento])
 
+  // La revisión cambia después de editar una cuenta. Hasta que termine esa consulta se evita mostrar
+  // una lista anterior.
   const actualizado = resultado?.token === token && resultado.revision === revision && resultado.intento === intento
   const usuarios = useMemo(() => actualizado ? resultado.usuarios : [], [actualizado, resultado])
   const disponibles = actualizado && !resultado.error

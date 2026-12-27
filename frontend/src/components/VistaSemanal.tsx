@@ -27,10 +27,14 @@ function bloquesDeDia(turnos: Horario[], medianoche: number) {
   const bloques: { inicio: number; fin: number; turnos: Horario[] }[] = []
   const ordenados = [...turnos].sort((a, b) => Date.parse(a.fecha_hora_inicio) - Date.parse(b.fecha_hora_inicio))
   for (const turno of ordenados) {
+    // Recorta la guardia al día visible. La parte que cruza medianoche se dibuja en la columna
+    // siguiente.
     const inicio = Math.max(medianoche, Date.parse(turno.fecha_hora_inicio))
     const fin = Math.min(medianoche + 24 * HORA, Date.parse(turno.fecha_hora_fin))
     if (inicio >= fin) continue
     const ultimo = bloques.at(-1)
+    // Los horarios coincidentes comparten bloque para que se pueda abrir la lista completa sin
+    // ocultar turnos.
     if (ultimo && inicio < ultimo.fin) {
       ultimo.fin = Math.max(ultimo.fin, fin)
       ultimo.turnos.push(turno)

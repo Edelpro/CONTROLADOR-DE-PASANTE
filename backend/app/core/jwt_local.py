@@ -10,6 +10,8 @@ RUTA = Path(__file__).resolve().parents[2] / ".firma.local"
 EMISOR = "docencia-interna"
 
 
+# Los procesos de la misma instalación reutilizan la clave local para que reiniciar el servidor
+# conserve las sesiones vigentes.
 def clave():
     try:
         import os

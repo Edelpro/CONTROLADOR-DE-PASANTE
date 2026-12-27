@@ -24,6 +24,8 @@ router = APIRouter(
 
 
 # Registrar ficha académica
+# La ficha académica utiliza una cuenta ya existente. El servicio verifica que siga activa y que
+# todavía no tenga otra ficha.
 @router.post(
     "",
     response_model=PasanteRespuesta,

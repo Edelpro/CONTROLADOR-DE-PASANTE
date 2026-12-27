@@ -15,6 +15,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
 
+# Plantilla del catálogo con horas de entrada y salida. La asignación combina estas horas con la
+# fecha solicitada para construir la jornada.
 class TipoTurno(Base):
 
     __tablename__ = "tipos_turno"

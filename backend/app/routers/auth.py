@@ -22,6 +22,8 @@ router = APIRouter(
 )
 
 
+# Primero verifica las credenciales y el estado de la cuenta. Solo al superar esos controles se
+# crea la sesión que usará la interfaz.
 @router.post("/login")
 def login(
     datos: UsuarioLogin,

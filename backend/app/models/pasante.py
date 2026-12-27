@@ -16,6 +16,8 @@ from app.core.database import Base
 from app.models.usuario import Usuario
 
 
+# Ficha académica de la cuenta. Su vigencia limita los días que pueden ocupar los horarios,
+# incluidas las guardias nocturnas.
 class Pasante(Base):
 
     __tablename__ = "pasantes"

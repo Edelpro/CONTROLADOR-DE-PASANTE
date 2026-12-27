@@ -80,6 +80,10 @@ export default function Pasante({ token }: { token: string }) {
       (filtro === 'TODOS' || p.estado_academico === filtro)
   })
 
+  /**
+   * Asocia la ficha académica a una cuenta disponible y vuelve a consultar el directorio para
+   * retirar del selector a quien ya tiene ficha.
+   */
   async function guardar(e: FormEvent<HTMLFormElement>) {
 
     e.preventDefault()

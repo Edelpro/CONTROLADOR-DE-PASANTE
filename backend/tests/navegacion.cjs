@@ -105,6 +105,10 @@ async function run() {
         }
         const titular = await abrir(process.env.TEST_PERSON)
         const lector = await abrir(process.env.TEST_GUARD)
+        /**
+         * El mismo recorrido sirve en PC y en teléfono. En una pantalla estrecha se abre primero el
+         * menú que se cerró con la selección anterior.
+         */
         async function modulo(v, nombre) {
           const boton = v.locator('nav button').filter({ hasText: nombre }).first()
           if (!(await boton.isVisible())) await v.locator('.nav-movil').click()
@@ -194,6 +198,8 @@ async function run() {
         if (!(await cierre).ok()) throw Error('No se confirmó la salida')
         const turnoGuardia = lector.locator('.turnos-guardia tbody tr').first()
         await turnoGuardia.locator('.hora-salida').waitFor()
+        // Se lee la celda de la salida real. El fin previsto del turno también contiene una hora y
+        // podría producir un falso positivo.
         const horaReal = await turnoGuardia.locator('.hora-salida').textContent()
         if (!horaReal || !/\d{1,2}:\d{2}/.test(horaReal)) throw Error('No apareció la hora de salida')
         console.log('Salida comprobada en la pantalla del guardia')

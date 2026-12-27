@@ -17,6 +17,10 @@ export default function Usuario({ token }: { token: string }) {
   const [guardando, setGuardando] = useState(false)
   const [revision, setRevision] = useState(0)
 
+  /**
+   * Valida los datos y adjunta la fotografía cuando se seleccionó una. Después del alta se actualiza
+   * la lista de usuarios.
+   */
   async function registrarUsuario(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
 

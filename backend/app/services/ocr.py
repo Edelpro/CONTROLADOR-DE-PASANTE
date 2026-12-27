@@ -14,6 +14,8 @@ def lector():
     return RapidOCR()
 
 
+# Reconstruye las filas por la posición del texto. Una lectura con confianza inferior al 85 %
+# queda marcada con «?» para revisión manual.
 def tabla_ocr(imagen):
     import numpy as np
 

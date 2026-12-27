@@ -14,6 +14,10 @@ export default function Login({ onSession }: { onSession: (session:Session) => v
   const [visible,setVisible]=useState(false)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
+  /**
+   * Antes de abrir el panel solicita el perfil con el token recién emitido y verifica que el rol
+   * tenga una pantalla disponible.
+   */
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError('')
     const validacion = validarFormulario(e.currentTarget)

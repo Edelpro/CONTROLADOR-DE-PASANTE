@@ -30,6 +30,8 @@ CAMPOS = [
 ]
 
 
+# Convierte cada jornada en una fila de exportación con fechas locales, movimientos y
+# antecedentes de corrección.
 def filas(datos):
     def hora(t):
         return t.astimezone(ZONA).strftime("%d/%m/%Y %H:%M")
@@ -83,6 +85,8 @@ def filas(datos):
         ]
 
 
+# Comparte los datos de asistencia entre PDF, Excel y CSV. Cada formato controla su presentación
+# y la respuesta de descarga.
 def exportar(formato, titulo, d):
     titulo = " ".join(titulo.split())
     titulo = " ".join(titulo.split())
@@ -162,6 +166,7 @@ def exportar(formato, titulo, d):
     else:
 
         def seguro(valor):
+            # Una hoja de cálculo puede interpretar como fórmula un texto escrito por el usuario.
             if isinstance(valor, str) and valor.lstrip().startswith(
                 ("=", "+", "-", "@")
             ):

@@ -21,6 +21,8 @@ class Publicacion(BaseModel):
     ids: list[int] = Field(min_length=1, max_length=3000)
 
 
+# La vista previa ejecuta las mismas operaciones que la importación y luego las revierte. Al
+# confirmar, un error en cualquier fila invalida todo el lote.
 @router.post("/importar")
 def importar(
     datos: Lote,
@@ -28,6 +30,8 @@ def importar(
     admin: Usuario = Depends(requerir_administrador),
 ):
     try:
+        # Procesar en un orden común reduce conflictos entre lotes. El índice original identifica la
+        # fila que debe corregirse.
         ordenados = sorted(
             enumerate(datos.turnos, 1),
             key=lambda par: (par[1].id_pasante, par[1].fecha),
@@ -57,6 +61,8 @@ def importar(
         raise
 
 
+# Bloquea los borradores elegidos y vuelve a comprobar el período académico antes de hacerlos
+# visibles.
 @router.post("/publicar")
 def publicar(
     datos: Publicacion,

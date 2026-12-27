@@ -57,6 +57,8 @@ class HorarioCrear(BaseModel):
         max_length=500
     )
 
+    # Una pausa requiere inicio y fin distintos. El servicio determina a qué día pertenecen
+    # cuando el turno cruza medianoche.
     @model_validator(mode="after")
     def validar_alimentacion(self):
 

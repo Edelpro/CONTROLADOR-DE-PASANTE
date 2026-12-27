@@ -9,6 +9,8 @@ from app.models import Usuario, Rol
 from app.schemas.usuario import UsuarioCrear
 
 
+# Prepara el primer acceso de Docencia en una instalación nueva a partir de los datos ingresados
+# en la terminal.
 def crear_administrador():
 
     db = SessionLocal()

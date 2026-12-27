@@ -8,6 +8,8 @@ from app.core.database import engine
 from migrar import aplicar, pruebas
 
 
+# Reutiliza la base de ensayo seleccionada o crea una nueva con el esquema vacío y los roles
+# básicos. Las cuentas sintéticas se generan en las pruebas.
 def preparar():
     if Path("prueba.local").exists():
         print("Ya se seleccionó una base aislada. Comprobando estructura.")

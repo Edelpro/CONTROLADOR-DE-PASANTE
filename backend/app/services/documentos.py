@@ -8,6 +8,8 @@ from fastapi import Depends, HTTPException, UploadFile
 from app.core.dependencies import requerir_administrador
 
 
+# Convierte las tablas de Word o PDF en una matriz para revisión. Cuando el PDF carece de tablas
+# detectables se intenta leer la imagen con OCR.
 def extraer(archivo: UploadFile, admin=Depends(requerir_administrador)):
     contenido = archivo.file.read(5000001)
     if len(contenido) > 5000000:

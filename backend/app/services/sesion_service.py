@@ -12,6 +12,8 @@ from sqlalchemy import select
 
 
 
+# Entrega el token al cliente y guarda su huella y vencimiento para poder revocar la sesión
+# desde PostgreSQL.
 def crear_sesion(
     db: Session,
     id_usuario: int,
@@ -51,6 +53,7 @@ def crear_sesion(
     }
 
 # Cerrar la sesión actual
+# Desactiva la sesión del token recibido y devuelve si se encontró una sesión que cerrar.
 def cerrar_sesion(db: Session, token: str):
 
     token_hash = generar_hash_token(token)

@@ -8,9 +8,17 @@ export const hora = (s?: string | null) =>
   s ? new Date(s).toLocaleString('es-EC', { timeZone: zona, dateStyle: 'short', timeStyle: 'short' }) : '—'
 export const entradaLocal = (s?: string) =>
   s ? dia(s) + 'T' + new Date(s).toLocaleTimeString('en-GB', { timeZone: zona }) : ''
+/**
+ * La consulta recibe los filtros ya codificados. El servidor limita las jornadas al perfil
+ * autenticado.
+ */
 export function consultar(token: string, filtros: string) {
   return api<Consulta>('/asistencia?' + filtros, {}, token)
 }
+/**
+ * Descarga el archivo con la sesión de la aplicación y libera la dirección temporal cuando el
+ * navegador ha iniciado la descarga.
+ */
 export async function descargar(token: string, ruta: string, nombre: string) {
   const r = await fetch('/api' + ruta, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
   if (!r.ok || r.headers.get('Content-Type')?.includes('text/html'))
@@ -60,7 +68,10 @@ export function desplazarDia(fecha: string, dias: number) {
   return dia(d)
 }
 
+/** Calcula ambos extremos incluidos. La semana empieza el lunes y puede cruzar de mes o de año. */
 export function periodo(fecha: string, intervalo: 'Día' | 'Semana' | 'Mes') {
+  // El domingo vale cero en JavaScript. El desplazamiento lo coloca al final de la semana que
+  // comienza el lunes.
   const d = fechaEcuador(fecha)
   if (intervalo === 'Semana') d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
   if (intervalo === 'Mes') d.setUTCDate(1)
@@ -70,6 +81,10 @@ export function periodo(fecha: string, intervalo: 'Día' | 'Semana' | 'Mes') {
   return { desde, hasta: dia(d) }
 }
 
+/**
+ * La API admite hasta 366 días contando inicio y fin. La resta entre ambas fechas puede dar como
+ * máximo 365.
+ */
 export function periodoValido(desde: string, hasta: string) {
   const dias = (Date.parse(hasta) - Date.parse(desde)) / 86400000
   return desde >= '1900-01-01' && hasta <= '2200-12-31' && dias >= 0 && dias <= 365
@@ -92,6 +107,10 @@ export const incidencias: Record<string, string> = {
   Justificaciones: 'Justificada',
 }
 
+/**
+ * Crea una lista por valor del campo. El diccionario admite como claves los nombres que llegan del
+ * directorio.
+ */
 export function agruparPor<T>(filas: T[], campo: (f: T) => string) {
   const grupos: Record<string, T[]> = Object.create(null)
   for (const fila of filas) (grupos[campo(fila)] ??= []).push(fila)

@@ -35,6 +35,8 @@ SessionLocal = sessionmaker(
 )
 
 # Proporcionar una sesión a cada solicitud
+# Cada petición utiliza su propia sesión de PostgreSQL. El bloque final libera la conexión
+# también cuando falla una validación.
 def get_db():
     db = SessionLocal()
     try:

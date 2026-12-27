@@ -10,6 +10,8 @@ from app.schemas.usuario import UsuarioRegistro
 from app.core.seguridad import generar_hash
 
 
+# Normaliza los datos y comprueba el rol y los duplicados antes de crear la cuenta. El alta y la
+# auditoría se confirman juntas.
 def registrar_usuario(
     db: Session,
     datos: UsuarioRegistro, admin_id: int

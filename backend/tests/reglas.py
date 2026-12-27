@@ -25,6 +25,7 @@ class Jornadas(unittest.TestCase):
     def test_sin_marcas(self):
         self.assertEqual(calcular(self.h, {}, self.fin, 0)["estado"], "Ausente")
 
+    # Una entrada justo en el límite aún es puntual. El primer segundo posterior ya es atraso.
     def test_tolerancia(self):
         for d, esperado in [(299, "Puntual"), (300, "Puntual"), (301, "Atrasado")]:
             r = calcular(
@@ -32,6 +33,7 @@ class Jornadas(unittest.TestCase):
             )
             self.assertEqual(r["puntualidad"], esperado)
 
+    # La pausa atraviesa la medianoche. Restar solo las horas del reloj daría un valor negativo.
     def test_pausa_nocturna(self):
         marcas = dict(
             ENTRADA=self.inicio,

@@ -64,6 +64,10 @@ function Indicadores({ valores, principales }: { valores: Record<string, number>
   )
 }
 
+/**
+ * Docencia revisa la jornada cerrada y elige entre corregir las horas o justificar una incidencia.
+ * El motivo acompaña al ajuste en el historial.
+ */
 function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: () => void }) {
   const [tipo, tipoNuevo] = useState('CORRECCION')
   const [error, avisar] = useState('')
@@ -86,6 +90,8 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
           lector.readAsDataURL(pdf)
         })
       }
+      // Una hora omitida conserva el valor anterior. Enviar null indica que Docencia borró esa marca
+      // deliberadamente.
       const marcas: Record<string, string | null> = {}
       if (tipo === 'CORRECCION')
         for (const accion of acciones) {
@@ -101,6 +107,8 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
             motivo: datos.get('motivo'),
             evidencia,
             marcas,
+            // Al guardar se comprueba que nadie haya ajustado la jornada desde que se abrió el
+            // formulario.
             version: fila.version,
           }),
         },
@@ -144,6 +152,10 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
   )
 }
 
+/**
+ * Coordina el panel de inicio, el calendario personal, el reloj diario y los reportes. El modo
+ * determina el intervalo inicial y los controles disponibles para cada rol.
+ */
 export default function Asistencia({
   token,
   rol,
@@ -240,6 +252,7 @@ export default function Asistencia({
         return
       }
       consultando = true
+      // La actualización automática mantiene visible el reloj mientras llegan las marcas nuevas.
       if (!silencioso) cargar(true)
       avisar('')
       try {
@@ -262,6 +275,8 @@ export default function Asistencia({
       }
     }
     void leer()
+    // El inicio y la asistencia del día se consultan cada minuto con la pestaña visible.
+    // Las consultas históricas solo se actualizan a petición del usuario.
     const enVivo = inicio || (reloj && actuales.hasta === hoy)
     const refrescar = () => {
       if (!document.hidden) void leer(true)
@@ -279,6 +294,10 @@ export default function Asistencia({
     cambiar({ ...filtros, [k]: v })
     paginar(0)
   }
+  /**
+   * Con un identificador se solicita la evidencia del ajuste. Para un informe se reutilizan los
+   * filtros con los que se generó la vista.
+   */
   async function descargarArchivo(ext: string, id?: number) {
     esperar(true)
     try {
@@ -325,6 +344,8 @@ export default function Asistencia({
   }
   const filas = consulta?.filas || []
   const valido = periodoValido(filtros.desde, filtros.hasta)
+  // Cambiar de informe puede dejar intactos todos los filtros. También se compara la vista para
+  // impedir una descarga del informe anterior.
   const desactualizado = reporte && (
     vista !== aplicados.vista ||
     (Object.keys(filtros) as (keyof typeof filtros)[]).some((campo) => aplicados.filtros[campo] !== filtros[campo])
@@ -363,6 +384,10 @@ export default function Asistencia({
     servicio: 'Servicio',
     nombre: 'Pasante',
   }
+  /**
+   * Expone movimientos y ajustes de una jornada. El administrador puede corregirla cuando ha vencido
+   * el margen de salida.
+   */
   function historialDe(f: Jornada, generado: string) {
     return (
       <>
@@ -932,10 +957,15 @@ export default function Asistencia({
   )
 }
 
+/**
+ * En el inicio del guardia muestra hasta ocho jornadas recientes, cada una con su entrada, salida
+ * real y fin previsto.
+ */
 function Movimientos({ token }: { token: string }) {
   const [entradas, ver] = useState<RegistroQR[]>()
   const [error, aviso] = useState('')
   useEffect(() => {
+    // Al salir del módulo, una respuesta tardía del historial ya no debe modificar esta pantalla.
     const controlador = new AbortController()
     api<RegistroQR[]>('/control-qr/historial', { signal: controlador.signal }, token)
       .then((marcas) => {

@@ -35,6 +35,10 @@ export default function ImportarHorarios({
     d.showModal()
     return () => d.close()
   }, [])
+  /**
+   * Prepara una hoja para el mes elegido con las columnas de días que el importador espera al
+   * leerla.
+   */
   async function plantilla() {
     setOcupado(true)
     try {
@@ -52,6 +56,10 @@ export default function ImportarHorarios({
       setOcupado(false)
     }
   }
+  /**
+   * Convierte la tabla en propuestas de turno y señala problemas por fila y columna. Revisar el
+   * archivo todavía no guarda horarios.
+   */
   async function leer(archivo: File, revision?: string) {
     if (ocupado) return
     if (!revision) transcribir('')
@@ -67,6 +75,8 @@ export default function ImportarHorarios({
       if (archivo.size > 5000000) throw new Error('El archivo supera 5 MB.')
       let matriz: string[][]
       if (revision) {
+        // El OCR antepone un signo de interrogación a las lecturas dudosas. La persona responsable
+        // debe cotejarlas con el original.
         if (revision.includes('?'))
           throw new Error(
             'Revisa cada signo de interrogación y reemplaza la lectura por el dato comprobado.',
@@ -155,6 +165,8 @@ export default function ImportarHorarios({
               .map(normal)
               .includes(normal(valor)),
           )
+          // Si el nombre coincide con varias fichas, hay que resolver la identidad antes de asignar
+          // guardias.
           if (candidatos.length !== 1) {
             problemas.push('Fila ' + (i + 2) + ' · Nombre ambiguo o inexistente. Identifica por cédula.')
             return
@@ -189,6 +201,8 @@ export default function ImportarHorarios({
             return
           }
           const fecha = `${mesCarga}-${String(diasCab[j]).padStart(2, '0')}`
+          // Una combinación de pasante y fecha solo puede aparecer una vez en el lote, aunque cambie
+          // el código del turno.
           const clave = `${p.id_pasante}/${fecha}`
           if (fecha < p.fecha_inicio || fecha > p.fecha_fin) {
             problemas.push(ubicacion + ' · Fecha fuera del período académico.')
@@ -228,6 +242,10 @@ export default function ImportarHorarios({
       setOcupado(false)
     }
   }
+  /**
+   * La primera solicitud simula el lote en el servidor. La segunda vuelve a validarlo y, con
+   * confirmación, guarda los borradores.
+   */
   async function enviar(confirmar: boolean) {
     if (confirmar && !confirm('¿Guardar el lote completo como borradores?')) return
     setOcupado(true)

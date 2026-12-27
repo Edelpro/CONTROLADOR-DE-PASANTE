@@ -23,6 +23,10 @@ export function Agrupar({
 
 export type Dimension = 'universidad' | 'carrera' | 'servicio' | 'nombre'
 
+/**
+ * Resume turnos y horas por pasante, universidad, carrera o servicio. Para las horas netas cuenta
+ * únicamente jornadas con duración efectiva conocida.
+ */
 export function BalancePeriodo({ filas, campo, titulo }: {
   filas: Jornada[]
   campo: Dimension
@@ -33,6 +37,8 @@ export function BalancePeriodo({ filas, campo, titulo }: {
   const datos = Object.entries(grupos).map(([id, lista]) => {
     const turnos = lista || []
     const conEntrada = turnos.filter(f => f.marcas.ENTRADA).length
+    // Un turno abierto suma tiempo previsto. Un turno cerrado con cero minutos sigue contando como
+    // cerrado.
     const cerrados = turnos.filter(f => f.efectivas != null)
     return {
       id,
@@ -74,6 +80,10 @@ export function BalancePeriodo({ filas, campo, titulo }: {
   )
 }
 
+/**
+ * El historial desglosa las marcas. El cumplimiento académico compara los minutos registrados y
+ * programados de cada pasante antes de redondear.
+ */
 export function DetalleReporte({ vista, filas }: { vista: string; filas: Jornada[] }) {
   return (
     <>
