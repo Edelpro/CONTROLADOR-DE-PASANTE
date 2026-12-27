@@ -19,10 +19,11 @@ from app.main import app
 from crear_admin import main
 
 
-def consola(opcion, respuestas=(), claves=(), ok=True):
+def consola(opcion, respuestas=(), claves=(), ok=True, operador=True):
     with (
         patch.object(sys, "argv", ["crear_admin.py", opcion]),
         patch("sys.stdin.isatty", return_value=True),
+        patch("crear_admin.es_operador_local", return_value=operador),
         patch("builtins.input", side_effect=respuestas),
         patch("crear_admin.getpass", side_effect=claves),
         patch("sys.stdout", new_callable=StringIO) as salida,
@@ -40,6 +41,8 @@ def verificar():
         if con.scalar(text("SELECT count(*) FROM usuarios")):
             raise RuntimeError("Usa una base de pruebas recién preparada sin usuarios.")
         assert con.scalar(text("SELECT count(*) FROM roles")) == 3
+    for flag in ("--roles", "--crear", "--recuperar", "--adicional"):
+        consola(flag, ok=False, operador=False)
     consola("--roles")
     consola("--roles")
     consola("--crear", ["12345678"], ok=False)
@@ -73,15 +76,63 @@ def verificar():
         consola("--recuperar", [alias, "otro@example.org"], ok=False)
         consola("--recuperar", [alias, correo, "NO"], ok=False)
         consola(
-            "--recuperar", [alias, correo, "RESTABLECER"], [nueva, primera], ok=False
+            "--recuperar",
+            [alias, correo, "RESTABLECER", ""],
+            [nueva, primera],
+            ok=False,
         )
         assert cliente.get("/me", headers=headers).status_code == 200
-        consola("--menu", ["1", alias, correo, "RESTABLECER"], [nueva, nueva])
+        previo = alias
+        alias = "doc" + token_hex(5)
+        consola("--menu", ["1", previo, correo, "RESTABLECER", alias], [nueva, nueva])
+        assert (
+            cliente.post(
+                "/login", json={"usuario": previo, "password": nueva}
+            ).status_code
+            == 401
+        )
         assert cliente.get("/me", headers=headers).status_code == 401
         assert entrar(primera).status_code == 401
+        vigente = entrar(nueva).json()["access_token"]
+        consola("--adicional", [alias], [primera], ok=False)
+        otro = "doc" + token_hex(5)
+        datos = [otro, "0922222229", "Luis", "Ensayo", otro + "@example.org"]
+        segunda = token_hex(16)
+        consola(
+            "--adicional", [alias, *datos, "NO"], [nueva, segunda, segunda], ok=False
+        )
+        consola("--menu", ["4", alias, *datos, "AUTORIZAR"], [nueva, segunda, segunda])
+        assert (
+            cliente.get(
+                "/me", headers={"Authorization": "Bearer " + vigente}
+            ).status_code
+            == 200
+        )
+        assert (
+            cliente.post("/login", json={"usuario": otro, "password": segunda}).json()[
+                "rol"
+            ]
+            == "ADMINISTRADOR"
+        )
+        consola(
+            "--recuperar",
+            [alias, correo, "RESTABLECER", otro],
+            [primera, primera],
+            ok=False,
+        )
         assert entrar(nueva).status_code == 200
+        consola("--crear", ok=False)
     with motor.connect() as con:
-        assert con.scalar(text("SELECT count(*) FROM usuarios")) == 1
+        assert (
+            con.scalar(
+                text(
+                    "SELECT count(*) FROM auditoria WHERE accion='CREAR' AND descripcion LIKE 'Administrador adicional %' AND id_usuario=(SELECT id_usuario FROM usuarios WHERE usuario=:alias)"
+                ),
+                {"alias": alias},
+            )
+            == 1
+        )
+        assert con.scalar(text("SELECT count(*) FROM usuarios")) == 2
         assert con.scalar(text("SELECT count(*) FROM roles")) == 3
         assert (
             con.scalar(
@@ -90,7 +141,7 @@ def verificar():
             == 1
         )
     print(
-        "OK: roles, alta única, denegación web, cancelación y revocación de sesiones."
+        "OK: permisos locales, usuario nuevo, sesiones revocadas, alta adicional autorizada y auditoría."
     )
 
 

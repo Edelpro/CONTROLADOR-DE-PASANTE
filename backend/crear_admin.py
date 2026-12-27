@@ -1,6 +1,7 @@
 """Acceso inicial y recuperación desde la consola del servidor de Docencia."""
 
 import argparse
+import os
 import sys
 from getpass import getpass
 from pathlib import Path
@@ -13,6 +14,7 @@ from app.core.database import SessionLocal
 from app.core.seguridad import generar_hash
 from app.models import Rol, Usuario
 from app.services.sesion_service import invalidar
+from app.services.auth_service import autenticar_usuario
 from app.schemas.usuario import UsuarioCrear
 from app.services.asistencia_service import auditar
 
@@ -65,18 +67,39 @@ def rol_admin(db):
     return rol
 
 
-def crear_administrador(db):
+def leer_alias(mensaje, anterior=None):
+    alias = input(mensaje).strip().lower()
+    if not alias and anterior:
+        return anterior
+    # El acceso web reserva los identificadores numéricos para las cédulas.
+    if not 4 <= len(alias) <= 50 or alias.isdigit() or any(c.isspace() for c in alias):
+        raise ValueError(
+            "Elige un usuario de 4 a 50 caracteres, sin espacios y no solo números."
+        )
+    return alias
+
+
+def autorizar_alta():
+    # Reutiliza el acceso habitual, incluidos los límites de intentos y el bloqueo temporal.
+    usuario = input("Tu usuario de administrador actual: ").strip()
+    with SessionLocal() as db:
+        titular = autenticar_usuario(db, usuario, getpass("Tu contraseña actual: "))
+        if titular is None or titular.rol.nombre != "ADMINISTRADOR":
+            raise ValueError(
+                "Se necesita una cuenta de administrador activa con su clave actual."
+            )
+        return titular.id_usuario, titular.password_hash
+
+
+def crear_administrador(db, autorizacion=None):
     rol = rol_admin(db)
     consulta = select(Usuario.id_usuario).where(Usuario.id_rol == rol.id_rol)
-    if db.scalar(consulta) is not None:
+    if autorizacion is None and db.scalar(consulta) is not None:
         raise ValueError(
             "Ya existe un administrador. Usa la opción de recuperar acceso."
         )
 
-    alias = input("Usuario de acceso (4 a 50 caracteres): ").strip().lower()
-    # El formulario reserva los identificadores numéricos para las cédulas.
-    if alias.isdigit():
-        raise ValueError("Usa un alias con letras para distinguirlo de la cédula.")
+    alias = leer_alias("Usuario nuevo (4 a 50 caracteres): ")
     datos = UsuarioCrear(
         usuario=alias,
         cedula=input("Cédula: ").strip(),
@@ -88,10 +111,35 @@ def crear_administrador(db):
     )
     protegida = generar_hash(datos.password)
 
-    # Verificar de nuevo dentro del bloqueo impide dos altas iniciales simultáneas.
-    db.execute(text("LOCK TABLE usuarios IN SHARE ROW EXCLUSIVE MODE"))
-    if db.scalar(consulta) is not None:
-        raise ValueError("Otro operador ya creó el administrador.")
+    if autorizacion is None:
+        # El bloqueo impide dos altas iniciales simultáneas.
+        db.execute(text("LOCK TABLE usuarios IN SHARE ROW EXCLUSIVE MODE"))
+        if db.scalar(consulta) is not None:
+            raise ValueError("Otro operador ya creó el administrador.")
+    else:
+        if (
+            input(
+                "Para otorgar permisos de administrador a "
+                + alias
+                + " escribe AUTORIZAR: "
+            ).strip()
+            != "AUTORIZAR"
+        ):
+            raise ValueError("Operación cancelada.")
+        # Verificamos de nuevo los permisos y la vigencia de la clave al confirmar el alta.
+        responsable, firma = autorizacion
+        autor = db.scalar(
+            consulta.where(
+                Usuario.id_usuario == responsable,
+                Usuario.activo.is_(True),
+                Usuario.password_hash == firma,
+            ).with_for_update()
+        )
+        if autor is None:
+            raise ValueError(
+                "La cuenta que autorizó el alta cambió. Vuelve a iniciar sesión."
+            )
+
     cuenta = Usuario(
         **datos.model_dump(exclude={"password"}),
         password_hash=protegida,
@@ -101,10 +149,12 @@ def crear_administrador(db):
     db.flush()
     auditar(
         db,
-        cuenta.id_usuario,
+        autorizacion[0] if autorizacion else cuenta.id_usuario,
         "CREAR",
         "Usuarios",
-        "Alta inicial desde la consola local",
+        f"Administrador adicional {cuenta.id_usuario} desde consola"
+        if autorizacion
+        else "Alta inicial desde la consola local",
     )
     return f"Administrador creado. Inicia sesión con {alias} o con tu cédula."
 
@@ -134,6 +184,8 @@ def recuperar(db):
         raise ValueError("Operación cancelada.")
 
     id_cuenta = cuenta.id_usuario
+    alias_previo = cuenta.usuario
+    alias = leer_alias("Nuevo usuario (Enter para conservar el actual): ", alias_previo)
     clave_previa = cuenta.password_hash
     nueva = generar_hash(nueva_clave())
     # No se mantiene un bloqueo mientras el operador escribe. Al guardar se vuelve a
@@ -143,8 +195,13 @@ def recuperar(db):
         .with_for_update()
         .execution_options(populate_existing=True)
     )
-    if actual is None or actual.password_hash != clave_previa:
+    if (
+        actual is None
+        or actual.password_hash != clave_previa
+        or actual.usuario != alias_previo
+    ):
         raise ValueError("La cuenta cambió. Vuelve a consultar el estado.")
+    actual.usuario = alias
     actual.password_hash = nueva
     actual.intentos_fallidos = 0
     actual.bloqueado_hasta = None
@@ -154,20 +211,35 @@ def recuperar(db):
         actual.id_usuario,
         "RESTABLECER",
         "Usuarios",
-        "Recuperación desde consola local",
+        "Recuperación desde consola local"
+        + (" con cambio de usuario" if alias != alias_previo else ""),
     )
-    return "Contraseña actualizada y sesiones anteriores cerradas. Ya puedes iniciar sesión."
+    return f"Acceso actualizado. Sesiones anteriores cerradas. Inicia sesión con {alias} y tu nueva clave."
+
+
+def es_operador_local():
+    """El correo y la cédula identifican al titular. El permiso de recuperación lo otorga el servidor."""
+    if os.name == "nt":
+        from ctypes import windll
+
+        return bool(windll.shell32.IsUserAnAdmin())
+    return os.geteuid() == 0
 
 
 def ejecutar(opcion):
+    if opcion != "--estado" and not sys.stdin.isatty():
+        raise ValueError("Abre la herramienta en una terminal local interactiva.")
+    if opcion != "--estado" and not es_operador_local():
+        raise ValueError(
+            "Abre Administrar-Docencia.cmd con clic derecho y Ejecutar como administrador en la PC del servidor."
+        )
+    autorizacion = autorizar_alta() if opcion == "--adicional" else None
     with SessionLocal.begin() as db:
         db.execute(text("SET LOCAL lock_timeout = '5s'"))
         print("Base de datos:", db.scalar(text("SELECT current_database()")))
         if opcion == "--estado":
             estado(db)
             return
-        if not sys.stdin.isatty():
-            raise ValueError("Abre la herramienta en una terminal local interactiva.")
         if opcion == "--roles":
             # PostgreSQL omite los nombres existentes, incluso si están deshabilitados.
             db.execute(text(ROLES_SQL.read_text(encoding="utf-8-sig")))
@@ -175,8 +247,8 @@ def ejecutar(opcion):
             mensaje = "Roles comprobados. Se conservaron las cuentas y los estados existentes."
         elif opcion == "--recuperar":
             mensaje = recuperar(db)
-        elif opcion == "--crear":
-            mensaje = crear_administrador(db)
+        elif opcion in ("--crear", "--adicional"):
+            mensaje = crear_administrador(db, autorizacion)
         else:
             raise ValueError("Opción desconocida.")
     print(mensaje)
@@ -186,6 +258,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     grupo = parser.add_mutually_exclusive_group()
     for flag, ayuda in [
+        ("--adicional", "Crear otro administrador previa autenticación"),
         ("--menu", "Mostrar el menú local de administración"),
         ("--estado", "Consultar roles y alias de administración"),
         ("--roles", "Agregar únicamente los roles que falten"),
@@ -200,14 +273,20 @@ def main():
         opcion = args.opcion
         if opcion == "--menu":
             ejecutar("--estado")
-            print("\n1. Recuperar acceso del administrador actual")
+            print("\n1. Cambiar usuario y contraseña del administrador actual")
             print("2. Crear primer administrador en una instalación nueva")
             print("3. Completar roles faltantes en PostgreSQL")
+            print("4. Crear otro administrador con autorización")
             print("0. Salir")
             seleccion = input("Elige una opción: ").strip()
             if seleccion == "0":
                 return 0
-            opcion = {"1": "--recuperar", "2": "--crear", "3": "--roles"}.get(seleccion)
+            opcion = {
+                "1": "--recuperar",
+                "2": "--crear",
+                "3": "--roles",
+                "4": "--adicional",
+            }.get(seleccion)
             if not opcion:
                 raise ValueError("Opción inválida.")
         ejecutar(opcion or "--crear")

@@ -56,11 +56,12 @@ npm.cmd run lint
 
 ## Acceso de Docencia en el servidor
 
-Desde la carpeta del proyecto, abre **Administrar-Docencia.cmd** en Windows. Comprueba el nombre de la base y el estado del administrador. El programa utiliza la conexión de backend/.env. Restringe el acceso a esa carpeta y a la consola al personal autorizado para administrar PostgreSQL.
+Desde la carpeta del proyecto, haz clic derecho en **Administrar-Docencia.cmd** y selecciona **Ejecutar como administrador** en Windows. El acceso de administrador de Windows autoriza el mantenimiento local. El administrador de Docencia autoriza las cuentas adicionales. Comprueba el nombre de la base y el estado del administrador. El programa utiliza la conexión de backend/.env. Restringe el acceso a esa carpeta y a la consola al personal autorizado para administrar PostgreSQL.
 
-- **1. Recuperar acceso.** Para una cuenta existente y activa introduce su alias o cédula y el correo registrado. Escribe RESTABLECER y define la nueva contraseña dos veces. La operación cierra las sesiones anteriores y elimina el bloqueo temporal. Queda registrada en Auditoría.
+- **1. Recuperar acceso.** Para una cuenta existente y activa introduce su alias o cédula y el correo registrado. Escribe RESTABLECER, indica el nuevo usuario o pulsa Enter para conservar el actual y escribe la nueva contraseña dos veces. Se conservan la cédula, la ficha y el historial. La operación cierra las sesiones anteriores y elimina el bloqueo temporal. Queda registrada en Auditoría.
 - **2. Crear primer administrador.** Disponible solo en instalaciones sin administrador. Un administrador inactivo también impide crear otro. Revisa esas bajas con el responsable de PostgreSQL.
 - **3. Completar roles.** Ejecuta database/roles.sql sobre el esquema existente. Agrega únicamente los roles ausentes y conserva los que estén desactivados. Vuelve a abrir el menú después de completar el catálogo.
+- **4. Crear otro administrador.** Autoriza el alta con el usuario y la contraseña de un administrador activo. Ingresa los datos de la otra persona, con una cédula y un correo propios. Confirma con AUTORIZAR. El alta queda vinculada al administrador que la autorizó. Cada administrador tiene los mismos permisos de Docencia.
 
 El menú es local. El formulario web de Usuarios requiere una sesión de administrador y solo permite altas de GUARDIA y PASANTE. Las contraseñas se introducen de forma oculta en la consola. Evita guardarlas en archivos SQL o incluirlas en el repositorio.
 
