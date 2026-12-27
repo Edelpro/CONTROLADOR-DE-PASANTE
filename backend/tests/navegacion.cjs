@@ -74,6 +74,42 @@ async function run() {
             animations: 'disabled',
           })
         }
+        if (section === 'Usuarios') {
+          // Una cuenta puede cambiar de correo sin reemplazar la foto ni la contraseña.
+          const directorio = p.locator('.tabla-usuarios')
+          const filtro = directorio.locator('input[type=search]')
+          for (const [doc, conFoto] of [[process.env.TEST_PERSON, true], [process.env.TEST_GUARD, false]]) {
+            await filtro.fill(doc)
+            const fila = directorio.locator('tbody tr').filter({ hasText: doc })
+            await fila.getByRole('button', { name: 'Editar', exact: true }).click()
+            const modal = p.locator('dialog[open]')
+            const correo = 'docencia' + width + '.' + doc + '@example.org'
+            await modal.locator('input[name=correo]').fill(correo)
+            if (conFoto) {
+              const png = await p.evaluate(() => {
+                const imagen = document.createElement('canvas')
+                imagen.width = imagen.height = 40
+                return imagen.toDataURL('image/png').split(',')[1]
+              })
+              await modal.locator('input[type=file]').setInputFiles({
+                name: 'ensayo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+              })
+              await modal.locator('img').waitFor()
+            }
+            p.once('dialog', d => d.accept())
+            const [respuesta] = await Promise.all([
+              p.waitForResponse(r => r.request().method() === 'PUT' && /\/usuarios\/\d+$/.test(r.url())),
+              modal.getByRole('button', { name: 'Guardar cambios' }).click(),
+            ])
+            if (!respuesta.ok()) throw Error('Edición rechazada: ' + respuesta.status())
+            const datos = respuesta.request().postDataJSON()
+            if ('requiere_asistencia' in datos || 'password' in datos || !datos.activo ||
+                Boolean(datos.fotografia) !== conFoto) throw Error('Campos de edición incorrectos')
+            await modal.waitFor({ state: 'detached' })
+            await fila.getByText(correo, { exact: true }).waitFor()
+          }
+          console.log(width, 'Edición de pasante con foto y guardia sin foto OK')
+        }
         if (section === 'Horarios') {
           for (const nombre of ['Día', 'Mes', 'Semana']) {
             await p.getByRole('button', { name: nombre, exact: true }).first().click()

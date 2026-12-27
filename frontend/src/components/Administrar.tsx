@@ -17,6 +17,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
   const [lista, tipos] = useState<TipoTurno[]>([])
   const [codigo, elegir] = useState('')
   const [foto, ver] = useState('')
+  const [leyendoFoto, leerFoto] = useState(false)
   const turno = lista.find((t) => t.codigo === codigo)
   const catalogo = !cuenta && !ficha
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
           }}
           onCancel={(e) => {
             e.preventDefault()
-            if (!ocupado) abrir(false)
+            if (!ocupado && !leyendoFoto) abrir(false)
           }}
         >
           <h2 id="titulo-edicion">
@@ -75,10 +76,12 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
             className="doc-form"
             onSubmit={async (e) => {
               e.preventDefault()
-              if (ocupado || !confirm('¿Guardar estos cambios en el registro institucional?')) return
+              if (ocupado || leyendoFoto || !confirm('¿Guardar estos cambios en el registro institucional?')) return
               const form = new FormData(e.currentTarget)
               const datos: Record<string, unknown> = Object.fromEntries(form)
-              for (const k of ['activo', 'requiere_asistencia']) if (!ficha) datos[k] = form.has(k)
+              // Las casillas desmarcadas se omiten en FormData. Solo el catálogo admite requiere_asistencia.
+              if (!ficha) datos.activo = form.has('activo')
+              if (catalogo) datos.requiere_asistencia = form.has('requiere_asistencia')
               if (cuenta) {
                 if (!datos.password) delete datos.password
                 if (foto) datos.fotografia = foto
@@ -132,7 +135,9 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   <input
                     type="file"
                     accept="image/jpeg,image/png"
+                    disabled={ocupado || leyendoFoto}
                     onChange={(e) => {
+                      avisar('')
                       ver('')
                       const archivo = e.target.files?.[0]
                       if (!archivo) return
@@ -141,7 +146,14 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                         e.target.value = ''
                         return
                       }
+                      const campo = e.currentTarget
                       const r = new FileReader()
+                      leerFoto(true)
+                      r.onloadend = () => leerFoto(false)
+                      r.onerror = () => {
+                        campo.value = ''
+                        avisar('No se pudo leer la foto. Selecciona otra imagen.')
+                      }
                       r.onload = () => ver(String(r.result))
                       r.readAsDataURL(archivo)
                     }}
@@ -242,10 +254,12 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
               </label>
             )}
             {error && <p role="alert">{error}</p>}
-            <button type="button" disabled={ocupado} onClick={() => abrir(false)}>
+            <button type="button" disabled={ocupado || leyendoFoto} onClick={() => abrir(false)}>
               Cancelar
             </button>
-            <button disabled={ocupado}>Guardar cambios</button>
+            <button disabled={ocupado || leyendoFoto}>
+              {leyendoFoto ? 'Leyendo foto…' : 'Guardar cambios'}
+            </button>
           </form>
         </dialog>
       )}
