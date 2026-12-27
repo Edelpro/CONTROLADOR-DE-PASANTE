@@ -1,0 +1,89 @@
+# Inventario de archivos
+
+Comparación SHA-256 contra manifest.csv. Se omiten dependencias instaladas, configuración privada, salida compilada, cachés y este inventario. El archivo de respaldo conserva los nueve directorios históricos y ActualizarImportacion.cjs.
+
+## Modificados (43)
+
+- `.vscode/settings.json`
+- `backend/.gitignore`
+- `backend/app/core/database.py`
+- `backend/app/core/dependencies.py`
+- `backend/app/core/tokens.py`
+- `backend/app/main.py`
+- `backend/app/models/__init__.py`
+- `backend/app/models/horario.py`
+- `backend/app/models/pasante.py`
+- `backend/app/routers/asistencia.py`
+- `backend/app/routers/auth.py`
+- `backend/app/routers/control_qr.py`
+- `backend/app/routers/pasantes.py`
+- `backend/app/routers/planificacion.py`
+- `backend/app/routers/usuarios.py`
+- `backend/app/schemas/asistencia.py`
+- `backend/app/schemas/pasante.py`
+- `backend/app/schemas/usuario.py`
+- `backend/app/services/asistencia_service.py`
+- `backend/app/services/auth_service.py`
+- `backend/app/services/horario_service.py`
+- `backend/app/services/pasante_service.py`
+- `backend/app/services/sesion_service.py`
+- `backend/app/services/usuario_service.py`
+- `frontend/eslint.config.js`
+- `frontend/index.html`
+- `frontend/src/App.tsx`
+- `frontend/src/components/TablaUsuarios.tsx`
+- `frontend/src/pages/Asistencia.css`
+- `frontend/src/pages/Asistencia.tsx`
+- `frontend/src/pages/ControlQR.tsx`
+- `frontend/src/pages/Dashboard.css`
+- `frontend/src/pages/Dashboard.tsx`
+- `frontend/src/pages/Horarios.tsx`
+- `frontend/src/pages/ImportarHorarios.tsx`
+- `frontend/src/pages/Perfil.tsx`
+- `frontend/src/pages/Usuario.tsx`
+- `frontend/src/pages/pasante.tsx`
+- `frontend/src/services/api.ts`
+- `frontend/src/services/asistenciaService.ts`
+- `frontend/src/types/asistencia.ts`
+- `frontend/src/types/pasante.ts`
+- `frontend/tsconfig.json`
+
+## Nuevos (37)
+
+- `.gitignore`
+- `INFORME.md`
+- `README.md`
+- `backend/.env.example`
+- `backend/app/core/jwt_local.py`
+- `backend/app/routers/gestion.py`
+- `backend/app/services/documentos.py`
+- `backend/app/services/foto.py`
+- `backend/app/services/ocr.py`
+- `backend/app/services/reportes.py`
+- `backend/migrar.py`
+- `backend/migrations/001_docencia.sql`
+- `backend/migrations/002_turnos.sql`
+- `backend/migrations/003_ventanas.sql`
+- `backend/migrations/revertir.sql`
+- `backend/preparar_pruebas.py`
+- `backend/requirements-test.txt`
+- `backend/requirements.txt`
+- `backend/servir.py`
+- `backend/tests/arranque.py`
+- `backend/tests/integral.py`
+- `backend/tests/navegacion.cjs`
+- `backend/tests/navegacion.py`
+- `backend/tests/reglas.py`
+- `backend/tests/reinicio.py`
+- `database/esquema.sql`
+- `database/roles.sql`
+- `docs/MANUAL.md`
+- `docs/OPERACION.md`
+- `docs/PRUEBAS.md`
+- `docs/RUTAS.md`
+- `frontend/src/components/Administrar.tsx`
+- `frontend/src/components/CalendarioPersonal.tsx`
+- `frontend/src/components/InicioDoc.tsx`
+- `frontend/src/components/VistaSemanal.tsx`
+- `frontend/src/pages/Auditoria.tsx`
+- `frontend/src/pages/DocenciaUX.css`

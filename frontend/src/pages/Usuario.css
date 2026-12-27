@@ -1,0 +1,427 @@
+
+/* ===================================
+   CONTENEDOR PRINCIPAL
+=================================== */
+
+.usuario-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 8px 35px rgba(41, 76, 64, 0.08);
+}
+
+.usuario-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.usuario-header h2 {
+  color: #294C40;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.usuario-header p {
+  color: #758780;
+  font-size: 14px;
+  margin: 0;
+}
+
+.usuario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+
+/* ===================================
+   FOTOGRAFÍA DEL USUARIO
+=================================== */
+
+.usuario-fotografia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 20px;
+}
+
+.usuario-cargar-foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.usuario-avatar {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #E4EEEC;
+  color: #35544F;
+  border: 4px solid white;
+  box-shadow: 0 0 0 2px #C5A14A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.usuario-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.usuario-camara {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 33px;
+  height: 33px;
+  background: #294C40;
+  color: white;
+  border: 3px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.usuario-cargar-foto input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+.usuario-cargar-foto:focus-within .usuario-avatar {
+  outline: 3px solid #C5A14A;
+  outline-offset: 4px;
+}
+
+.usuario-cargar-foto strong {
+  font-size: 14px;
+  color: #294C40;
+}
+
+.usuario-fotografia small {
+  color: #758780;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+
+/* ===================================
+   SECCIONES Y CAMPOS
+=================================== */
+
+.usuario-seccion {
+  border: 0;
+  border-top: 1px solid #E4EEEC;
+  padding: 20px 0 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.usuario-seccion legend {
+  color: #294C40;
+  font-size: 16px;
+  font-weight: 700;
+  padding-right: 12px;
+}
+
+.usuario-seccion label {
+  color: #35544F;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usuario-seccion input:not([type="radio"]) {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 8px;
+  border: 1px solid #DCE6E1;
+  border-radius: 10px;
+  background: #F8FAF9;
+  padding: 13px 15px;
+  font-size: 14px;
+  color: #294C40;
+  transition: border-color 0.2s;
+}
+
+.usuario-seccion input:focus {
+  border-color: #C5A14A;
+}
+
+.usuario-seccion input::placeholder {
+  color: #95A39B;
+}
+
+
+/* ===================================
+   SELECCIÓN DE ROLES
+=================================== */
+
+.usuario-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.usuario-rol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 10px;
+  border: 1px solid #DCE6E1;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.usuario-rol:has(input:checked) {
+  background: #E4EEEC;
+  border-color: #294C40;
+}
+
+.usuario-rol:hover {
+  background: #F3F8F5;
+}
+
+.usuario-rol input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: #294C40;
+}
+
+.usuario-rol svg {
+  color: #294C40;
+}
+
+.usuario-rol span {
+  font-size: 14px;
+}
+
+
+/* ===================================
+   CONTRASEÑA
+=================================== */
+
+.usuario-password {
+  position: relative;
+}
+
+.usuario-password input {
+  padding-right: 90px !important;
+}
+
+.usuario-password button {
+  position: absolute;
+  top: 10px;
+  bottom: 3px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #35544F;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ===================================
+   AVISO INFORMATIVO
+=================================== */
+
+.usuario-aviso {
+  background: #E4EEEC;
+  color: #35544F;
+  border-left: 3px solid #C5A14A;
+  border-radius: 8px;
+  padding: 13px 15px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ===================================
+   BOTÓN DE REGISTRO
+=================================== */
+
+.usuario-guardar {
+  background: #294C40;
+  color: #ffffff;
+  border: none;
+  border-radius: 13px;
+  min-height: 53px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(41, 76, 64, 0.15);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.usuario-guardar:hover {
+  background: #35544F;
+  transform: translateY(-2px);
+}
+
+.usuario-guardar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+
+/* ===================================
+   DISTRIBUCIÓN PARA COMPUTADORAS
+=================================== */
+
+@media (min-width: 1100px) {
+
+  .usuario-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px;
+    border-radius: 22px;
+  }
+
+  .usuario-header {
+    text-align: left;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #E4EEEC;
+  }
+
+  .usuario-form {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.65fr)
+                           minmax(0, 1fr)
+                           minmax(0, 1fr);
+
+    grid-template-areas:
+      "foto personal contacto"
+      "foto personal acceso"
+      "mensaje mensaje mensaje"
+      "guardar guardar guardar";
+
+    gap: 20px 30px;
+    align-items: start;
+  }
+
+  .usuario-fotografia {
+    grid-area: foto;
+    padding-top: 25px;
+    border-right: 1px solid #E4EEEC;
+    padding-right: 15px;
+  }
+
+  .usuario-form > fieldset:nth-of-type(1) {
+    grid-area: personal;
+  }
+
+  .usuario-form > fieldset:nth-of-type(2) {
+    grid-area: contacto;
+  }
+
+  .usuario-form > fieldset:nth-of-type(3) {
+    grid-area: acceso;
+  }
+
+  .usuario-seccion {
+    gap: 15px;
+    padding-top: 12px;
+  }
+
+  .usuario-avatar {
+    width: 125px;
+    height: 125px;
+  }
+
+  .usuario-rol {
+    padding: 12px 8px;
+  }
+
+  .usuario-form > .error,
+  .usuario-form > .success {
+    grid-area: mensaje;
+  }
+
+  .usuario-guardar {
+    grid-area: guardar;
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+
+/* ===================================
+   TABLETAS Y PANTALLAS MEDIANAS
+=================================== */
+
+@media (min-width: 741px) and (max-width: 1099px) {
+
+  .usuario-card {
+    width: 100%;
+    max-width: none;
+    padding: 24px;
+  }
+
+  .usuario-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  .usuario-fotografia {
+    grid-column: 1 / -1;
+  }
+
+  .usuario-form > fieldset:nth-of-type(3) {
+    grid-column: 1 / -1;
+  }
+
+  .usuario-guardar,
+  .usuario-form > .error,
+  .usuario-form > .success {
+    grid-column: 1 / -1;
+  }
+}
+
+
+
+
+/* ===================================
+   DISEÑO PARA CELULARES
+=================================== */
+
+@media (max-width: 600px) {
+  .usuario-card {
+    padding: 24px 18px;
+    border-radius: 19px;
+  }
+
+  .usuario-header h2 {
+    font-size: 23px;
+  }
+
+  .usuario-avatar {
+    width: 105px;
+    height: 105px;
+  }
+}

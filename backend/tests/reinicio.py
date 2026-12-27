@@ -1,0 +1,56 @@
+from subprocess import Popen
+from pathlib import Path
+from time import sleep
+from urllib.request import urlopen
+import socket, sys, json
+
+sys.path.insert(0, str(Path.cwd()))
+from migrar import pruebas
+from sqlalchemy import text
+
+
+def revisar():
+    with pruebas().connect() as con:
+        return [
+            con.execute(text("SELECT count(*) FROM " + tabla)).scalar()
+            for tabla in (
+                "doc_marcas",
+                "doc_ajustes",
+                "pasantes",
+                "horarios",
+                "usuarios",
+            )
+        ]
+
+
+def arrancar():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        puerto = s.getsockname()[1]
+    servidor = Popen([sys.executable, "-B", "tests/arranque.py", str(puerto)])
+    try:
+        base = "http://127.0.0.1:" + str(puerto)
+        for _ in range(100):
+            if servidor.poll() is not None:
+                raise RuntimeError("No inició Uvicorn en pruebas.")
+            try:
+                with urlopen(base + "/api/openapi.json", timeout=3) as r:
+                    rutas = json.load(r)["paths"]
+                break
+            except OSError:
+                sleep(0.1)
+        assert "/asistencia" in rutas and "/control-qr/registrar" in rutas
+        assert b"Swagger UI" in urlopen(base + "/api/docs").read()
+        assert b'id="root"' in urlopen(base).read()
+        return revisar()
+    finally:
+        servidor.terminate()
+        servidor.wait(10)
+
+
+if __name__ == "__main__":
+    antes = revisar()
+    assert all(antes) and arrancar() == antes and arrancar() == antes
+    print(
+        "OK: dos procesos sucesivos Uvicorn, frontend, Swagger, OpenAPI y conservación de cinco tablas de prueba."
+    )

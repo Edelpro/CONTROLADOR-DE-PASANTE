@@ -1,0 +1,28 @@
+from fastapi import HTTPException
+from io import BytesIO
+from base64 import b64decode, b64encode
+from PIL import Image, ImageOps
+
+
+def foto_segura(valor):
+    if not valor:
+        return None
+    try:
+        prefijo, cuerpo = valor.split(",", 1)
+        if prefijo not in ("data:image/jpeg;base64", "data:image/png;base64"):
+            raise ValueError
+        with Image.open(
+            BytesIO(b64decode(cuerpo, validate=True)), formats=("PNG", "JPEG")
+        ) as foto:
+            if foto.width * foto.height > 16000000:
+                raise ValueError
+            foto.thumbnail((480, 480))
+            imagen = ImageOps.exif_transpose(foto).convert("RGB")
+            salida = BytesIO()
+            imagen.save(salida, "JPEG", quality=83, optimize=True)
+            return "data:image/jpeg;base64," + b64encode(salida.getvalue()).decode()
+    except Exception:
+        raise HTTPException(
+            422,
+            "Fotografía inválida. Elige un JPG o PNG de hasta 2 MB y 16 megapíxeles.",
+        )

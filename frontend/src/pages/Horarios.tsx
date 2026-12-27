@@ -1,0 +1,1158 @@
+import VistaSemanal from '../components/VistaSemanal'
+import { Versiones } from './Auditoria'
+import Administrar from '../components/Administrar'
+import type { HorarioCrear } from '../types/horario'
+import { useEffect, useRef, useState } from 'react'
+
+import { listarTiposTurno, listarHorarios, registrarHorario } from '../services/horarioService'
+
+import { listarPasantes } from '../services/pasanteService'
+
+import type { Horario, TipoTurno } from '../types/horario'
+
+import type { PasanteListado } from '../types/pasante'
+
+import './Horarios.css'
+import './AgendaDoc.css'
+import ImportarHorarios from './ImportarHorarios'
+import { api } from '../services/api'
+
+const reloj = (v: string | null) =>
+  v
+    ? new Date(v).toLocaleTimeString('en-GB', {
+        timeZone: 'America/Guayaquil',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null
+const MESES = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+]
+
+const fechaLocal = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Guayaquil',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+function obtenerFecha(valor: string) {
+  const partes = fechaLocal.formatToParts(new Date(valor))
+
+  const obtener = (tipo: string) => partes.find((p) => p.type === tipo)?.value || ''
+
+  return `${obtener('year')}-${obtener('month')}-${obtener('day')}`
+}
+
+export default function Horarios({ token }: { token: string }) {
+  const hoy = obtenerFecha(new Date().toISOString())
+
+  const [anio, setAnio] = useState(Number(hoy.slice(0, 4)))
+  const [mes, setMes] = useState(Number(hoy.slice(5, 7)))
+
+  const [pasantes, setPasantes] = useState<PasanteListado[]>([])
+  const [turnos, setTurnos] = useState<TipoTurno[]>([])
+  const [horarios, setHorarios] = useState<Horario[]>([])
+
+  const [edicion, editar] = useState<Horario | null>(null)
+  const [detalle, ver] = useState<Horario | null>(null)
+  const [turnoSeleccionado, setTurnoSeleccionado] = useState(0)
+  const [servicio, setServicio] = useState('')
+  const [importando, setImportando] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [listo, setListo] = useState(false)
+  const [pendiente, setPendiente] = useState<{ pasante: PasanteListado; dia: number } | null>(null)
+  const [inicioComida, setInicioComida] = useState('')
+  const [finComida, setFinComida] = useState('')
+  const [grupo, setGrupo] = useState('')
+  const [observaciones, setObservaciones] = useState('')
+  const confirmacionRef = useRef<HTMLDialogElement>(null)
+  const [vista, modo] = useState('Semana')
+  const [fechaVista, moverDia] = useState(hoy)
+  const [fechaAsignacion, cambiarFecha] = useState(hoy)
+  const [asignacion, abrirModal] = useState(false)
+  const [adicionales, agregarDias] = useState('')
+  const [estudiante, seleccionar] = useState(0)
+  useEffect(() => {
+    const d = confirmacionRef.current
+    if (d && !d.open) d.showModal()
+    return () => d?.close()
+  }, [asignacion, pendiente])
+
+  const [cargando, setCargando] = useState(true)
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState('')
+  const [mensaje, setMensaje] = useState('')
+
+  const offsetMes = (new Date(anio, mes - 1, 1).getDay() + 6) % 7
+  const dias = new Date(anio, mes, 0).getDate()
+
+  const periodo = `${anio}-${String(mes).padStart(2, '0')}`
+
+  useEffect(() => {
+    let vigente = true
+
+    async function cargar() {
+      setCargando(true)
+      setListo(false)
+      setHorarios([])
+      setError('')
+
+      try {
+        const [p, t, h] = await Promise.all([
+          listarPasantes(token),
+          listarTiposTurno(token),
+          Promise.all(
+            [-1, 0, 1].map((d) => {
+              const fecha = new Date(anio, mes - 1 + d, 1)
+              return fecha.getFullYear() < 2000 || fecha.getFullYear() > 2100
+                ? []
+                : listarHorarios(token, fecha.getFullYear(), fecha.getMonth() + 1)
+            }),
+          ).then((lotes) => [...new Map(lotes.flat().map((h) => [h.id_horario, h])).values()]),
+        ])
+
+        if (!vigente) return
+
+        setPasantes(p)
+        setTurnos(t)
+        setHorarios(h)
+        setListo(true)
+
+        setTurnoSeleccionado((actual) =>
+          t.some((turno) => turno.id_tipo_turno === actual) ? actual : t[0]?.id_tipo_turno || 0,
+        )
+      } catch (e) {
+        if (vigente) {
+          setError(e instanceof Error ? e.message : 'No se pudieron cargar los horarios.')
+        }
+      } finally {
+        if (vigente) setCargando(false)
+      }
+    }
+
+    void Promise.resolve().then(cargar)
+
+    return () => {
+      vigente = false
+    }
+  }, [token, anio, mes, revision])
+
+  const activos = pasantes.filter((p) => p.estado_academico === 'ACTIVO')
+
+  const servicios = [...new Set(activos.map((p) => p.servicio || '').filter(Boolean))].sort()
+
+  const elegido = turnos.find((t) => t.id_tipo_turno === turnoSeleccionado)
+  const disponibles = listo && !cargando
+
+  const [persona, seleccionarPersona] = useState<number | null>(0)
+  const [textoPersona, buscarPersona] = useState('')
+  const normalizar = (x: string) =>
+    x
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+  const candidatos = activos.filter(
+    (p) =>
+      (!servicio || p.servicio === servicio) &&
+      normalizar(
+        [p.nombres, p.apellidos, p.nombres, p.cedula, p.universidad, p.carrera].join(' '),
+      ).includes(normalizar(textoPersona.trim())),
+  )
+  const lista = [...candidatos].sort(
+    (a, b) =>
+      (a.apellidos + ' ' + a.nombres).localeCompare(b.apellidos + ' ' + b.nombres, 'es') ||
+      a.id_pasante - b.id_pasante,
+  )
+  const individual = persona === 0 ? undefined : (lista.find((p) => p.id_pasante === persona) ?? lista[0])
+  const indice = individual ? lista.indexOf(individual) : -1
+  const visibles = individual ? [individual] : lista
+  const bloquear = asignacion || !!pendiente || guardando || !disponibles
+  function cambiarPersona(id: number) {
+    seleccionarPersona(id)
+    setMensaje('')
+    setError('')
+  }
+  const horariosMes = horarios.filter((h) => obtenerFecha(h.fecha_hora_inicio).startsWith(periodo))
+
+  const horasTotales = horariosMes.reduce((total, h) => total + h.tipo_turno.horas_programadas, 0)
+
+  function cambiarMes(direccion: number) {
+    setMensaje('')
+    const fecha = new Date(anio, mes - 1 + direccion, 1)
+
+    if (fecha.getFullYear() < 2000 || fecha.getFullYear() > 2100) return
+    setListo(false)
+    setAnio(fecha.getFullYear())
+    setMes(fecha.getMonth() + 1)
+  }
+
+  function buscarHorario(idPasante: number, dia: number) {
+    const fecha = `${periodo}-${String(dia).padStart(2, '0')}`
+
+    return horariosMes.find(
+      (h) => h.id_pasante === idPasante && obtenerFecha(h.fecha_hora_inicio) === fecha,
+    )
+  }
+
+  const titular = pendiente?.pasante || activos.find((p) => p.id_pasante === estudiante)
+  const fechaModal = pendiente ? periodo + '-' + String(pendiente.dia).padStart(2, '0') : fechaAsignacion
+  const foco = fechaVista.startsWith(periodo) ? fechaVista : periodo + '-01'
+  function mover(fecha: string) {
+    const year = Number(fecha.slice(0, 4))
+    if (year < 2000 || year > 2100) {
+      setError('Selecciona una fecha entre 2000 y 2100.')
+      return
+    }
+    moverDia(fecha)
+    if (!fecha.startsWith(periodo)) {
+      setAnio(year)
+      setMes(Number(fecha.slice(5, 7)))
+    }
+  }
+  function abrirAsignacion(fecha: string, pasante?: PasanteListado) {
+    if (!disponibles || guardando) return
+    editar(null)
+    agregarDias('')
+    seleccionar(pasante?.id_pasante || 0)
+    cambiarFecha(fecha)
+    setInicioComida('')
+    setFinComida('')
+    setGrupo(pasante?.grupo || '')
+    setObservaciones('')
+    setError('')
+    setMensaje('')
+    abrirModal(true)
+  }
+  function cerrarAsignacion() {
+    editar(null)
+    setPendiente(null)
+    abrirModal(false)
+    setError('')
+  }
+  function motivoBloqueo(p: PasanteListado, dia: number, valor?: string) {
+    const fecha = valor || periodo + '-' + String(dia).padStart(2, '0')
+    if (!disponibles) return 'Actualiza el calendario antes de asignar.'
+    if (!elegido) return 'Selecciona un turno del catálogo.'
+    if (fecha < p.fecha_inicio || fecha > p.fecha_fin)
+      return `Fuera del período académico permitido: ${p.fecha_inicio} a ${p.fecha_fin}. Selecciona una fecha dentro del período.`
+    if (
+      fecha === p.fecha_fin &&
+      elegido.cruza_medianoche &&
+      !/^00:00(:00)?$/.test(elegido.hora_salida || '')
+    )
+      return 'La guardia termina después del último día académico. Elige un día anterior o un turno más corto.'
+    if (!elegido.hora_entrada || !elegido.hora_salida) return 'El turno no tiene horas configuradas.'
+    const a = Date.parse(fecha + 'T' + elegido.hora_entrada + '-05:00')
+    const b =
+      Date.parse(fecha + 'T' + elegido.hora_salida + '-05:00') + (elegido.cruza_medianoche ? 86400000 : 0)
+    if (!(b > a)) return 'Revisa la hora de entrada y salida del turno.'
+    if (
+      horarios.some(
+        (h) =>
+          h.id_horario !== edicion?.id_horario &&
+          h.id_pasante === p.id_pasante &&
+          Date.parse(h.fecha_hora_inicio) < b &&
+          Date.parse(h.fecha_hora_fin) > a,
+      )
+    )
+      return 'El turno se superpone con otro horario del pasante. Elige una jornada compatible.'
+    return ''
+  }
+
+  function solicitarTurno(pasante: PasanteListado, dia: number) {
+    setError('')
+    setMensaje('')
+    const horario = buscarHorario(pasante.id_pasante, dia)
+    if (horario) {
+      ver(horario)
+      setMensaje(
+        `Turno registrado: ${horario.tipo_turno.nombre} · ${horario.tipo_turno.horas_programadas} horas · ${horario.estado}.`,
+      )
+      return
+    }
+    abrirAsignacion(periodo + '-' + String(dia).padStart(2, '0'), pasante)
+  }
+
+  async function asignarTurno(pasante: PasanteListado, dia: number, valor?: string) {
+    if (guardando || !disponibles) return
+
+    setError('')
+    setMensaje('')
+
+    const fecha = valor || periodo + '-' + String(dia).padStart(2, '0')
+    if (
+      valor &&
+      horarios.some(
+        (h) =>
+          h.id_pasante === pasante.id_pasante &&
+          h.id_horario !== edicion?.id_horario &&
+          obtenerFecha(h.fecha_hora_inicio) === fecha,
+      )
+    ) {
+      setError('Este día ya tiene una jornada. Abre el turno registrado para editarlo.')
+      return
+    }
+    if (!turnoSeleccionado) {
+      setError('Selecciona primero un tipo de turno.')
+      return
+    }
+
+    if (!valor && !edicion && buscarHorario(pasante.id_pasante, dia)) {
+      setError('El día ya está ocupado. Abre el turno para editarlo.')
+      return
+    }
+
+    if (fecha < pasante.fecha_inicio || fecha > pasante.fecha_fin) {
+      setError('La fecha está fuera del período académico del pasante.')
+      return
+    }
+
+    const motivo = motivoBloqueo(pasante, dia, fecha)
+    if (motivo) {
+      setError(motivo)
+      return
+    }
+    if (Boolean(inicioComida) !== Boolean(finComida) || (inicioComida && inicioComida === finComida)) {
+      setError('Alimentación: completa las dos horas y verifica que sean diferentes.')
+      return
+    }
+    if (inicioComida && finComida && elegido?.hora_entrada && elegido.hora_salida) {
+      const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+      const desde = minutos(elegido.hora_entrada)
+      const duracion = (minutos(elegido.hora_salida) - desde + 1440) % 1440 || 1440
+      const desdeComida = (minutos(inicioComida) - desde + 1440) % 1440
+      const duracionComida = (minutos(finComida) - minutos(inicioComida) + 1440) % 1440
+      if (desdeComida + duracionComida > duracion) {
+        setError(
+          'El período de alimentación queda fuera del turno. Ajusta las dos horas dentro de la jornada.',
+        )
+        return
+      }
+    }
+    setGuardando(true)
+
+    try {
+      const datos: HorarioCrear = {
+        id_pasante: pasante.id_pasante,
+        id_tipo_turno: turnoSeleccionado,
+        fecha,
+        servicio: pasante.servicio,
+        grupo: grupo.trim() || null,
+        observaciones: observaciones.trim() || null,
+        hora_inicio_alimentacion: inicioComida || null,
+        hora_fin_alimentacion: finComida || null,
+      }
+      if (edicion && !confirm('¿Guardar el cambio como borrador? Requiere otra publicación.')) return
+      if (!edicion && adicionales.trim()) {
+        const dias = adicionales.split(',').map((v) => Number(v.trim()))
+        const maximo = new Date(Number(fecha.slice(0, 4)), Number(fecha.slice(5, 7)), 0).getDate()
+        if (
+          dias.some((n) => !Number.isInteger(n) || n < 1 || n > maximo) ||
+          new Set([...dias, dia]).size !== dias.length + 1
+        ) {
+          setError(
+            'Revisa los días adicionales. Escribe días válidos y distintos, sin repetir el día elegido.',
+          )
+          return
+        }
+        const fechas = [fecha, ...dias.map((d) => fecha.slice(0, 8) + String(d).padStart(2, '0'))]
+        if (
+          !confirm(
+            '¿Asignar ' +
+              fechas.length +
+              ' turnos en ' +
+              fecha.slice(0, 7) +
+              '? Se validará el lote completo.',
+          )
+        )
+          return
+        await api(
+          '/planificacion/importar',
+          {
+            method: 'POST',
+            body: JSON.stringify({ confirmar: true, turnos: fechas.map((f) => ({ ...datos, fecha: f })) }),
+          },
+          token,
+        )
+        cerrarAsignacion()
+        mover(fecha)
+        setRevision((r) => r + 1)
+        setMensaje(fechas.length + ' turnos guardados como borradores.')
+        return
+      }
+      const nuevo = edicion
+        ? await api<Horario>(
+            '/horarios/' + edicion.id_horario,
+            { method: 'PUT', body: JSON.stringify(datos) },
+            token,
+          )
+        : await registrarHorario(token, datos)
+      editar(null)
+
+      setHorarios((actuales) => [...actuales.filter((h) => h.id_horario !== edicion?.id_horario), nuevo])
+      setPendiente(null)
+      abrirModal(false)
+      mover(fecha)
+      if (!fecha.startsWith(periodo)) {
+        setMensaje('Borrador guardado para ' + fecha)
+        return
+      }
+      try {
+        const confirmados = await listarHorarios(token, anio, mes)
+        setHorarios((prev) => [
+          ...prev.filter((h) => !obtenerFecha(h.fecha_hora_inicio).startsWith(periodo)),
+          ...confirmados,
+        ])
+        if (!confirmados.some((h) => h.id_horario === nuevo.id_horario)) {
+          setError(
+            'El servidor aceptó el turno, pero aún no aparece en la consulta. Actualiza antes de repetir.',
+          )
+          return
+        }
+      } catch {
+        setError(
+          'El servidor aceptó el turno, pero no se pudo confirmar la consulta. Actualiza antes de repetir.',
+        )
+        return
+      }
+
+      setMensaje(
+        `Turno ${nuevo.tipo_turno.codigo} asignado correctamente a ${pasante.nombres} ${pasante.apellidos}.`,
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo asignar el turno.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <section className="horarios-modulo">
+      <div className="horarios-panel agenda nocturna">
+        <div className="ux-tools">
+          <div role="group" aria-label="Período del calendario">
+            {['Día', 'Semana', 'Mes'].map((k) => (
+              <button
+                type="button"
+                key={k}
+                disabled={bloquear}
+                aria-pressed={vista === k}
+                onClick={() => modo(k)}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+          <div className="horarios-acciones">
+            <Administrar token={token} actualizar={() => setRevision((r) => r + 1)} />
+            <button
+              type="button"
+              disabled={!disponibles || guardando || !!pendiente}
+              onClick={() => setImportando((v) => !v)}
+            >
+              ↑ Importar horarios
+            </button>
+            {horariosMes.some((h) => h.estado === 'BORRADOR') && (
+              <button
+                type="button"
+                disabled={
+                  !disponibles ||
+                  guardando ||
+                  !!pendiente ||
+                  !horariosMes.some((h) => h.estado === 'BORRADOR')
+                }
+                onClick={async () => {
+                  const ids = horariosMes.filter((h) => h.estado === 'BORRADOR').map((h) => h.id_horario)
+                  if (
+                    !window.confirm(
+                      `¿Publicar ${ids.length} turnos de todo el mes, incluidos los pasantes ocultos por filtros?`,
+                    )
+                  )
+                    return
+                  setGuardando(true)
+                  try {
+                    await api(
+                      '/planificacion/publicar',
+                      { method: 'POST', body: JSON.stringify({ ids }) },
+                      token,
+                    )
+                    setMensaje('Borradores publicados correctamente.')
+                    setRevision((r) => r + 1)
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : 'No se pudo publicar')
+                  } finally {
+                    setGuardando(false)
+                  }
+                }}
+              >
+                Publicar mes
+              </button>
+            )}
+            <button
+              type="button"
+              className="ux-principal"
+              disabled={bloquear}
+              onClick={() => abrirAsignacion(foco, individual)}
+            >
+              ＋ Asignar horario
+            </button>
+          </div>
+        </div>
+        <div className="horarios-barra" hidden={vista !== 'Mes'}>
+          <div className="horarios-navegacion">
+            <button
+              type="button"
+              aria-label="Mes anterior"
+              disabled={guardando || cargando || !!pendiente}
+              onClick={() => cambiarMes(-1)}
+            >
+              ‹
+            </button>
+
+            <h3>
+              {MESES[mes - 1]} {anio}
+            </h3>
+
+            <button
+              type="button"
+              aria-label="Mes siguiente"
+              disabled={guardando || cargando || !!pendiente}
+              onClick={() => cambiarMes(1)}
+            >
+              ›
+            </button>
+              <button type="button" disabled={bloquear} onClick={() => mover(hoy)}>Hoy</button>
+          </div>
+        </div>
+
+        {detalle && (
+          <div className="doc">
+            <dialog
+              ref={(d) => {
+                if (d && !d.open) d.showModal()
+              }}
+              onCancel={() => ver(null)}
+            >
+              <h2>
+                {detalle.tipo_turno.nombre} · {detalle.estado}
+              </h2>
+              <p>
+                {obtenerFecha(detalle.fecha_hora_inicio)} · {detalle.servicio} · {detalle.grupo}
+              </p>
+              <p>{detalle.observaciones}</p>
+              <Versiones id={detalle.id_horario} token={token} />
+              <div className="doc-form">
+                <button disabled={guardando} onClick={() => ver(null)}>
+                  Cerrar
+                </button>
+                <button
+                  disabled={guardando}
+                  onClick={() => {
+                    const fecha = prompt(
+                      '¿En qué fecha deseas copiar el turno? AAAA-MM-DD',
+                      obtenerFecha(detalle.fecha_hora_inicio),
+                    )
+                    if (!fecha || !confirm('¿Copiar como borrador para ' + fecha + '?')) return
+                    setGuardando(true)
+                    api(
+                      '/horarios',
+                      {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          id_pasante: detalle.id_pasante,
+                          id_tipo_turno: detalle.id_tipo_turno,
+                          fecha,
+                          grupo: detalle.grupo,
+                          servicio: detalle.servicio,
+                          observaciones: detalle.observaciones,
+                          hora_inicio_alimentacion: reloj(detalle.inicio_alimentacion),
+                          hora_fin_alimentacion: reloj(detalle.fin_alimentacion),
+                        }),
+                      },
+                      token,
+                    )
+                      .then(() => {
+                        setMensaje('Copia guardada en ' + fecha)
+                        setAnio(Number(fecha.slice(0, 4)))
+                        setMes(Number(fecha.slice(5, 7)))
+                        setRevision((r) => r + 1)
+                      })
+                      .catch((e) => setError(e.message))
+                      .finally(() => {
+                        setGuardando(false)
+                        ver(null)
+                      })
+                  }}
+                >
+                  Copiar
+                </button>
+                <label>
+                  Tipo de turno
+                  <select
+                    disabled={guardando}
+                    value={turnoSeleccionado}
+                    onChange={(e) => setTurnoSeleccionado(Number(e.target.value))}
+                  >
+                    {turnos.map((t) => (
+                      <option key={t.codigo} value={t.id_tipo_turno}>
+                        {t.codigo} · {t.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  disabled={guardando || !elegido}
+                  onClick={() => {
+                    const pasante = activos.find((p) => p.id_pasante === detalle.id_pasante)
+                    if (!pasante) return
+                    editar(detalle)
+                    setInicioComida(reloj(detalle.inicio_alimentacion) || '')
+                    setFinComida(reloj(detalle.fin_alimentacion) || '')
+                    setGrupo(detalle.grupo || '')
+                    setObservaciones(detalle.observaciones || '')
+                    setPendiente({
+                      pasante,
+                      dia: Number(obtenerFecha(detalle.fecha_hora_inicio).slice(-2)),
+                    })
+                    ver(null)
+                  }}
+                >
+                  Editar con el turno seleccionado
+                </button>
+                <button
+                  disabled={guardando}
+                  onClick={() => {
+                    if (!confirm('¿Cancelar el horario seleccionado? Se conservará su historial.')) return
+                    setGuardando(true)
+                    api('/horarios/' + detalle.id_horario + '/cancelar', { method: 'POST' }, token)
+                      .then(() => {
+                        setRevision((r) => r + 1)
+                        setMensaje('Horario cancelado.')
+                      })
+                      .catch((e) => setError(e.message))
+                      .finally(() => {
+                        setGuardando(false)
+                        ver(null)
+                      })
+                  }}
+                >
+                  Cancelar turno
+                </button>
+              </div>
+            </dialog>
+          </div>
+        )}
+        {importando && disponibles && (
+          <ImportarHorarios
+            key={periodo}
+            token={token}
+            periodo={periodo}
+            pasantes={activos}
+            turnos={turnos}
+            cerrar={() => setImportando(false)}
+            alGuardar={(carga) => {
+              setAnio(Number(carga.slice(0, 4)))
+              setMes(Number(carga.slice(5)))
+              moverDia(carga + '-01')
+              modo('Mes')
+              setMensaje('Importación completada. Revisa los borradores del mes antes de publicarlos.')
+              setImportando(false)
+              setRevision((r) => r + 1)
+            }}
+          />
+        )}
+        <div className="controlesMes">
+          <label>
+            Servicio
+            <select
+              disabled={bloquear}
+              value={servicio}
+              onChange={(e) => {
+                setServicio(e.target.value)
+                seleccionarPersona(null)
+                setError('')
+                setMensaje('')
+              }}
+            >
+              <option value="">Todos los servicios</option>
+              {servicios.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Buscar pasante
+            <input
+              type="search"
+              placeholder="Nombre, cédula o universidad"
+              value={textoPersona}
+              disabled={bloquear}
+              onChange={(e) => {
+                buscarPersona(e.target.value)
+                seleccionarPersona(null)
+              }}
+            />
+          </label>
+          {disponibles && lista.length > 0 && (
+            <section className="selectorDoc" aria-label="Cambiar de pasante">
+              <button
+                type="button"
+                aria-label="Pasante anterior"
+                disabled={bloquear || indice <= 0}
+                onClick={() => cambiarPersona(lista[indice - 1].id_pasante)}
+              >
+                ‹
+              </button>
+              <label>
+                Pasante {individual ? '· ' + (indice + 1) + ' de ' + lista.length : ''}
+                <select
+                  disabled={bloquear}
+                  value={individual?.id_pasante ?? 0}
+                  onChange={(e) => cambiarPersona(Number(e.target.value))}
+                >
+                  <option value={0}>Todos los pasantes ({lista.length})</option>
+                  {lista.map((p) => (
+                    <option key={p.id_pasante} value={p.id_pasante}>
+                      {p.cedula} · {p.apellidos} {p.nombres} · {p.universidad}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                aria-label="Pasante siguiente"
+                disabled={bloquear || indice >= lista.length - 1}
+                onClick={() => cambiarPersona(lista[indice + 1].id_pasante)}
+              >
+                ›
+              </button>
+            </section>
+          )}
+        </div>
+        {individual && disponibles && (
+          <div className="datosMes" role="status">
+            <b>
+              {individual.apellidos} {individual.nombres}
+            </b>
+            <span>Cédula {individual.cedula}</span>
+            <span>
+              {[individual.universidad, individual.carrera, individual.servicio]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </div>
+        )}
+        <div className="ux-infoMes">
+        <div className="resumenMes">
+          {disponibles && (
+            <>
+              <b>
+                {activos.length} {activos.length === 1 ? 'pasante activo' : 'pasantes activos'}
+              </b>{' '}
+              · {horariosMes.length} turnos · {horasTotales} h programadas en el mes
+            </>
+          )}
+        </div>
+        <details className="ux-leyenda">
+          <summary>Turnos y colores · {turnos.length} opciones</summary>
+          <div className="horarios-catalogo">
+            {turnos.map((t) => (
+              <button
+                type="button"
+                key={t.id_tipo_turno}
+                aria-label={[t.codigo, t.nombre, t.hora_entrada?.slice(0, 5), t.hora_salida?.slice(0, 5)].filter(Boolean).join(' · ')}
+                aria-pressed={turnoSeleccionado === t.id_tipo_turno}
+                className={
+                  turnoSeleccionado === t.id_tipo_turno ? 'horario-turno seleccionado' : 'horario-turno'
+                }
+                disabled={guardando || !!pendiente || !disponibles}
+                onClick={() => setTurnoSeleccionado(t.id_tipo_turno)}
+              >
+                <span style={{ background: t.color }}>{t.codigo}</span>
+
+                <div>
+                  <strong>{t.nombre}</strong>
+                  <small>
+                    {t.hora_entrada?.slice(0, 5)} a {t.hora_salida?.slice(0, 5)}
+                    {t.cruza_medianoche ? ' (día siguiente)' : ''} · {t.horas_programadas} h
+                  </small>
+                </div>
+              </button>
+            ))}
+          </div>
+        </details>
+        </div>
+        {!pendiente && !asignacion && error && (
+          <div role="alert" className="horarios-error">
+            {error}
+          </div>
+        )}
+
+        {mensaje && (
+          <div role="status" className="horarios-exito">
+            {mensaje}
+          </div>
+        )}
+
+        {!cargando && !listo && (
+          <button type="button" className="horarios-reintentar" onClick={() => setRevision((r) => r + 1)}>
+            Reintentar consulta
+          </button>
+        )}
+        {disponibles && !turnos.length && <p role="alert">No hay turnos activos. Revisa el catálogo.</p>}
+        {(asignacion || pendiente) && (
+          <dialog
+            ref={confirmacionRef}
+            className="ux-modal"
+            aria-labelledby="titulo-asignar"
+            onCancel={(e) => {
+              e.preventDefault()
+              if (!guardando) cerrarAsignacion()
+            }}
+          >
+            <form
+              noValidate
+              onChange={() => setError('')}
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!titular) {
+                  setError('Selecciona un pasante activo para esta jornada.')
+                  return
+                }
+                if (!fechaModal || fechaModal < '2000-01-01' || fechaModal > '2100-12-31') {
+                  setError('Elige una fecha entre 2000 y 2100.')
+                  return
+                }
+                if (!e.currentTarget.reportValidity()) return
+                void asignarTurno(titular, Number(fechaModal.slice(-2)), fechaModal)
+              }}
+            >
+              <div className="ux-cabecera">
+                <h2 id="titulo-asignar">{edicion ? 'Editar horario' : 'Asignar horario'}</h2>
+                <button
+                  type="button"
+                  aria-label="Cerrar asignación"
+                  disabled={guardando}
+                  onClick={cerrarAsignacion}
+                >
+                  ×
+                </button>
+              </div>
+              <label>
+                Pasante
+                <select
+                  required
+                  disabled={!!edicion || guardando}
+                  value={titular?.id_pasante || ''}
+                  onChange={(e) => {
+                    seleccionar(Number(e.target.value))
+                    setError('')
+                  }}
+                >
+                  <option value="">Selecciona un pasante</option>
+                  {(edicion && titular ? [titular] : lista).map((p) => (
+                    <option key={p.id_pasante} value={p.id_pasante}>
+                      {p.apellidos} {p.nombres} · {p.cedula} · {p.universidad}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {titular && (
+                <p>
+                  {titular.servicio} · Período {titular.fecha_inicio} a {titular.fecha_fin}
+                </p>
+              )}
+              <div className="ux-par">
+                <label>
+                  Fecha
+                  <input
+                    type="date"
+                    required
+                    min={titular?.fecha_inicio || '2000-01-01'}
+                    max={titular?.fecha_fin || '2100-12-31'}
+                    value={fechaModal}
+                    onChange={(e) => {
+                      setError('')
+                      cambiarFecha(e.target.value)
+                      setPendiente(null)
+                      seleccionar(titular?.id_pasante || 0)
+                    }}
+                    disabled={guardando}
+                  />
+                </label>
+                <label>
+                  Tipo de turno
+                  <select
+                    required
+                    value={turnoSeleccionado || ''}
+                    onChange={(e) => {
+                      setTurnoSeleccionado(Number(e.target.value))
+                      setError('')
+                    }}
+                    disabled={guardando}
+                  >
+                    <option value="">Selecciona un turno</option>
+                    {turnos.map((t) => (
+                      <option key={t.codigo} value={t.id_tipo_turno}>
+                        {t.codigo} · {t.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {!edicion && (
+                <label>
+                  Días adicionales del mismo mes (opcional)
+                  <input
+                    disabled={guardando}
+                    placeholder="Ejemplo: 8, 15, 22"
+                    maxLength={120}
+                    value={adicionales}
+                    onChange={(e) => agregarDias(e.target.value)}
+                  />
+                </label>
+              )}
+              {elegido && (
+                <>
+                  {' '}
+                  <p>
+                    {elegido.nombre} · {elegido.hora_entrada?.slice(0, 5)} a{' '}
+                    {elegido.hora_salida?.slice(0, 5)}
+                    {elegido.cruza_medianoche ? ' del día siguiente' : ''} · {elegido.horas_programadas} h
+                  </p>
+                  <div className="horarios-filtros">
+                    <label>
+                      Inicio alimentación (opcional)
+                      <input
+                        type="time"
+                        value={inicioComida}
+                        onChange={(e) => setInicioComida(e.target.value)}
+                        disabled={guardando}
+                      />
+                    </label>
+                    <label>
+                      Fin alimentación (opcional)
+                      <input
+                        type="time"
+                        value={finComida}
+                        onChange={(e) => setFinComida(e.target.value)}
+                        disabled={guardando}
+                      />
+                    </label>
+                    <label>
+                      Grupo (opcional)
+                      <input
+                        maxLength={30}
+                        value={grupo}
+                        onChange={(e) => setGrupo(e.target.value)}
+                        disabled={guardando}
+                      />
+                    </label>
+                    <label>
+                      Observaciones (opcional)
+                      <input
+                        maxLength={500}
+                        value={observaciones}
+                        onChange={(e) => setObservaciones(e.target.value)}
+                        disabled={guardando}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+              {!error &&
+                titular &&
+                elegido &&
+                fechaModal &&
+                motivoBloqueo(titular, Number(fechaModal.slice(-2)), fechaModal) && (
+                  <p className="ux-aviso" role="status">
+                    {motivoBloqueo(titular, Number(fechaModal.slice(-2)), fechaModal)}
+                  </p>
+                )}
+              {error && (
+                <div role="alert" className="horarios-error">
+                  {error}
+                </div>
+              )}
+              <div className="ux-pie">
+                <button type="button" disabled={guardando} onClick={cerrarAsignacion}>
+                  Cancelar
+                </button>
+                <button type="submit" className="ux-principal" disabled={guardando || !elegido}>
+                  {guardando ? 'Guardando…' : 'Guardar borrador'}
+                </button>
+              </div>
+            </form>
+          </dialog>
+        )}
+        {cargando ? (
+          <p className="horarios-vacio">Cargando planificación mensual...</p>
+        ) : !listo ? null : visibles.length === 0 ? (
+          <div className="horarios-vacio">
+            <h3>No hay pasantes disponibles</h3>
+            <p>Registra pasantes académicamente activos o selecciona otro servicio.</p>
+          </div>
+        ) : vista !== 'Mes' ? (
+          <VistaSemanal
+            fecha={foco}
+            diario={vista === 'Día'}
+            jornadas={horarios}
+            lista={visibles}
+            mover={mover}
+            asignar={(v) => abrirAsignacion(v, individual)}
+            abrir={ver}
+          />
+        ) : individual ? (
+          <section
+            className="mesCompleto"
+            aria-label={
+              MESES[mes - 1] + ' ' + anio + ' · ' + individual.nombres + ' ' + individual.apellidos
+            }
+          >
+            {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => (
+              <strong key={d}>{d}</strong>
+            ))}
+            {Array.from({ length: Math.ceil((offsetMes + dias) / 7) * 7 }, (_, i) => {
+              const dia = i - offsetMes + 1
+              if (dia < 1 || dia > dias) return <span key={i} aria-hidden="true" />
+              const fecha = periodo + '-' + String(dia).padStart(2, '0')
+              const h = buscarHorario(individual.id_pasante, dia)
+              const t = h?.tipo_turno
+              const motivo = h ? '' : motivoBloqueo(individual, dia)
+              const horas =
+                t?.hora_entrada && t.hora_salida
+                  ? t.hora_entrada.slice(0, 5) +
+                    ' – ' +
+                    t.hora_salida.slice(0, 5) +
+                    (t.cruza_medianoche ? ' +1' : '')
+                  : ''
+              return (
+                <button
+                  type="button"
+                  key={i}
+                  disabled={bloquear}
+                  aria-current={fecha === hoy ? 'date' : undefined}
+                  className={h ? 'conTurno' : motivo ? 'noDisponible' : ''}
+                  title={motivo || t?.nombre || 'Asignar turno'}
+                  aria-label={[
+                    dia,
+                    MESES[mes - 1],
+                    anio,
+                    t?.nombre || motivo || 'Asignar turno',
+                    horas,
+                    h?.estado,
+                  ].join(' ')}
+                  onClick={() => solicitarTurno(individual, dia)}
+                >
+                  <b>{dia}</b>
+                  {t ? (
+                    <>
+                      <strong>{t.codigo}</strong>
+                      <span>{horas}</span>
+                      <small>{h?.estado}</small>
+                    </>
+                  ) : (
+                    <em>{motivo ? '—' : '+'}</em>
+                  )}
+                </button>
+              )
+            })}
+          </section>
+        ) : (
+          <div className="horarios-tabla-scroll">
+            <table className="horarios-tabla">
+              <thead>
+                <tr>
+                  <th className="horarios-columna-fija">Pasante</th>
+
+                  {Array.from({ length: dias }, (_, i) => {
+                    const dia = i + 1
+                    const fecha = new Date(anio, mes - 1, dia)
+
+                    const semana = ['D', 'L', 'M', 'X', 'J', 'V', 'S'][fecha.getDay()]
+
+                    return (
+                      <th key={dia}>
+                        <small>{semana}</small>
+                        {dia}
+                      </th>
+                    )
+                  })}
+
+                  <th>Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {visibles.map((p) => {
+                  const horas = horariosMes
+                    .filter((h) => h.id_horario !== edicion?.id_horario && h.id_pasante === p.id_pasante)
+                    .reduce((total, h) => total + h.tipo_turno.horas_programadas, 0)
+
+                  return (
+                    <tr key={p.id_pasante}>
+                      <td className="horarios-columna-fija">
+                        <strong>
+                          {p.apellidos} {p.nombres}
+                        </strong>
+                        <small>{p.universidad}</small>
+                        <small>
+                          Período: {p.fecha_inicio} a {p.fecha_fin}
+                        </small>
+                        <small>{p.servicio || p.carrera}</small>
+                      </td>
+
+                      {Array.from({ length: dias }, (_, i) => {
+                        const dia = i + 1
+
+                        const bloqueo = motivoBloqueo(p, dia)
+                        const horario = buscarHorario(p.id_pasante, dia)
+
+                        return (
+                          <td key={dia}>
+                            <button
+                              type="button"
+                              className="horarios-celda"
+                              disabled={guardando || !!pendiente}
+                              data-bloqueada={!!bloqueo && !horario}
+                              style={{
+                                background: horario ? horario.tipo_turno.color : undefined,
+                              }}
+                              title={horario ? horario.tipo_turno.nombre : bloqueo || 'Asignar turno'}
+                              aria-label={`${p.nombres} ${p.apellidos}, día ${dia}: ${horario?.tipo_turno.nombre || bloqueo || 'Asignar turno'}`}
+                              onClick={() => solicitarTurno(p, dia)}
+                            >
+                              {horario?.tipo_turno.codigo || (bloqueo ? '—' : '+')}
+                            </button>
+                          </td>
+                        )
+                      })}
+
+                      <td className="horarios-total">{horas} h</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <p className="horarios-nota">Los turnos nuevos se guardan como borradores hasta su publicación.</p>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "exclude": ["../respaldo-*"],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

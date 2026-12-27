@@ -1,0 +1,236 @@
+.pasantes-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+}
+
+.pasante-card {
+  min-width: 0;
+  padding: 26px;
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px rgba(41, 76, 64, 0.07);
+}
+
+.pasante-header {
+  border-bottom: 1px solid #E4EEEC;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+}
+
+.pasante-header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: #294C40;
+}
+
+.pasante-header p {
+  margin: 0;
+  color: #61766E;
+  font-size: 13px;
+}
+
+.pasante-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pasante-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #35544F;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.pasante-card input,
+.pasante-card select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  min-height: 44px;
+  border: 1px solid #D3E0D8;
+  border-radius: 10px;
+  background: #F8FAF9;
+  font-size: 13px;
+  color: #294C40;
+}
+
+.pasante-form h3 {
+  font-size: 15px;
+  border-bottom: 1px solid #E4EEEC;
+  margin: 10px 0 0;
+  padding-bottom: 10px;
+}
+
+.pasante-identidad {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  background: #E4EEEC;
+  border-radius: 14px;
+}
+
+.pasante-avatar {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #294C40;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  border: 2px solid #C5A14A;
+}
+
+.pasante-identidad small,
+.pasante-tabla small {
+  display: block;
+  color: #61766E;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.pasante-fechas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pasante-guardar {
+  background: #294C40;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 15px;
+  font-weight: 700;
+}
+
+.pasante-guardar:hover {
+  background: #35544F;
+}
+
+.pasante-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.pasante-indicadores article {
+  border-radius: 13px;
+  background: #E4EEEC;
+  padding: 15px;
+}
+
+.pasante-indicadores article:last-child {
+  background: #F5EED9;
+}
+
+.pasante-indicadores span {
+  display: block;
+  font-size: 12px;
+}
+
+.pasante-indicadores strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 5px;
+}
+
+.pasante-filtros {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pasante-tabla {
+  overflow: auto;
+  max-height: 540px;
+  border: 1px solid #E4EEEC;
+  border-radius: 12px;
+}
+
+.pasante-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.pasante-tabla th {
+  padding: 14px 10px;
+  background: #E4EEEC;
+  color: #35544F;
+  position: sticky;
+  top: 0;
+}
+
+.pasante-tabla td {
+  padding: 15px 10px;
+  border-bottom: 1px solid #E4EEEC;
+}
+
+.pasante-estado {
+  display: inline-block;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: bold;
+  background: #E4EEEC;
+  white-space: nowrap;
+}
+
+.pasante-estado.activo {
+  color: #226344;
+  background: #DEF0E6;
+}
+
+.pasante-estado.pendiente {
+  color: #85651E;
+  background: #FFF2D5;
+}
+
+.pasante-estado.finalizado {
+  color: #35544F;
+  background: #E4EEEC;
+}
+
+.pasante-estado.suspendido {
+  color: #A72B29;
+  background: #FCE4E4;
+}
+
+@media (max-width: 1150px) {
+  .pasantes-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .pasante-card {
+    padding: 18px;
+  }
+
+  .pasante-fechas,
+  .pasante-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .pasante-indicadores article {
+    padding: 10px;
+  }
+}
+.pasante-card .pasante-header{position:relative;padding-right:85px}
+.pasante-actualizar{position:absolute;right:0;top:0;background:#fff;color:#294C40;border:1px solid #D3E0D8;border-radius:9px;padding:8px;font-size:12px}
+.pasante-tabla td:first-child{min-width:155px;overflow-wrap:anywhere}
+@media(max-width:600px){.pasante-card .pasante-header{padding-right:0}.pasante-actualizar{position:static;margin-top:10px}}

@@ -1,0 +1,29 @@
+export type EstadoAcademico =
+  | 'PENDIENTE'
+  | 'ACTIVO'
+  | 'FINALIZADO'
+  | 'SUSPENDIDO'
+
+export interface PasanteCrear {
+  id_usuario: number
+  universidad: string
+  carrera: string
+  servicio: string | null
+  grupo?: string | null
+  tutor: string | null
+  fecha_inicio: string
+  fecha_fin: string
+  estado_academico: EstadoAcademico
+}
+
+export interface PasanteRespuesta extends PasanteCrear {
+  id_pasante: number
+  fecha_creacion: string
+}
+
+export interface PasanteListado extends PasanteRespuesta {
+  cedula: string
+  nombres: string
+  apellidos: string
+  correo: string
+}
