@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {hora} from '../services/asistenciaService'
 import {api} from '../services/api'
+import {legible,detalleAuditoria} from '../services/textos'
 type Evento={id_auditoria:number;modulo:string;accion:string;descripcion:string;fecha_registro:string;autor:string}
 type Version={id:number;fecha:string;accion:string;autor:string;inicio:string;fin:string;estado:string;codigo:string;grupo:string;servicio:string}
 
@@ -26,7 +27,7 @@ export function Versiones({id,token}:{id:number;token:string}){
   if(datos.error)return <p role="alert">{datos.error}</p>
   if(!datos.filas.length)return <p>Sin versiones anteriores.</p>
   return <details><summary>Versiones anteriores · {datos.filas.length}</summary>{datos.filas.map(v=>
-    <p key={v.id}>{hora(v.fecha)} · {v.autor} · {v.accion} · {v.estado} · {v.codigo} · {hora(v.inicio)} – {hora(v.fin)} · {v.servicio} {v.grupo}</p>)}</details>
+    <p key={v.id}>{hora(v.fecha)} · {v.autor} · {legible(v.accion)} · {legible(v.estado)} · {v.codigo} · {hora(v.inicio)} – {hora(v.fin)} · {v.servicio} {v.grupo}</p>)}</details>
 }
 
 export default function Auditoria({token}:{token:string}){
@@ -34,10 +35,10 @@ export default function Auditoria({token}:{token:string}){
   const datos=useLectura<Evento>(token,'/auditoria?pagina='+pagina)
   return <section className="doc">
     <h2>Historial de cambios</h2>
-    {!datos?<p role="status">Consultando auditoría…</p>:datos.error?<p role="alert">{datos.error}</p>:
+    {!datos?<p role="status">Consultando los cambios…</p>:datos.error?<p role="alert">{datos.error}</p>:
       !datos.filas.length?<p>Sin cambios registrados en esta página.</p>:
-       <div className="doc-tabla fichas-personal fichas-auditoria"><table><thead><tr><th>Fecha local</th><th>Responsable</th><th>Módulo</th><th>Acción</th><th>Registro</th></tr></thead>
-       <tbody>{datos.filas.slice(0,25).map(v=><tr key={v.id_auditoria}><td data-titulo="Fecha local">{hora(v.fecha_registro)}</td><td data-titulo="Responsable">{v.autor}</td><td data-titulo="Módulo">{v.modulo}</td><td data-titulo="Acción">{v.accion}</td><td data-titulo="Registro">{v.descripcion}</td></tr>)}</tbody></table></div>}
+       <div className="doc-tabla fichas-personal fichas-auditoria"><table><thead><tr><th>Fecha y hora</th><th>Quién lo hizo</th><th>Sección</th><th>Qué hizo</th><th>Detalle</th></tr></thead>
+       <tbody>{datos.filas.slice(0,25).map(v=><tr key={v.id_auditoria}><td data-titulo="Fecha y hora">{hora(v.fecha_registro)}</td><td data-titulo="Quién lo hizo">{v.autor}</td><td data-titulo="Sección">{v.modulo}</td><td data-titulo="Qué hizo">{legible(v.accion)}</td><td data-titulo="Registro">{detalleAuditoria(v.accion,v.modulo,v.descripcion)}</td></tr>)}</tbody></table></div>}
     <div className="doc-form paginador-lista"><button disabled={pagina===1} onClick={()=>cambiar(pagina-1)}>Anterior</button><span>Página {pagina}</span><button disabled={!datos||datos.filas.length<26} onClick={()=>cambiar(pagina+1)}>Siguiente</button></div>
   </section>
 }

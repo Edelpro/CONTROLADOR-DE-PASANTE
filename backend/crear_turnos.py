@@ -51,8 +51,6 @@ TURNOS = [
 ]
 
 
-# Carga las definiciones iniciales del catálogo. La asignación a una persona y fecha se realiza
-# después desde Horarios.
 def crear_turnos():
     with SessionLocal() as db:
         try:

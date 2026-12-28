@@ -43,7 +43,12 @@ def arrancar():
                 sleep(0.1)
         assert "/asistencia" in rutas and "/control-qr/registrar" in rutas
         assert b"Swagger UI" in urlopen(base + "/api/docs").read()
-        assert b'id="root"' in urlopen(base).read()
+        with urlopen(base) as pagina:
+            assert b'id="root"' in pagina.read()
+            # La página no puede incrustarse en otro sitio y el navegador consulta siempre la versión publicada.
+            assert pagina.headers["X-Frame-Options"] == "DENY"
+            assert pagina.headers["X-Content-Type-Options"] == "nosniff"
+            assert pagina.headers["Cache-Control"] == "no-cache"
         return revisar()
     finally:
         servidor.terminate()

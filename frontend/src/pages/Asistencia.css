@@ -199,7 +199,7 @@
 .doc details[open] {
   padding: 14px 0;
   min-width: min(330px, 75vw);
-  max-width: 710px;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 .doc summary {
@@ -302,5 +302,32 @@
 .personal-calendario article[aria-current]{box-shadow:inset 0 0 0 2px var(--gold)}
 .personal-calendario span{background:var(--mist)}
 .personal-calendario article>div{margin-top:9px;background:#E4EEEC;padding:8px;border-radius:7px;font-size:13px;overflow-wrap:anywhere}
-@media(max-width:660px){.personal-calendario{min-width:700px;grid-template-columns:repeat(7,minmax(98px,1fr))}}
+
+.personal-calendario time {display:none}
+.personal-calendario small {display:block;margin-top:4px;line-height:1.5;font-variant-numeric:tabular-nums}
+.mi-agenda {container: agenda / inline-size}
+.dashboard .doc.mi-agenda .ux-periodos {display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.dashboard .doc.mi-agenda .ux-periodos label {flex:1 1 145px;min-width:0}
+.dashboard .doc.mi-agenda .ux-periodos input {min-width:0;width:100%}
+.dashboard .doc.mi-agenda .ux-atajos-fecha {display:flex;gap:6px}
+.dashboard .doc.mi-agenda .ux-atajos-fecha button {flex:1;width:auto;margin:0}
+.dashboard .doc .resumen-guardia {display:grid;gap:5px;border-top:1px solid #dce7e2;padding-block:12px}
+.resumen-guardia strong {overflow-wrap:break-word}
+.resumen-guardia small {color:#52675d}
+@container agenda (max-width:829px) {
+  /* La agenda conserva el día de entrada y evita desplazar siete columnas en el teléfono. */
+  .personal-calendario {min-width:0;grid-template-columns:minmax(0,1fr);gap:12px;background:none;border:0}
+  .personal-calendario > :is(b,span), .personal-calendario article[data-turnos="0"],
+  .personal-calendario article > strong {display:none}
+  .personal-calendario article {min-height:0;border:1px solid #d8e5df;border-radius:12px;padding:14px}
+  .personal-calendario time {display:block;font-weight:700}
+  .personal-calendario time::first-letter {text-transform:uppercase}
+  .personal-calendario article > div {overflow-wrap:break-word;padding:12px;font-size:14px}
+  .personal-calendario article small {font-size:14px}
+  .dashboard .doc.mi-agenda .ux-periodos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dashboard .doc.mi-agenda .ux-periodos :is(label:first-child,.ux-atajos-fecha) {grid-column:1/-1}
+}
+@container agenda (max-width:340px) {
+  .dashboard .doc.mi-agenda .ux-periodos {grid-template-columns:minmax(0,1fr)}
+}
 .doc .doc-tabla details[open]{min-width:min(320px,70vw)}

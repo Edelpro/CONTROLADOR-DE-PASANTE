@@ -87,3 +87,12 @@ Comparación SHA-256 contra manifest.csv. Se omiten dependencias instaladas, con
 - `frontend/src/components/VistaSemanal.tsx`
 - `frontend/src/pages/Auditoria.tsx`
 - `frontend/src/pages/DocenciaUX.css`
+
+## Revisión de claridad, diseño y validación
+
+- Los avisos de fechas y alimentación señalan el campo correcto también al editar y con la aplicación integrada.
+- La consulta de evidencias deja un solo registro en Auditoría.
+- La aplicación integrada envía cabeceras de protección y evita que el navegador conserve una página anterior.
+- Textos, estados, fechas e historial en lenguaje común: `frontend/src/services/textos.ts`.
+- Directorio primero en Usuarios y Pasantes, próximo turno en el Inicio del pasante, días por botones y copia con campo de fecha en Horarios: `frontend/src/pages/Claridad.css` y sus componentes.
+- Reglas de asistencia con explicación y los mismos límites que acepta el servidor.

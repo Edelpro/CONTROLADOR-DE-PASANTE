@@ -9,6 +9,7 @@ import type { Session } from '../types/usuario'
 import './Asistencia.css'
 import { api } from '../services/api'
 import { roles } from '../services/roles'
+import { primerNombre, mayusculaInicial } from '../services/textos'
 
 import Brand from '../components/Brand'
 const Usuario = lazy(() => import('./Usuario'))
@@ -18,6 +19,7 @@ const ControlQR = lazy(() => import('./ControlQR'))
 const Horarios = lazy(() => import('./Horarios'))
 import './Dashboard.css'
 import './Adaptable.css'
+import './Claridad.css'
 
 /**
  * El panel monta el módulo seleccionado y le pasa la sesión del usuario. La API comprueba los
@@ -132,30 +134,30 @@ export default function Dashboard({ session, onExit }: { session: Session; onExi
         <header className="dash-heading">
           <div>
             <p className="role-name">
-              {section === 'Inicio' ? 'Departamento de Docencia' : 'Inicio   /   ' + section}
+              {section === 'Inicio' ? 'Departamento de Docencia' : 'Inicio  ›  ' + section}
             </p>
 
-            <h1 tabIndex={-1} ref={titulo}>{section === 'Inicio' ? 'Panel de control' : section}</h1>
+            <h1 tabIndex={-1} ref={titulo}>{section === 'Inicio' ? 'Hola, ' + primerNombre(profile.nombres) : section}</h1>
 
             <p className="muted">
               {(
                 {
-                  Inicio: isAdmin ? new Intl.DateTimeFormat('es-EC', {
+                  Inicio: isAdmin ? mayusculaInicial(new Intl.DateTimeFormat('es-EC', {
                     timeZone: 'America/Guayaquil', dateStyle: 'full',
-                  }).format(new Date()) : role.description,
-                  Horarios: 'Planificación de turnos y guardias.',
-                  Usuarios: 'Gestiona las cuentas y permisos del personal.',
-                  Pasantes: 'Administra las fichas académicas y las rotaciones.',
-                  'Control QR': 'Verificación de accesos institucionales.',
-                  Asistencia: 'Consulta los registros de entradas y salidas.',
-                  Auditoría: 'Consulta las acciones administrativas, responsables y fechas.',
-                  Reportes: 'Consulta y exporta las jornadas del período.',
+                  }).format(new Date())) : role.description,
+                  Horarios: 'Asigna los turnos y publícalos para que cada pasante los vea.',
+                  Usuarios: 'Crea y edita las cuentas de pasantes y guardias.',
+                  Pasantes: 'Completa la ficha de cada pasante y entrega su credencial.',
+                  'Control QR': 'Escanea la credencial y registra la entrada o la salida.',
+                  Asistencia: 'Revisa quién llegó, quién falta y las horas de cada turno.',
+                  Auditoría: 'Mira qué se cambió en el sistema, quién lo hizo y cuándo.',
+                  Reportes: 'Elige las fechas, genera el reporte y descárgalo.',
                   'Escáner de códigos QR': 'Escanea la credencial y confirma la identidad antes de registrar cada movimiento.',
                   'Registro de entradas y salidas': 'Revisa la entrada, la salida y el detalle de los turnos que verificaste.',
-                  'Credencial QR personal': 'Presenta tu credencial al guardia en cada movimiento.',
+                  'Credencial QR personal': 'Muestra este código al guardia cuando entres y cuando salgas.',
                   'Mi horario y alimentación': 'Consulta tus turnos publicados y el horario de alimentación.',
-                  'Mi asistencia': 'Consulta tus marcaciones y el tiempo trabajado.',
-                  'Mi perfil': 'Consulta los datos de tu cuenta institucional.',
+                  'Mi asistencia': 'Revisa tus entradas, salidas y horas registradas.',
+                  'Mi perfil': 'Revisa tus datos y cambia tu contraseña.',
                 } as Record<string, string>
               )[section] || role.description}
             </p>

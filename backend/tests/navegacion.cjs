@@ -51,6 +51,7 @@ async function run() {
         await p.locator('nav').waitFor({ state:'hidden' })
         if (!(await menu.evaluate((el) => document.activeElement === el))) throw Error('Se perdió el foco del menú')
       }
+      let idPendiente
       for (const section of [
         'Inicio',
         'Usuarios',
@@ -116,6 +117,7 @@ async function run() {
               modal.getByRole('button', { name: 'Guardar cambios' }).click(),
             ])
             if (!respuesta.ok()) throw Error('Edición rechazada: ' + respuesta.status())
+            if (doc === process.env.TEST_PENDING) idPendiente = new URL(respuesta.url()).pathname.split('/').pop()
             const datos = respuesta.request().postDataJSON()
             if ('requiere_asistencia' in datos || 'password' in datos || !datos.activo ||
                 Boolean(datos.fotografia) !== conFoto) throw Error('Campos de edición incorrectos')
@@ -131,11 +133,16 @@ async function run() {
           console.log(width, 'Edición de pasante con foto y guardia sin foto OK')
         }
         if (section === 'Pasantes') {
+          await p.getByRole('button', { name: /Nueva ficha/ }).click()
           const selector = p.locator('select[name=id_usuario]')
-          const opcion = selector.locator('option').filter({ hasText: 'PENDIENTE ENSAYO' })
+          // La base de ensayos conserva fichas pendientes con el mismo nombre entre ejecuciones.
+          if (!idPendiente) throw Error('No se identificó la cuenta pendiente de esta prueba')
+          const opcion = selector.locator('option[value="' + idPendiente + '"]')
           await opcion.waitFor({state:'attached'})
           await selector.selectOption(await opcion.getAttribute('value'))
           await verificarFoto(p.locator('.pasante-identidad'))
+          // El directorio muestra 12 fichas por página; se busca la persona como lo haría Docencia.
+          await p.getByPlaceholder('Buscar pasante...').fill(process.env.TEST_PERSON)
           await verificarFoto(p.locator('.pasante-tabla tbody tr').filter({hasText:process.env.TEST_PERSON}))
           console.log(width, 'Foto recuperada en la ficha pendiente y en el directorio académico OK')
         }
@@ -204,6 +211,31 @@ async function run() {
         const qr = (await (await credencial).json()).codigo
         if (qr !== codigo || qr.length!==43) throw Error('No coincide la credencial del titular')
         await modulo(lector, 'Escáner')
+        const encender = lector.getByRole('button', { name: 'Activar cámara' })
+        // Prueba la recuperación sin tocar la cámara del equipo ni autorizar permisos reales.
+        await lector.evaluate(() => {
+          navigator.mediaDevices.getUserMedia = async () => {
+            throw new DOMException('Ensayo', 'NotAllowedError')
+          }
+        })
+        await encender.click()
+        await lector.getByRole('alert').filter({hasText:'Permite el acceso a la cámara'}).waitFor()
+        await lector.evaluate(() => {
+          navigator.mediaDevices.getUserMedia = async () => {
+            const lienzo = document.createElement('canvas')
+            lienzo.getContext('2d').fillRect(0, 0, 100, 100)
+            return lienzo.captureStream(8)
+          }
+        })
+        await encender.click()
+        await lector.waitForFunction(() => document.querySelector('.qscan video')?.videoWidth > 0)
+        await lector.evaluate(() => {
+          const pista = document.querySelector('.qscan video').srcObject.getVideoTracks()[0]
+          pista.dispatchEvent(new Event('ended'))
+        })
+        await lector.getByRole('alert').filter({hasText:'Se interrumpió la cámara'}).waitFor()
+        await encender.waitFor()
+        console.log('Permiso denegado y recuperación del lector tras interrumpirse el vídeo OK')
         // La cámara de ensayo recibe el SVG del teléfono en memoria, sin guardar la credencial.
         const dibujo = await titular.locator('.qpass > svg').evaluate((svg) => new XMLSerializer().serializeToString(svg))
         await lector.evaluate((svg) => {
@@ -424,34 +456,25 @@ async function run() {
         const opcionesTurno = ventana.locator('select').last()
         const guardia24 = opcionesTurno.locator('option').filter({hasText: /^GH /})
         await opcionesTurno.selectOption(await guardia24.getAttribute('value'))
-        const todo = ventana.locator('input[placeholder*=","]')
         if (process.env.QA_DIR)
           await p.screenshot({
             path: path.join(process.env.QA_DIR, 'Modal.png'),
             animations: 'disabled',
             mask: [ventana.locator('select').first()],
           })
-        await todo.fill('6,6')
+        // El día elegido no se puede repetir y otro día del mes se marca y desmarca con un toque.
+        await ventana.locator('.dias-extra summary').click()
+        if (await ventana.getByRole('button', { name: '6', exact: true }).isEnabled()) throw Error('Se puede repetir el día elegido')
+        const otroDia = ventana.getByRole('button', { name: '9', exact: true })
+        await otroDia.click()
+        if (await otroDia.getAttribute('aria-pressed') !== 'true') throw Error('No se marcó el día adicional')
+        await otroDia.click()
         console.log(
           'Condiciones',
           await ventana.locator('form').evaluate((form) => form.checkValidity()),
           await ventana.locator('input[type=date]').evaluate((el) => el.validity.valid),
         )
 
-        await ventana.locator('button[type=submit]').click()
-        await p.waitForTimeout(350)
-        console.log(
-          'Verificación de formulario',
-          await ventana.count(),
-          await ventana.locator('[role=alert]').count(),
-          await ventana.locator('[role=status]').count(),
-          await ventana
-            .locator('input[placeholder*=","]')
-            .evaluate((el) => el.value.length)
-            .catch(() => -1),
-        )
-        await ventana.locator('[role=alert]').first().waitFor({ state: 'attached' })
-        await todo.fill('')
         const registro = p.waitForResponse(
           (r) => r.request().method() === 'POST' && r.url().endsWith('/api/horarios'),
         )
@@ -473,6 +496,8 @@ async function run() {
         await p.keyboard.press('Escape')
         // El botón Volver conserva el turno; el retiro confirmado afecta a las dos fechas de la guardia.
         await p.getByRole('button', { name: 'Semana', exact: true }).first().click()
+        // Otros ensayos dejan guardias en la misma fecha; se consulta solo a la persona de esta prueba.
+        await p.getByPlaceholder('Nombre, cédula o universidad').fill(process.env.TEST_PERSON)
         await p.locator('.ux-periodo input[type=date]').fill(mesPrueba + '-06')
         const tarjeta = p.locator('.ux-jornada').filter({ hasText: 'BORRADOR' }).last()
         await tarjeta.waitFor()
@@ -508,6 +533,6 @@ async function run() {
   }
 }
 run().catch((e) => {
-  console.log(e.name, String(e.message).split('\n')[0].slice(0, 89), e.stack.match(/roles.cjs:\d+/g))
+  console.log(e.name, String(e.message).split('\n')[0].slice(0, 89), e.stack.match(/navegacion\.cjs:\d+/g))
   process.exitCode = 1
 })

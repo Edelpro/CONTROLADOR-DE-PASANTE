@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import jsQR from 'jsqr'
 import { api } from '../services/api'
-import { hora, porHorario, type RegistroQR } from '../services/asistenciaService'
+import { marcaCorta, porHorario, type RegistroQR } from '../services/asistenciaService'
 import './Jornadas.css'
 import './ControlQR.css'
 
@@ -91,19 +91,17 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
     }
   }, [token, personal, revision])
   useEffect(() => {
-    // Al volver a la pestaña, el titular puede ver si Docencia reemplazó su credencial mientras
-    // estaba fuera.
-    if (!personal) return
+    // Recupera las marcas y la credencial al volver, sin descartar la ficha que revisa el guardia.
     function revisar() {
       if (document.visibilityState === 'visible') actualizar((n) => n + 1)
     }
-    const id = window.setInterval(revisar, 30000)
+    const id = personal || historial ? window.setInterval(revisar, personal ? 30000 : 60000) : undefined
     document.addEventListener('visibilitychange', revisar)
     return () => {
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', revisar)
     }
-  }, [personal])
+  }, [personal, historial])
   useEffect(() => {
     if (!camara) return
     let activo = true,
@@ -111,6 +109,14 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
       timer = 0
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    // Al perder el dispositivo (otra aplicación o desconexión), el último fotograma
+    // puede quedarse congelado aunque el vídeo siga teniendo ancho y alto.
+    function interrumpir() {
+      if (!activo) return
+      activar(false)
+      elegir('')
+      alertar('Se interrumpió la cámara. Vuelve a activarla para leer la credencial.')
+    }
     async function abrir() {
       try {
         if (!navigator.mediaDevices?.getUserMedia)
@@ -125,13 +131,19 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
           stream.getTracks().forEach((t) => t.stop())
           return
         }
+        const pista = stream.getVideoTracks()[0]
+        if (!pista || pista.readyState === 'ended') {
+          interrumpir()
+          return
+        }
+        pista.addEventListener('ended', interrumpir, { once: true })
         v.srcObject = stream
         await v.play()
-        const entradas = await navigator.mediaDevices.enumerateDevices().catch(() => [])
+        const entradas = await navigator.mediaDevices.enumerateDevices?.().catch(() => []) ?? []
         if (activo) listar(entradas.filter((d) => d.kind === 'videoinput'))
         if (!activo) return
         timer = window.setInterval(() => {
-          if (!ctx || !v.videoWidth || !v.videoHeight) return
+          if (!activo || !ctx || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return
           canvas.width = 640
           canvas.height = Math.round((640 * v.videoHeight) / v.videoWidth)
           ctx.drawImage(v, 0, 0, 640, canvas.height)
@@ -142,18 +154,23 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
             activar(false)
             if (/^[A-Za-z0-9_-]{43}$/.test(r.data)) {
               cambiar(r.data)
-              avisar('Lectura lista. Consulta la identidad.')
-            } else alertar('Código ajeno al sistema.')
+              avisar('Código leído. Ahora pulsa Consultar identidad.')
+            } else alertar('Este código no pertenece al sistema. Pide la credencial de Docencia.')
           }
         }, 220)
       } catch (e) {
         if (activo) {
           activar(false)
-          alertar(
-            e instanceof DOMException
-              ? 'No se pudo abrir la cámara. Revisa el permiso del navegador.'
-              : fallo(e),
-          )
+          elegir('')
+          const causas: Record<string, string> = {
+            NotAllowedError: 'Permite el acceso a la cámara en los ajustes del sitio y vuelve a intentarlo.',
+            NotFoundError: 'No se encontró una cámara. Conecta una o usa el lector USB.',
+            NotReadableError: 'La cámara está ocupada o no responde. Cierra otras aplicaciones que la usen y vuelve a intentarlo.',
+            OverconstrainedError: 'La cámara seleccionada ya no está disponible. Vuelve a activar la selección automática.',
+          }
+          alertar(e instanceof DOMException
+            ? causas[e.name] ?? 'No se pudo abrir la cámara. Revisa el dispositivo y vuelve a intentarlo.'
+            : fallo(e))
         }
       }
     }
@@ -163,6 +180,7 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
       clearInterval(timer)
       // Al cerrar la cámara o cambiar de dispositivo hay que liberar también las pistas de vídeo del
       // teléfono.
+      stream?.getVideoTracks().forEach((t) => t.removeEventListener('ended', interrumpir))
       stream?.getTracks().forEach((t) => t.stop())
     }
   }, [camara, dispositivo])
@@ -183,7 +201,7 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
           codigo, accion, horario: ficha.horario, identidad_confirmada: verificada,
         })
         actualizar((n) => n + 1)
-        avisar(ficha.nombre + ' · ' + nombres[accion] + ' registrada a las ' + hora(r.instante) + ' ' + r.novedad)
+        avisar(ficha.nombre + ' · ' + nombres[accion] + ' registrada · ' + marcaCorta(r.instante) + ' ' + r.novedad)
         ver(null)
         cambiar('')
       } else {
@@ -249,17 +267,17 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
                 return (
                 <tr key={f.id_horario}>
                   <td data-label="Personal"><strong>{f.nombre}</strong><small>{f.servicio}</small></td>
-                  <td data-label="Entrada">{f.entrada_real ? hora(f.entrada_real) : 'Sin entrada'}</td>
+                  <td data-label="Entrada">{f.entrada_real ? marcaCorta(f.entrada_real) : 'Sin entrada'}</td>
                   <td data-label="Salida">
-                    {f.salida_real ? <strong className="hora-salida">{hora(f.salida_real)}</strong>
+                    {f.salida_real ? <strong className="hora-salida">{marcaCorta(f.salida_real)}</strong>
                       : <span className="sin-marca">Sin registrar</span>}
-                    <small>Programada · {hora(f.fin_previsto)}</small>
+                    <small>Prevista {marcaCorta(f.fin_previsto)}</small>
                   </td>
                   <td data-label="Movimiento">
                     <details>
-                      <summary>{nombres[f.accion]} · {hora(f.instante)}</summary>
+                      <summary>{nombres[f.accion]} · {marcaCorta(f.instante)}</summary>
                       {movimientos.map((m) => (
-                        <p key={m.id}>{nombres[m.accion]} · {hora(m.instante)} · {m.responsable}
+                        <p key={m.id}>{nombres[m.accion]} · {marcaCorta(m.instante)} · {m.responsable}
                           {m.novedad && <small>{m.novedad}</small>}
                         </p>
                       ))}
@@ -314,9 +332,9 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
                   ? identidad.turno +
                     ' · ' +
                     (identidad.servicio ? identidad.servicio + ' · ' : '') +
-                    hora(identidad.inicio) +
+                    marcaCorta(identidad.inicio) +
                     ' – ' +
-                    hora(identidad.fin)
+                    marcaCorta(identidad.fin)
                   : 'Sin turno publicado para esta hora.'}
               </p>
             </div>
@@ -486,14 +504,14 @@ export default function ControlQR({ token, modo }: { token: string; modo: string
                 {ficha.turno}{ficha.servicio && ' · ' + ficha.servicio}
               </strong>
               <p>
-                Inicio programado · {hora(ficha.inicio)}<br />
-                Entrada registrada · {ficha.entrada ? hora(ficha.entrada) : 'Sin registrar'}
+                Inicio programado · {marcaCorta(ficha.inicio)}<br />
+                Entrada registrada · {ficha.entrada ? marcaCorta(ficha.entrada) : 'Sin registrar'}
                 <br />
-                Salida programada · {hora(ficha.fin)}
+                Salida programada · {marcaCorta(ficha.fin)}
               </p>
               {ficha.comida && (
                 <p>
-                  Comida · {hora(ficha.comida)} – {hora(ficha.retorno || ficha.fin)}
+                  Comida · {marcaCorta(ficha.comida)} – {marcaCorta(ficha.retorno || ficha.fin)}
                 </p>
               )}
               <label className="qverificar">

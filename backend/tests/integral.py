@@ -199,7 +199,16 @@ def verificar():
     anterior = peticion(
         "POST", "/horarios", admin, dict(turno, fecha=str(dia - timedelta(days=2))), 201
     )["id_horario"]
-    peticion("POST", "/planificacion/publicar", admin, dict(ids=[hid, anterior]))
+    # Publicar desde el detalle no debe revelar los demás borradores del mismo pasante.
+    calendario = f"/asistencia?desde={dia - timedelta(days=2)}&hasta={dia}&calendario=true"
+    assert not peticion("GET", calendario, persona)["filas"]
+    peticion("POST", "/planificacion/publicar", persona, dict(ids=[hid]), 403)
+    peticion("POST", "/planificacion/publicar", guardia, dict(ids=[hid]), 403)
+    peticion("POST", "/planificacion/publicar", admin, dict(ids=[hid]))
+    visibles = peticion("GET", calendario, persona)["filas"]
+    assert [fila["id"] for fila in visibles] == [hid]
+    peticion("POST", "/planificacion/publicar", admin, dict(ids=[hid]), 409)
+    peticion("POST", "/planificacion/publicar", admin, dict(ids=[anterior]))
     with motor.begin() as c:
         c.execute(
             text("""UPDATE horarios SET fecha_hora_inicio=clock_timestamp()-interval '45 minutes',

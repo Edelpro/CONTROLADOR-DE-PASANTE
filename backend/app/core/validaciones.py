@@ -20,15 +20,17 @@ CAMPOS = {
 # el dato que debe corregirse.
 async def responder_validacion(request: Request, exc: RequestValidationError):
     errores = []
+    # La ruta declarada no cambia al montar la API en /api ni al editar un registro por su número.
+    ruta = getattr(request.scope.get("route"), "path", request.url.path)
     for error in exc.errors():
         tipo = error.get("type", "")
         ubicacion = error.get("loc", ())
         campo = str(ubicacion[-1]) if ubicacion else "body"
         contexto = error.get("ctx") or {}
-        if tipo == "value_error" and campo == "body" and request.url.path == "/pasantes":
+        if tipo == "value_error" and campo == "body" and ruta.startswith("/pasantes"):
             campo = "fecha_fin"
             mensaje = "Debe ser igual o posterior a la fecha de inicio."
-        elif tipo == "value_error" and campo == "body" and request.url.path == "/horarios":
+        elif tipo == "value_error" and campo == "body" and ruta.startswith("/horarios"):
             campo = "hora_fin_alimentacion"
             mensaje = "Completa ambas horas de alimentación y verifica que sean diferentes."
         elif campo in ("id_pasante", "id_tipo_turno") and tipo != "missing":
@@ -56,7 +58,7 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
         elif campo == "correo":
             mensaje = "Escribe un correo electrónico válido."
         elif campo in ("fecha_inicio", "fecha_fin"):
-            mensaje = "Introduce una fecha válida (AAAA-MM-DD)."
+            mensaje = "Selecciona una fecha válida en el calendario."
         elif campo == "id_usuario":
             mensaje = "Selecciona un usuario pasante disponible."
         elif tipo == "literal_error":
@@ -65,7 +67,7 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
             mensaje = "El formulario contiene un campo no permitido."
             campo = "body"
         elif tipo == "json_invalid":
-            mensaje = "El contenido JSON tiene un formato incorrecto."
+            mensaje = "No se pudieron leer los datos. Actualiza la página y repite."
             campo = "body"
         else:
             mensaje = "Revisa el valor ingresado."

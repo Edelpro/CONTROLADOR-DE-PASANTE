@@ -1,5 +1,6 @@
 import type { Jornada } from '../types/asistencia'
 import { agruparPor, hora, horas } from '../services/asistenciaService'
+import { legible } from '../services/textos'
 
 export function Agrupar({
   datos,
@@ -54,12 +55,12 @@ export function BalancePeriodo({ filas, campo, titulo }: {
   return (
     <section className="balance-periodo">
       <h3>Resumen por {titulo.toLowerCase()}</h3>
-      <p>Las horas netas incluyen solo jornadas cerradas. La barra compara jornadas con entrada y jornadas programadas.</p>
+      <p>Las horas cumplidas cuentan solo los turnos que ya tienen entrada y salida. La barra muestra cuántos turnos programados tuvieron entrada.</p>
       <div className="doc-tabla fichas-personal fichas-resumen">
         <table>
           <thead><tr>
             <th>{titulo}</th><th>Con entrada</th><th>Cerradas</th><th>Ausencias</th>
-            <th>Horas previstas</th><th>Horas netas</th>
+            <th>Horas programadas</th><th>Horas cumplidas</th>
           </tr></thead>
           <tbody>
             {datos.map(d => (
@@ -70,7 +71,7 @@ export function BalancePeriodo({ filas, campo, titulo }: {
                   <progress aria-label={'Jornadas con entrada de ' + d.nombre} max={d.total} value={d.conEntrada} />
                 </td>
                 <td data-titulo="Cerradas">{d.cerrados}</td><td data-titulo="Ausencias">{d.ausentes}</td>
-                <td data-titulo="Horas previstas">{horas(d.previstas)}</td><td data-titulo="Horas netas">{d.cerrados ? horas(d.registradas) : '—'}</td>
+                <td data-titulo="Horas programadas">{horas(d.previstas)}</td><td data-titulo="Horas cumplidas">{d.cerrados ? horas(d.registradas) : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -93,7 +94,7 @@ export function DetalleReporte({ vista, filas }: { vista: string; filas: Jornada
           {filas.flatMap((f) =>
             f.movimientos.map((m) => (
               <p key={f.id + ':' + m.accion}>
-                {hora(m.instante)} · {f.nombre} · {m.accion} · {m.responsable} · {m.novedad}
+                {[hora(m.instante), f.nombre, legible(m.accion), m.responsable, m.novedad].filter(Boolean).join(' · ')}
               </p>
             )),
           )}

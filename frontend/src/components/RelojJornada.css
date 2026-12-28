@@ -23,7 +23,7 @@
   font:500 20px/1 system-ui;padding:5px 10px;
 }
 .dashboard .doc.con-reloj .reloj-fecha button.reloj-elegir-dia {
-  font-size:14px; text-transform:capitalize; background:transparent; border:none; padding-inline:4px;
+  font-size:14px; background:transparent; border:none; padding-inline:4px;
 }
 .dashboard .doc.con-reloj .reloj-atajos button {border-radius:24px;font-size:12px;padding:7px 14px;min-height:32px}
 .dashboard .doc.con-reloj .reloj-atajos button[aria-pressed=true],
@@ -204,4 +204,31 @@
   .dashboard .doc.con-reloj .reloj-fecha .reloj-elegir-dia {text-transform:none}
   .dashboard .doc.con-reloj .reloj-tarjeta h4 {font-size:12px}
   .dashboard .doc.con-reloj .reloj-fila td:last-child {padding-right:0}
+}
+
+/* Mantener juntos las etiquetas, las cifras y sus unidades en las tarjetas del teléfono. */
+.con-reloj :is(.reloj-tiempo,.reloj-par>span,.reloj-progreso span,.reloj-indicadores time) {
+  white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;
+}
+.dashboard .doc.con-reloj :is(.reloj-titular strong,.reloj-fila button>span:last-child,.reloj-fila small) {
+  overflow-wrap:break-word;word-break:normal;min-width:0;
+}
+@container asistencia (max-width:610px) {
+  .dashboard .doc.con-reloj .reloj-tarjeta {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px}
+  .dashboard .doc.con-reloj .reloj-tarjeta > :is(header,h4,p,button,.reloj-titular,.reloj-marca) {grid-column:1/-1}
+  .dashboard .doc.con-reloj .reloj-tarjeta > small {text-align:right}
+  .dashboard .doc.con-reloj .reloj-tarjeta .reloj-estado {grid-column:1/-1;justify-self:start}
+  .dashboard .doc.con-reloj .reloj-tarjeta button {width:100%;min-height:40px}
+  .dashboard .doc.con-reloj .reloj-tarjeta :is(h4,p) {overflow-wrap:break-word}
+  .dashboard .doc.con-reloj .reloj-par {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dashboard .doc.con-reloj .reloj-par span {display:grid;gap:2px}
+  .dashboard .doc.con-reloj .reloj-par b {font-size:14px}
+  .dashboard .doc.con-reloj .reloj-pasos {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard .doc.con-reloj .reloj-indicadores time {display:block}
+}
+@container asistencia (max-width:320px) {
+  .dashboard .doc.con-reloj .reloj-tarjeta {grid-template-columns:minmax(0,1fr)}
+  .dashboard .doc.con-reloj .reloj-tarjeta > small {text-align:left}
+  .dashboard .doc.con-reloj .reloj-par {grid-template-columns:1fr}
+  .dashboard .doc.con-reloj .reloj-par span {display:flex;justify-content:space-between}
 }

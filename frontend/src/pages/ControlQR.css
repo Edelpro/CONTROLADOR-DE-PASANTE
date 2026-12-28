@@ -38,4 +38,17 @@
 .qbox .qbad,.qbox .qgood{background:#fceeee;color:#90252b;padding:12px;border-radius:9px;white-space:pre-line}.qbox .qgood{background:#e4f5ed;color:#21583c}
 .qpass{width:min(100%,480px);margin:auto}.qpass .qscan{width:100%}.qpass progress{accent-color:#294c40;width:85%}.qpass>svg{max-width:100%}
 @media(max-width:1000px){.qwork{grid-template-columns:minmax(0,1fr)}.qbox{gap:14px}.qscan{min-height:300px}.qperson{padding:24px 0}}
-@media(max-width:550px){.qtabs{width:100%}.qtabs button{flex:1;padding:7px 5px}.qbox h2{font-size:16px}.qbox{padding:15px}.qlog header{gap:6px}.qlog .qmini{padding:7px}.qtable tr,.qtable td{display:block;border:0;padding:4px;white-space:normal}.qtable tr{border-top:1px solid #e4eeec;padding:10px 0}.qtable thead{display:none}.qtable td:last-child:before{content:'Validó · '}.qtable td:first-child{font-weight:700}}
+@media(max-width:550px){.qtabs{width:100%}.qtabs button{flex:1;padding:7px 5px}.qbox h2{font-size:16px}.qbox{padding:15px}.qlog header{gap:6px}.qlog .qmini{padding:7px}.qtable tr,.qtable td{display:block;border:0;padding:4px;white-space:normal}.qtable tr{border-top:1px solid #e4eeec;padding:10px 0}.qtable thead{display:none}.qtable td:first-child{font-weight:700}}
+
+.dashboard .qrdesk .turnos-guardia :is(td,summary,small) {word-break:normal;overflow-wrap:break-word}
+@media(max-width:550px) {
+  .dashboard .qrdesk .turnos-guardia td {display:block;text-align:left;line-height:1.45}
+  .dashboard .qrdesk .turnos-guardia tr {gap:14px 10px}
+  .dashboard .qrdesk .turnos-guardia td:is(:nth-child(2),:nth-child(3)) {font-variant-numeric:tabular-nums}
+  .dashboard .qrdesk .turnos-guardia .hora-salida {display:block}
+  .dashboard .qrdesk .qlog header {flex-wrap:wrap}
+}
+
+@media(max-width:360px) {
+  .dashboard .qrdesk .turnos-guardia tr {grid-template-columns:minmax(0,1fr)}
+}

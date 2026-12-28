@@ -4,7 +4,19 @@ import FotoUsuario from './FotoUsuario'
 import type { UsuarioListado } from '../services/usuarioService'
 import type { PasanteListado } from '../types/pasante'
 import type { TipoTurno } from '../types/horario'
+import { legible } from '../services/textos'
 import '../pages/Asistencia.css'
+
+// Los límites coinciden con los que comprueba el servidor al guardar la ficha.
+const camposFicha = [
+  { clave: 'universidad', texto: 'Universidad', min: 2, max: 150 },
+  { clave: 'carrera', texto: 'Carrera', min: 2, max: 100 },
+  { clave: 'servicio', texto: 'Servicio hospitalario (opcional)', max: 100 },
+  { clave: 'grupo', texto: 'Grupo (opcional)', max: 30 },
+  { clave: 'tutor', texto: 'Tutor responsable (opcional)', max: 150 },
+  { clave: 'fecha_inicio', texto: 'Fecha de inicio' },
+  { clave: 'fecha_fin', texto: 'Fecha de finalización' },
+] as const
 
 type Props = { token: string; actualizar: () => void; cuenta?: UsuarioListado; ficha?: PasanteListado }
 /**
@@ -42,7 +54,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
           ver('')
         }}
       >
-        {catalogo ? 'Catálogo de turnos' : 'Editar'}
+        {catalogo ? 'Tipos de turno' : 'Editar'}
       </button>
       {abierto && (
         <dialog aria-labelledby="titulo-edicion"
@@ -59,15 +71,16 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
               ? cuenta.nombres + ' ' + cuenta.apellidos
               : ficha
                 ? ficha.nombres + ' ' + ficha.apellidos
-                : 'Catálogo de turnos'}
+                : 'Tipos de turno'}
           </h2>
+          {catalogo && <p>Crea un tipo de turno nuevo o elige uno de la lista para cambiar su horario.</p>}
           {catalogo && (
             <label>
-              Selecciona un código
+              ¿Qué deseas hacer?
               <select value={codigo} onChange={(e) => elegir(e.target.value)}>
-                <option value="">Crear turno</option>
+                <option value="">Crear un tipo de turno nuevo</option>
                 {lista.map((t) => (
-                  <option key={t.codigo}>{t.codigo}</option>
+                  <option key={t.codigo} value={t.codigo}>Cambiar {t.codigo} · {t.nombre}</option>
                 ))}
               </select>
             </label>
@@ -77,7 +90,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
             className="doc-form"
             onSubmit={async (e) => {
               e.preventDefault()
-              if (ocupado || leyendoFoto || !confirm('¿Guardar estos cambios en el registro institucional?')) return
+              if (ocupado || leyendoFoto || !confirm('¿Guardar estos cambios?')) return
               const form = new FormData(e.currentTarget)
               const datos: Record<string, unknown> = Object.fromEntries(form)
               // Las casillas desmarcadas se omiten en FormData. Solo el catálogo admite requiere_asistencia.
@@ -104,25 +117,25 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
               <>
                 <label>
                   Nombres
-                  <input required name="nombres" defaultValue={cuenta.nombres} />
+                  <input required minLength={2} maxLength={100} name="nombres" defaultValue={cuenta.nombres} />
                 </label>
                 <label>
                   Apellidos
-                  <input required name="apellidos" defaultValue={cuenta.apellidos} />
+                  <input required minLength={2} maxLength={100} name="apellidos" defaultValue={cuenta.apellidos} />
                 </label>
                 <label>
-                  Correo
-                  <input type="email" required name="correo" defaultValue={cuenta.correo} />
+                  Correo electrónico
+                  <input type="email" maxLength={150} required name="correo" defaultValue={cuenta.correo} />
                 </label>
                 <label>
                   Rol
                   <select name="rol" defaultValue={cuenta.rol}>
-                    <option>PASANTE</option>
-                    <option>GUARDIA</option>
+                    <option value="PASANTE">Pasante</option>
+                    <option value="GUARDIA">Guardia</option>
                   </select>
                 </label>
                 <label>
-                  Nueva contraseña opcional
+                  Contraseña nueva (déjala vacía para no cambiarla)
                   <input
                     name="password"
                     autoComplete="new-password"
@@ -132,7 +145,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   />
                 </label>
                 <label>
-                  Reemplazar foto
+                  Cambiar foto (JPG o PNG, hasta 2 MB)
                   <input
                     type="file"
                     accept="image/jpeg,image/png"
@@ -169,24 +182,16 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
             )}
             {ficha && (
               <>
-                {(
-                  [
-                    'universidad',
-                    'carrera',
-                    'servicio',
-                    'grupo',
-                    'tutor',
-                    'fecha_inicio',
-                    'fecha_fin',
-                  ] as const
-                ).map((k) => (
-                  <label key={k}>
-                    {k.replace('_', ' ')}
+                {camposFicha.map((campo) => (
+                  <label key={campo.clave}>
+                    {campo.texto}
                     <input
-                      name={k}
-                      required={['universidad', 'carrera', 'fecha_inicio', 'fecha_fin'].includes(k)}
-                      type={k.startsWith('fecha') ? 'date' : 'text'}
-                      defaultValue={ficha[k] || ''}
+                      name={campo.clave}
+                      required={!campo.texto.endsWith('(opcional)')}
+                      type={campo.clave.startsWith('fecha') ? 'date' : 'text'}
+                      minLength={'min' in campo ? campo.min : undefined}
+                      maxLength={'max' in campo ? campo.max : undefined}
+                      defaultValue={ficha[campo.clave] || ''}
                     />
                   </label>
                 ))}
@@ -194,7 +199,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   Estado académico
                   <select name="estado_academico" defaultValue={ficha.estado_academico}>
                     {['PENDIENTE', 'ACTIVO', 'SUSPENDIDO', 'FINALIZADO'].map((k) => (
-                      <option key={k}>{k}</option>
+                      <option key={k} value={k}>{legible(k)}</option>
                     ))}
                   </select>
                 </label>
@@ -203,8 +208,10 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
             {catalogo && (
               <>
                 <label>
-                  Código
+                  Código corto (letras mayúsculas y números)
                   <input
+                    maxLength={10}
+                    title="De 1 a 10 letras mayúsculas o números, sin espacios"
                     name="codigo"
                     required
                     pattern="[A-Z0-9]{1,10}"
@@ -217,7 +224,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   <input name="nombre" required defaultValue={turno?.nombre} />
                 </label>
                 <label>
-                  Entrada
+                  Hora de entrada
                   <input
                     name="hora_entrada"
                     required
@@ -226,7 +233,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   />
                 </label>
                 <label>
-                  Salida · misma hora para 24 h
+                  Hora de salida (la misma de entrada si dura 24 horas)
                   <input
                     name="hora_salida"
                     required
@@ -235,11 +242,11 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
                   />
                 </label>
                 <label>
-                  Color
+                  Color en el calendario
                   <input name="color" type="color" defaultValue={turno?.color || '#E4EEEC'} />
                 </label>
                 <label>
-                  Requiere asistencia
+                  El guardia registra la asistencia de este turno
                   <input
                     type="checkbox"
                     name="requiere_asistencia"
@@ -250,7 +257,7 @@ export default function Administrar({ token, actualizar, cuenta, ficha }: Props)
             )}
             {!ficha && (
               <label>
-                Activo
+                {cuenta ? 'Cuenta activa: puede entrar al sistema' : 'Disponible para asignar'}
                 <input
                   type="checkbox"
                   name="activo"

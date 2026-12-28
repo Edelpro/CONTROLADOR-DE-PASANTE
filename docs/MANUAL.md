@@ -8,11 +8,13 @@ Al cerrar el navegador o caducar la sesión, inicia sesión nuevamente. Si apare
 
 ## Administración
 
+En Usuarios y en Pasantes aparece primero el directorio. Para agregar a alguien pulsa «Nuevo usuario» o «Nueva ficha».
+
 1. En Usuarios, busca la cédula para comprobar que no haya una cuenta previa. Registra nombre, apellido, correo y rol, confirma la operación y comprueba el estado. Utiliza Editar para modificar la cuenta, cambiar la imagen o restablecer la clave. La desactivación revoca sesiones y conserva el historial. La creación ordinaria admite GUARDIA y PASANTE.
 2. En Pasantes, selecciona una cuenta de pasante activa y disponible. Completa universidad, carrera, servicio, grupo, tutor y fechas. Las opciones del directorio se reutilizan en formularios posteriores. Confirma el período y cambia el estado a ACTIVO cuando corresponda.
-3. En Horarios, selecciona el servicio y busca al pasante por nombre, cédula o universidad. Alterna Día, Semana y Mes. Selecciona la fecha o pulsa Asignar horario. En el diálogo confirma el titular, el día y el tipo de jornada. Completa ambos extremos de la comida si corresponde. Para varios turnos del mismo mes escribe los días adicionales separados por comas y sin repetir el día principal.
-4. Guarda los borradores. Al abrir una jornada puedes consultar el detalle y las versiones, copiarla a otra fecha o cambiarla si es futura y carece de marcas. Una sustitución vuelve a borrador. Para retirar una asignación equivocada, abre la tarjeta, pulsa «Eliminar horario» y confirma con «Sí, eliminar». Se retira el turno completo y se conserva su historial. Docencia puede retirar borradores y turnos futuros o en curso sin marcas ni ajustes. Las jornadas publicadas ya finalizadas se revisan en Asistencia. «Cancelar» en el formulario solo descarta la edición. Revisa el mes completo antes de publicar, incluso las personas que queden ocultas por filtros. La restricción de inicio por pasante se conserva en PostgreSQL.
-5. Catálogo de turnos permite crear códigos y administrar horarios, color, estado y control de asistencia. Protege el significado histórico de los turnos que ya se usaron. Para cambiar una jornada con historial, crea otro código.
+3. En Horarios, selecciona el servicio y busca al pasante por nombre, cédula o universidad. Alterna Día, Semana y Mes. Selecciona la fecha o pulsa Asignar horario. En el diálogo confirma el titular, el día y el tipo de jornada. Completa ambos extremos de la comida si corresponde. Para varios turnos del mismo mes abre «Repetir en otros días del mes» y toca cada día.
+4. Guarda los borradores. Al abrir una jornada puedes consultar el detalle y las versiones, copiarla con «Copiar a otra fecha» o cambiarla con «Editar» si es futura y carece de marcas. Una sustitución vuelve a borrador. Para retirar una asignación equivocada, abre la tarjeta, pulsa «Eliminar horario» y confirma con «Sí, eliminar». Se retira el turno completo y se conserva su historial. Docencia puede retirar borradores y turnos futuros o en curso sin marcas ni ajustes. Las jornadas publicadas ya finalizadas se revisan en Asistencia. «Cancelar» en el formulario solo descarta la edición. Revisa el mes completo antes de publicar, incluso las personas que queden ocultas por filtros. La restricción de inicio por pasante se conserva en PostgreSQL.
+5. Tipos de turno permite crear códigos y administrar horarios, color, estado y control de asistencia. Protege el significado histórico de los turnos que ya se usaron. Para cambiar una jornada con historial, crea otro código.
 6. En Asistencia, selecciona el período y los filtros. En Historial consulta marcas y responsable. Después del cierre de la ventana de salida, registra una justificación o corrección. Indica el motivo y usa solo la evidencia académica indispensable. La evidencia PDF se ofrece como descarga a administración. Si aparece un conflicto de versión, vuelve a consultar la jornada antes de corregir.
 7. En Reportes elige la vista, establece el período, filtra y pulsa Generar reporte. Comprueba las fechas antes de exportar. Excel permite edición y agrega una hoja de cumplimiento. El PDF y el CSV incluyen los resultados del filtro. En Auditoría revisa las acciones administrativas y su autor.
 
@@ -34,6 +36,8 @@ En Escáner de códigos QR elige Cámara y activa el permiso en un origen seguro
 
 ## Pasante
 
+El Inicio muestra primero el próximo turno, con la fecha, la hora, el servicio y el acceso a la credencial.
+
 Consulta Mi horario para revisar las instrucciones del turno. Abre Credencial QR personal y presenta el mismo QR al guardia en cada movimiento. Si Docencia acaba de emitirlo o reemplazarlo, pulsa Actualizar credencial. Esta opción consulta el QR vigente. Si falta la credencial o se extravió, avisa a Docencia. No compartas capturas. Revisa las marcas en Mi asistencia e informa a Docencia de cualquier novedad indicando fecha y turno.
 
 ## Lectura de indicadores
@@ -42,4 +46,4 @@ Consulta Mi horario para revisar las instrucciones del turno. Abre Credencial QR
 - Solo se computan jornadas activas publicadas con requisito de asistencia. En el calendario personal también se ven turnos sin control.
 - El estado de la jornada y la puntualidad son dimensiones diferentes. Una jornada finalizada también puede tener atraso. Evita sumar las dos categorías como si correspondieran a personas distintas.
 - Las horas programadas se calculan por diferencia entre inicio y fin menos la pausa prevista. Las horas efectivas se calculan con entrada y salida reales y una pausa cerrada cuando corresponde. Si falta una marca necesaria, el tiempo neto y la diferencia quedan sin calcular. El balance agrega jornadas cerradas. La ausencia justificada conserva el estado observado y añade la justificación.
-- La configuración inicial de prueba admite entrada sin anticipación y margen de salida de dos horas. Los parámetros son operativos y requieren validación por Docencia. Modificar la tolerancia afecta también a la puntualidad de consultas históricas.
+- La configuración inicial de prueba admite entrada sin anticipación y margen de salida de dos horas. Se cambian en Asistencia, dentro de «Reglas de asistencia», donde cada valor tiene su explicación. Requieren validación por Docencia. Modificar la tolerancia afecta también a la puntualidad de consultas históricas.

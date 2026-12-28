@@ -49,7 +49,7 @@ export default function TablaUsuarios({ token, revision }: { token: string; revi
       <header className="tabla-usuarios-header">
         <div>
           <h2 id="tabla-usuarios-titulo">Usuarios registrados</h2>
-          <p>Directorio institucional de pasantes y guardias.</p>
+          <p>Busca a la persona y pulsa Editar para cambiar sus datos.</p>
         </div>
         <button className="tabla-refrescar" type="button" disabled={!actualizado}
           aria-label="Actualizar usuarios" onClick={() => setIntento(i => i + 1)}>
@@ -96,8 +96,8 @@ export default function TablaUsuarios({ token, revision }: { token: string; revi
             </table>
           </div>
           {visibles.length === 0 && <p className="tabla-mensaje" role="status">{usuarios.length ? 'No hay usuarios que coincidan con la búsqueda.' : 'Todavía no hay usuarios registrados.'}</p>}
-          <div className="doc-form paginador-lista"><button className="doc-btn" disabled={!pagina} onClick={()=>setPagina(pagina-1)}>Anterior</button> Página {pagina+1} <button className="doc-btn" disabled={visibles.length<=(pagina+1)*12} onClick={()=>setPagina(pagina+1)}>Siguiente</button></div>
-          <p className="tabla-total" aria-live="polite">{visibles.length} de {usuarios.length} usuarios</p>
+          <div className="doc-form paginador-lista"><button className="doc-btn" disabled={!pagina} onClick={()=>setPagina(pagina-1)}>Anterior</button> Página {pagina+1} de {Math.max(1,Math.ceil(visibles.length/12))} <button className="doc-btn" disabled={visibles.length<=(pagina+1)*12} onClick={()=>setPagina(pagina+1)}>Siguiente</button></div>
+          <p className="tabla-total" aria-live="polite">{visibles.length} de {usuarios.length} cuentas</p>
         </>}
     </section>
   )

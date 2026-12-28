@@ -16,6 +16,7 @@ import './Horarios.css'
 import './AgendaDoc.css'
 import ImportarHorarios from './ImportarHorarios'
 import { api } from '../services/api'
+import { fechaComun, legible } from '../services/textos'
 
 const reloj = (v: string | null) =>
   v
@@ -85,7 +86,9 @@ export default function Horarios({ token }: { token: string }) {
   const [fechaVista, moverDia] = useState(hoy)
   const [fechaAsignacion, cambiarFecha] = useState(hoy)
   const [asignacion, abrirModal] = useState(false)
-  const [adicionales, agregarDias] = useState('')
+  const [adicionales, agregarDias] = useState<number[]>([])
+  // Mientras tenga valor, la ficha del turno muestra el campo de fecha para guardar una copia.
+  const [fechaCopia, elegirCopia] = useState('')
   const [estudiante, seleccionar] = useState(0)
   useEffect(() => {
     const d = confirmacionRef.current
@@ -189,10 +192,64 @@ export default function Horarios({ token }: { token: string }) {
 
   function abrirDetalle(horario: Horario) {
     confirmarRetiro(false)
+    elegirCopia('')
     avisarRetiro('')
     setMensaje('')
     setError('')
     ver(horario)
+  }
+
+  // El servidor valida y publica exclusivamente los identificadores confirmados.
+  async function publicar(ids: number[]) {
+    if (guardando || !ids.length) return
+    setGuardando(true)
+    setError('')
+    setMensaje('')
+    avisarRetiro('')
+    try {
+      await api('/planificacion/publicar', {
+        method: 'POST', body: JSON.stringify({ ids }),
+      }, token)
+      ver(null)
+      setMensaje(ids.length === 1 ? 'Turno publicado. Ya está visible en el horario del pasante.' : 'Borradores publicados correctamente.')
+      setRevision((r) => r + 1)
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : 'No se pudo publicar el horario.'
+      if (detalle) avisarRetiro(mensaje)
+      else setError(mensaje)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  /** Copia el turno como borrador. Si el servidor lo rechaza, la ficha queda abierta con el motivo. */
+  async function copiarHorario(horario: Horario) {
+    if (guardando || !fechaCopia) return
+    setGuardando(true)
+    avisarRetiro('')
+    try {
+      await api('/horarios', {
+        method: 'POST',
+        body: JSON.stringify({
+          id_pasante: horario.id_pasante,
+          id_tipo_turno: horario.id_tipo_turno,
+          fecha: fechaCopia,
+          grupo: horario.grupo,
+          servicio: horario.servicio,
+          observaciones: horario.observaciones,
+          hora_inicio_alimentacion: reloj(horario.inicio_alimentacion),
+          hora_fin_alimentacion: reloj(horario.fin_alimentacion),
+        }),
+      }, token)
+      ver(null)
+      mover(fechaCopia)
+      setRevision((r) => r + 1)
+      setMensaje('Copia guardada como borrador para el ' + fechaComun(fechaCopia) + '.')
+    } catch (e) {
+      avisarRetiro(e instanceof Error ? e.message : 'No se pudo copiar el turno. Inténtalo de nuevo.')
+    } finally {
+      setGuardando(false)
+    }
   }
 
   async function eliminarHorario(horario: Horario) {
@@ -265,7 +322,7 @@ export default function Horarios({ token }: { token: string }) {
   function abrirAsignacion(fecha: string, pasante?: PasanteListado) {
     if (!disponibles || guardando) return
     editar(null)
-    agregarDias('')
+    agregarDias([])
     seleccionar(pasante?.id_pasante || 0)
     cambiarFecha(fecha)
     setInicioComida('')
@@ -291,7 +348,7 @@ export default function Horarios({ token }: { token: string }) {
     if (!disponibles) return 'Actualiza el calendario antes de asignar.'
     if (!elegido) return 'Selecciona un turno del catálogo.'
     if (fecha < p.fecha_inicio || fecha > p.fecha_fin)
-      return `Fuera del período académico permitido: ${p.fecha_inicio} a ${p.fecha_fin}. Selecciona una fecha dentro del período.`
+      return `El internado de este pasante va del ${fechaComun(p.fecha_inicio)} al ${fechaComun(p.fecha_fin)}. Elige una fecha dentro de esos días.`
     if (
       fecha === p.fecha_fin &&
       elegido.cruza_medianoche &&
@@ -313,7 +370,7 @@ export default function Horarios({ token }: { token: string }) {
           Date.parse(h.fecha_hora_fin) > a,
       )
     )
-      return 'El turno se superpone con otro horario del pasante. Elige una jornada compatible.'
+      return 'El pasante ya tiene otro turno a esa hora. Elige otra fecha u otro tipo de turno.'
     return ''
   }
 
@@ -405,27 +462,13 @@ export default function Horarios({ token }: { token: string }) {
         hora_inicio_alimentacion: inicioComida || null,
         hora_fin_alimentacion: finComida || null,
       }
-      if (edicion && !confirm('¿Guardar el cambio como borrador? Requiere otra publicación.')) return
-      if (!edicion && adicionales.trim()) {
-        const dias = adicionales.split(',').map((v) => Number(v.trim()))
-        const maximo = new Date(Number(fecha.slice(0, 4)), Number(fecha.slice(5, 7)), 0).getDate()
-        if (
-          dias.some((n) => !Number.isInteger(n) || n < 1 || n > maximo) ||
-          new Set([...dias, dia]).size !== dias.length + 1
-        ) {
-          setError(
-            'Revisa los días adicionales. Escribe días válidos y distintos, sin repetir el día elegido.',
-          )
-          return
-        }
-        const fechas = [fecha, ...dias.map((d) => fecha.slice(0, 8) + String(d).padStart(2, '0'))]
+      if (edicion && !confirm('¿Guardar el cambio? Quedará como borrador y tendrás que publicarlo de nuevo.')) return
+      if (!edicion && adicionales.length) {
+        const fechas = [fecha, ...adicionales.map((d) => fecha.slice(0, 8) + String(d).padStart(2, '0'))]
         if (
           !confirm(
-            '¿Asignar ' +
-              fechas.length +
-              ' turnos en ' +
-              fecha.slice(0, 7) +
-              '? Se validará el lote completo.',
+            '¿Guardar ' + fechas.length + ' turnos en ' + MESES[Number(fecha.slice(5, 7)) - 1].toLowerCase() +
+              '? Si uno no se puede asignar, no se guardará ninguno.',
           )
         )
           return
@@ -440,7 +483,7 @@ export default function Horarios({ token }: { token: string }) {
         cerrarAsignacion()
         mover(fecha)
         setRevision((r) => r + 1)
-        setMensaje(fechas.length + ' turnos guardados como borradores.')
+        setMensaje(fechas.length + ' turnos guardados como borrador. Publícalos para que el pasante los vea.')
         return
       }
       const nuevo = edicion
@@ -457,7 +500,7 @@ export default function Horarios({ token }: { token: string }) {
       abrirModal(false)
       mover(fecha)
       if (!fecha.startsWith(periodo)) {
-        setMensaje('Borrador guardado para ' + fecha)
+        setMensaje('Turno guardado como borrador para el ' + fechaComun(fecha) + '.')
         return
       }
       try {
@@ -480,7 +523,7 @@ export default function Horarios({ token }: { token: string }) {
       }
 
       setMensaje(
-        `Turno ${nuevo.tipo_turno.codigo} asignado correctamente a ${pasante.nombres} ${pasante.apellidos}.`,
+        `Turno ${nuevo.tipo_turno.codigo} guardado como borrador para ${pasante.nombres} ${pasante.apellidos}. Abre el turno y pulsa «Publicar este turno» para que lo vea el pasante.`,
       )
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo asignar el turno.')
@@ -513,7 +556,7 @@ export default function Horarios({ token }: { token: string }) {
               disabled={!disponibles || guardando || !!pendiente}
               onClick={() => setImportando((v) => !v)}
             >
-              ↑ Importar horarios
+              Importar horarios
             </button>
             {horariosMes.some((h) => h.estado === 'BORRADOR') && (
               <button
@@ -524,28 +567,11 @@ export default function Horarios({ token }: { token: string }) {
                   !!pendiente ||
                   !horariosMes.some((h) => h.estado === 'BORRADOR')
                 }
-                onClick={async () => {
+                onClick={() => {
                   const ids = horariosMes.filter((h) => h.estado === 'BORRADOR').map((h) => h.id_horario)
-                  if (
-                    !window.confirm(
-                      `¿Publicar ${ids.length} turnos de todo el mes, incluidos los pasantes ocultos por filtros?`,
-                    )
-                  )
-                    return
-                  setGuardando(true)
-                  try {
-                    await api(
-                      '/planificacion/publicar',
-                      { method: 'POST', body: JSON.stringify({ ids }) },
-                      token,
-                    )
-                    setMensaje('Borradores publicados correctamente.')
-                    setRevision((r) => r + 1)
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : 'No se pudo publicar')
-                  } finally {
-                    setGuardando(false)
-                  }
+                  if (window.confirm(
+                    `¿Publicar los ${ids.length} borradores de ${MESES[mes - 1].toLowerCase()}? Incluye a todos los pasantes, también a los que no ves por los filtros.`,
+                  )) void publicar(ids)
                 }}
               >
                 Publicar mes
@@ -608,13 +634,13 @@ export default function Horarios({ token }: { token: string }) {
               </h2>
               <div className="resumen-horario">
                 <strong>{asignado?.nombres} {asignado?.apellidos}</strong>
-                <span>{detalle.tipo_turno.nombre} · {detalle.tipo_turno.horas_programadas} h · {detalle.estado}</span>
+                <span>{detalle.tipo_turno.nombre} · {detalle.tipo_turno.horas_programadas} horas · {legible(detalle.estado)}</span>
                 <span>
-                  {obtenerFecha(detalle.fecha_hora_inicio)} · {reloj(detalle.fecha_hora_inicio)}
-                  {' – '}
-                  {obtenerFecha(detalle.fecha_hora_fin) !== obtenerFecha(detalle.fecha_hora_inicio) &&
-                    obtenerFecha(detalle.fecha_hora_fin) + ' · '}
+                  {fechaComun(obtenerFecha(detalle.fecha_hora_inicio))}, de {reloj(detalle.fecha_hora_inicio)}
+                  {' a '}
                   {reloj(detalle.fecha_hora_fin)}
+                  {obtenerFecha(detalle.fecha_hora_fin) !== obtenerFecha(detalle.fecha_hora_inicio) &&
+                    ' del ' + fechaComun(obtenerFecha(detalle.fecha_hora_fin))}
                 </span>
                 <span>{[detalle.servicio, detalle.grupo].filter(Boolean).join(' · ')}</span>
               </div>
@@ -639,73 +665,53 @@ export default function Horarios({ token }: { token: string }) {
               ) : (
                 <>
                   {detalle.observaciones && <p>{detalle.observaciones}</p>}
+                  {detalle.estado === 'BORRADOR' && (
+                    <div className="publicar-turno">
+                      <p>El pasante verá este turno cuando lo publiques.</p>
+                      <button type="button" disabled={guardando} onClick={() => {
+                        const titular = asignado ? asignado.nombres + ' ' + asignado.apellidos : 'el pasante asignado'
+                        if (window.confirm(`¿Publicar solo este turno del ${fechaComun(obtenerFecha(detalle.fecha_hora_inicio))} para ${titular}?`)) {
+                          void publicar([detalle.id_horario])
+                        }
+                      }}>Publicar este turno</button>
+                    </div>
+                  )}
+                  {errorRetiro && <p role="alert" className="horarios-error">{errorRetiro}</p>}
+                  {fechaCopia && (
+                    <div className="copiar-turno">
+                      <label>
+                        ¿A qué fecha lo copias?
+                        <input type="date" value={fechaCopia} disabled={guardando}
+                          min={asignado?.fecha_inicio} max={asignado?.fecha_fin}
+                          onChange={(e) => { if (e.target.value) elegirCopia(e.target.value) }} />
+                      </label>
+                      <button type="button" disabled={guardando} onClick={() => void copiarHorario(detalle)}>
+                        {guardando ? 'Guardando…' : 'Guardar copia'}
+                      </button>
+                    </div>
+                  )}
                   <Versiones id={detalle.id_horario} token={token} />
                   <div className="doc-form">
                     <button type="button" disabled={guardando} onClick={() => ver(null)}>
                       Cerrar
                     </button>
-                    <button
-                      disabled={guardando}
+                    {!fechaCopia && <button type="button" disabled={guardando}
                       onClick={() => {
-                        const fecha = prompt(
-                          '¿En qué fecha deseas copiar el turno? AAAA-MM-DD',
-                          obtenerFecha(detalle.fecha_hora_inicio),
-                        )
-                        if (!fecha || !confirm('¿Copiar como borrador para ' + fecha + '?')) return
-                        setGuardando(true)
-                        api(
-                          '/horarios',
-                          {
-                            method: 'POST',
-                            body: JSON.stringify({
-                              id_pasante: detalle.id_pasante,
-                              id_tipo_turno: detalle.id_tipo_turno,
-                              fecha,
-                              grupo: detalle.grupo,
-                              servicio: detalle.servicio,
-                              observaciones: detalle.observaciones,
-                              hora_inicio_alimentacion: reloj(detalle.inicio_alimentacion),
-                              hora_fin_alimentacion: reloj(detalle.fin_alimentacion),
-                            }),
-                          },
-                          token,
-                        )
-                          .then(() => {
-                            setMensaje('Copia guardada en ' + fecha)
-                            setAnio(Number(fecha.slice(0, 4)))
-                            setMes(Number(fecha.slice(5, 7)))
-                            setRevision((r) => r + 1)
-                          })
-                          .catch((e) => setError(e.message))
-                          .finally(() => {
-                            setGuardando(false)
-                            ver(null)
-                          })
-                      }}
-                    >
-                      Copiar
-                    </button>
-                    <label>
-                      Tipo de turno
-                      <select
-                        disabled={guardando}
-                        value={turnoSeleccionado}
-                        onChange={(e) => setTurnoSeleccionado(Number(e.target.value))}
-                      >
-                        {turnos.map((t) => (
-                          <option key={t.codigo} value={t.id_tipo_turno}>
-                            {t.codigo} · {t.nombre}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        // Se propone el mismo día de la semana siguiente.
+                        const inicio = Date.parse(detalle.fecha_hora_inicio) + 7 * 86400000
+                        elegirCopia(obtenerFecha(new Date(inicio).toISOString()))
+                      }}>
+                      Copiar a otra fecha
+                    </button>}
                     <button
-                      disabled={guardando || !elegido || iniciado}
-                      title={iniciado ? 'Solo puedes editar horarios futuros.' : undefined}
+                      type="button"
+                      disabled={guardando || iniciado}
+                      title={iniciado ? 'El turno ya comenzó. Solo se pueden editar turnos futuros.' : undefined}
                       onClick={() => {
                         const pasante = activos.find((p) => p.id_pasante === detalle.id_pasante)
                         if (!pasante) return
                         editar(detalle)
+                        setTurnoSeleccionado(detalle.id_tipo_turno)
                         setInicioComida(reloj(detalle.inicio_alimentacion) || '')
                         setFinComida(reloj(detalle.fin_alimentacion) || '')
                         setGrupo(detalle.grupo || '')
@@ -717,7 +723,7 @@ export default function Horarios({ token }: { token: string }) {
                         ver(null)
                       }}
                     >
-                      Editar con el turno seleccionado
+                      Editar
                     </button>
                     <button
                       type="button"
@@ -847,7 +853,7 @@ export default function Horarios({ token }: { token: string }) {
           )}
         </div>
         <details className="ux-leyenda">
-          <summary>Turnos y colores · {turnos.length} opciones</summary>
+          <summary>Ver tipos de turno y colores ({turnos.length})</summary>
           <div className="horarios-catalogo">
             {turnos.map((t) => (
               <button
@@ -952,7 +958,7 @@ export default function Horarios({ token }: { token: string }) {
               </label>
               {titular && (
                 <p>
-                  {titular.servicio} · Período {titular.fecha_inicio} a {titular.fecha_fin}
+                  {titular.servicio && titular.servicio + ' · '}Internado del {fechaComun(titular.fecha_inicio)} al {fechaComun(titular.fecha_fin)}
                 </p>
               )}
               <div className="ux-par">
@@ -966,7 +972,11 @@ export default function Horarios({ token }: { token: string }) {
                     value={fechaModal}
                     onChange={(e) => {
                       setError('')
-                      cambiarFecha(e.target.value)
+                      const nueva = e.target.value
+                      // Los días marcados pertenecen al mes visible; al cambiar de mes dejan de tener sentido.
+                      agregarDias((dias) => nueva.slice(0, 7) === fechaModal.slice(0, 7)
+                        ? dias.filter((n) => n !== Number(nueva.slice(8))) : [])
+                      cambiarFecha(nueva)
                       setPendiente(null)
                       seleccionar(titular?.id_pasante || 0)
                     }}
@@ -994,16 +1004,26 @@ export default function Horarios({ token }: { token: string }) {
                 </label>
               </div>
               {!edicion && (
-                <label>
-                  Días adicionales del mismo mes (opcional)
-                  <input
-                    disabled={guardando}
-                    placeholder="Ejemplo: 8, 15, 22"
-                    maxLength={120}
-                    value={adicionales}
-                    onChange={(e) => agregarDias(e.target.value)}
-                  />
-                </label>
+                <details className="dias-extra">
+                  <summary>Repetir en otros días del mes{adicionales.length > 0 && ' · ' + adicionales.length + ' marcados'}</summary>
+                  <div role="group" aria-label="Días del mes para repetir el turno">
+                    {Array.from({ length: fechaModal
+                      ? new Date(Number(fechaModal.slice(0, 4)), Number(fechaModal.slice(5, 7)), 0).getDate() : 0 }, (_, i) => {
+                      const dia = i + 1
+                      const fecha = fechaModal.slice(0, 8) + String(dia).padStart(2, '0')
+                      const fuera = !!titular && (fecha < titular.fecha_inicio || fecha > titular.fecha_fin)
+                      return (
+                        <button type="button" key={dia} aria-pressed={fecha === fechaModal || adicionales.includes(dia)}
+                          disabled={guardando || fuera || fecha === fechaModal}
+                          onClick={() => {
+                            setError('')
+                            agregarDias((dias) => dias.includes(dia)
+                              ? dias.filter((n) => n !== dia) : [...dias, dia].sort((a, b) => a - b))
+                          }}>{dia}</button>
+                      )
+                    })}
+                  </div>
+                </details>
               )}
               {elegido && (
                 <>
@@ -1011,11 +1031,11 @@ export default function Horarios({ token }: { token: string }) {
                   <p>
                     {elegido.nombre} · {elegido.hora_entrada?.slice(0, 5)} a{' '}
                     {elegido.hora_salida?.slice(0, 5)}
-                    {elegido.cruza_medianoche ? ' del día siguiente' : ''} · {elegido.horas_programadas} h
+                    {elegido.cruza_medianoche ? ' del día siguiente' : ''} · {elegido.horas_programadas} horas
                   </p>
                   <div className="horarios-filtros">
                     <label>
-                      Inicio alimentación (opcional)
+                      Sale a comer (opcional)
                       <input
                         type="time"
                         value={inicioComida}
@@ -1024,7 +1044,7 @@ export default function Horarios({ token }: { token: string }) {
                       />
                     </label>
                     <label>
-                      Fin alimentación (opcional)
+                      Regresa de comer (opcional)
                       <input
                         type="time"
                         value={finComida}
@@ -1079,11 +1099,11 @@ export default function Horarios({ token }: { token: string }) {
           </dialog>
         )}
         {cargando ? (
-          <p className="horarios-vacio">Cargando planificación mensual...</p>
+          <p className="horarios-vacio">Cargando los turnos…</p>
         ) : !listo ? null : visibles.length === 0 ? (
           <div className="horarios-vacio">
             <h3>No hay pasantes disponibles</h3>
-            <p>Registra pasantes académicamente activos o selecciona otro servicio.</p>
+            <p>Cambia los filtros, o revisa en Pasantes que la ficha esté en estado Activo.</p>
           </div>
         ) : vista !== 'Mes' ? (
           <VistaSemanal
@@ -1133,7 +1153,7 @@ export default function Horarios({ token }: { token: string }) {
                     anio,
                     t?.nombre || motivo || 'Asignar turno',
                     horas,
-                    h?.estado,
+                    legible(h?.estado),
                   ].join(' ')}
                   onClick={() => solicitarTurno(individual, dia)}
                 >
@@ -1142,7 +1162,7 @@ export default function Horarios({ token }: { token: string }) {
                     <>
                       <strong>{t.codigo}</strong>
                       <span>{horas}</span>
-                      <small>{h?.estado}</small>
+                      <small>{legible(h?.estado)}</small>
                     </>
                   ) : (
                     <em>{motivo ? '—' : '+'}</em>
@@ -1190,7 +1210,7 @@ export default function Horarios({ token }: { token: string }) {
                         </strong>
                         <small>{p.universidad}</small>
                         <small>
-                          Período: {p.fecha_inicio} a {p.fecha_fin}
+                          Del {fechaComun(p.fecha_inicio)} al {fechaComun(p.fecha_fin)}
                         </small>
                         <small>{p.servicio || p.carrera}</small>
                       </td>
@@ -1230,7 +1250,7 @@ export default function Horarios({ token }: { token: string }) {
           </div>
         )}
 
-        <p className="horarios-nota">Los turnos nuevos se guardan como borradores hasta su publicación.</p>
+        <p className="horarios-nota">Los turnos nuevos quedan como borrador. El pasante los ve cuando los publicas.</p>
       </div>
     </section>
   )

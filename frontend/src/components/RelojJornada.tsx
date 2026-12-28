@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Jornada } from '../types/asistencia'
-import { dia, hora } from '../services/asistenciaService'
+import { dia, marcaCorta } from '../services/asistenciaService'
 import './RelojJornada.css'
 
 const dos = (n: number) => String(n).padStart(2, '0')
@@ -243,15 +243,17 @@ function GrupoJornada({grupo, actual, previsto, trabajado, estado, sinCierre, ex
         <td colSpan={4}>
           {expandido && grupo.turnos.map(j => (
             <article key={j.id}>
-              <h4>{hora(j.inicio)} → {hora(j.fin)} · {j.servicio} · {j.codigo}</h4>
+              <h4>{marcaCorta(j.inicio)} → {marcaCorta(j.fin)} · {j.servicio} · {j.codigo}</h4>
               <p>{j.estado} · {j.puntualidad} {j.atraso ? ' · ' + j.atraso + ' min de atraso' : ''}
                 {!!j.anticipada && ' · Salida anticipada de ' + j.anticipada + ' min'}
                 {j.version > 0 && (j.justificada ? ' · Justificada' : ' · Con ajustes')}
               </p>
               <div className="reloj-pasos">
-                {Object.entries(nombres).map(([k,v]) => <div key={k}><small>{v}</small><b>{hora(j.marcas[k])}</b></div>)}
+                {Object.entries(nombres).map(([k,v]) => <div key={k}><small>{v}</small><b>{marcaCorta(j.marcas[k])}</b></div>)}
               </div>
-              <p>Alimentación prevista · {hora(j.comida)} → {hora(j.retorno)} · Pausa real: {j.alimentacion == null ? '—' : j.alimentacion + ' min'}</p>
+              {(j.comida || j.alimentacion != null) && (
+                <p>Alimentación prevista · {marcaCorta(j.comida)} → {marcaCorta(j.retorno)} · Pausa real: {j.alimentacion == null ? '—' : j.alimentacion + ' min'}</p>
+              )}
               <p>Programado: {formato(j.programadas)} · Neto: {j.efectivas == null ? '—' : formato(j.efectivas)} · Saldo: {j.diferencia == null ? '—' : (j.diferencia < 0 ? '−' : '+') + formato(Math.abs(j.diferencia))}</p>
               {detalle(j)}
             </article>

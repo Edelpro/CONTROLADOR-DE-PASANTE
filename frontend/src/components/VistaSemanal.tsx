@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Horario } from '../types/horario'
 import type { PasanteListado } from '../types/pasante'
+import { legible, mayusculaInicial } from '../services/textos'
 
 const formato = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Guayaquil' })
 const hora = (fecha: string) =>
@@ -96,7 +97,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
           ›
         </button>
         <b>
-          {etiqueta(inicio)}
+          {mayusculaInicial(etiqueta(inicio))}
           {!diario && ' – ' + etiqueta(fin - 1)}
         </b>
         <label>
@@ -120,7 +121,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
           <b>Hora</b>
           {dias.map((t) => (
             <button key={t} aria-current={formato.format(t) === fecha ? 'date' : undefined} title="Asignar horario"  onClick={() => asignar(formato.format(t))}>
-              {etiqueta(t)} ＋
+              {mayusculaInicial(etiqueta(t))} ＋
             </button>
           ))}
           <aside>
@@ -139,7 +140,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                   const mismoTipo = coincidentes.every((otro) => otro.tipo_turno.codigo === h.tipo_turno.codigo)
                   const titulo = varios
                     ? coincidentes.length + ' turnos · ' + etiqueta(t)
-                    : f.nombres + ' ' + f.apellidos + ' · ' + h.tipo_turno.nombre + ' · ' + h.estado
+                    : f.nombres + ' ' + f.apellidos + ' · ' + h.tipo_turno.nombre + ' · ' + legible(h.estado)
                   const desde = Math.min(...coincidentes.map((j) => Date.parse(j.fecha_hora_inicio)))
                   const hasta = Math.max(...coincidentes.map((j) => Date.parse(j.fecha_hora_fin)))
                   const color = mismoTipo ? h.tipo_turno.color : '#b1cfc4'
@@ -170,7 +171,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                       title={descripcion}
                       aria-label={descripcion}
                     >
-                      <strong>{mismoTipo ? h.tipo_turno.nombre : 'Turnos simultáneos'}</strong>
+                      <strong>{mismoTipo ? h.tipo_turno.nombre : 'Varios turnos'}</strong>
                       {varios ? (
                         <>
                           <span>{coincidentes.length} turnos</span>
@@ -185,7 +186,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                             {rango}
                             {h.tipo_turno.cruza_medianoche ? ' +1' : ''}
                           </small>
-                          <small>{h.estado}</small>
+                          <small>{legible(h.estado)}</small>
                         </>
                       )}
                     </button>
@@ -198,7 +199,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
       </div>
       <dialog ref={dialogo} className="ux-coincidentes" aria-labelledby="titulo-coincidentes">
         <header>
-          <h2 id="titulo-coincidentes">Turnos simultáneos ({seleccion.length})</h2>
+          <h2 id="titulo-coincidentes">Turnos a la misma hora ({seleccion.length})</h2>
           <button aria-label="Cerrar lista" onClick={() => dialogo.current?.close()}>×</button>
         </header>
         {seleccion.map((h) => {
@@ -210,7 +211,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
               abrir(h)
             }}>
               <strong>{f.apellidos} {f.nombres}</strong>
-              <span>{h.tipo_turno.nombre} · {h.estado}</span>
+              <span>{h.tipo_turno.nombre} · {legible(h.estado)}</span>
               <small>{etiqueta(Date.parse(h.fecha_hora_inicio))} · {hora(h.fecha_hora_inicio)} – {hora(h.fecha_hora_fin)}
                 {h.tipo_turno.cruza_medianoche ? ' +1' : ''}
               </small>

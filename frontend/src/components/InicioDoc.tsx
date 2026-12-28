@@ -4,12 +4,17 @@ import { dia } from '../services/asistenciaService'
 const descripciones: Record<string, string> = {
   Usuarios: 'Cuentas y permisos',
   Pasantes: 'Fichas académicas',
-  Horarios: 'Calendario y turnos',
-  Asistencia: 'Marcas y novedades',
-  Reportes: 'Consultas y descargas',
-  'Control QR': 'Verificación de acceso',
+  Horarios: 'Asignar y publicar turnos',
+  Asistencia: 'Quién llegó y quién falta',
+  Reportes: 'Horas y descargas',
+  'Control QR': 'Escanear credenciales',
   Auditoría: 'Registro de cambios',
-  'Mi perfil': 'Datos y seguridad',
+  'Mi perfil': 'Datos y contraseña',
+  'Escáner de códigos QR': 'Registrar entrada o salida',
+  'Registro de entradas y salidas': 'Ver lo que ya registraste',
+  'Mi horario y alimentación': 'Mis turnos publicados',
+  'Credencial QR personal': 'Código para mostrar al guardia',
+  'Mi asistencia': 'Mis horas registradas',
 }
 const nombres = ['Usuarios','Pasantes','Horarios','Control QR','Asistencia','Reportes','Auditoría','Mi perfil']
 const trazos = [
@@ -78,7 +83,7 @@ export function Actividad({ filas, hoy }: { filas: Jornada[]; hoy: string }) {
       </p>
       <div>
         {datos.map((d) => (
-          <article key={d.fecha} title={d.fecha + ' · ' + d.entradas + ' con entrada de ' + d.total}>
+          <article key={d.fecha} title={d.fecha.split('-').reverse().join('/') + ' · ' + d.entradas + ' con entrada de ' + d.total}>
             <span>
               {d.entradas} / {d.total}
             </span>

@@ -6,8 +6,68 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
-from app.core.validaciones import validar_cedula_ecuatoriana
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.testclient import TestClient
+
+from app.core.validaciones import responder_validacion, validar_cedula_ecuatoriana
+from app.schemas.horario import HorarioCrear
+from app.schemas.pasante import PasanteBase
 from app.services.asistencia_service import ZONA, calcular, resumir
+
+
+class MensajesValidacion(unittest.TestCase):
+    """El aviso debe señalar el campo también al editar y con la API montada en /api."""
+
+    def setUp(self):
+        api = FastAPI()
+        api.add_exception_handler(RequestValidationError, responder_validacion)
+
+        @api.post("/pasantes")
+        @api.put("/pasantes/{id}")
+        def ficha(datos: PasanteBase):
+            return {}
+
+        @api.post("/horarios")
+        @api.put("/horarios/{id}")
+        def turno(datos: HorarioCrear):
+            return {}
+
+        integrado = FastAPI()
+        integrado.mount("/api", api)
+        self.clientes = [(TestClient(api), ""), (TestClient(integrado), "/api")]
+
+    def comprobar(self, modulo, datos, campo):
+        for cliente, prefijo in self.clientes:
+            for metodo, ruta in [("POST", modulo), ("PUT", modulo + "/7")]:
+                r = cliente.request(metodo, prefijo + ruta, json=datos)
+                self.assertEqual(r.status_code, 422)
+                self.assertEqual([e["campo"] for e in r.json()["errores"]], [campo])
+
+    def test_fechas_invertidas(self):
+        self.comprobar(
+            "/pasantes",
+            dict(
+                universidad="Ensayo",
+                carrera="Medicina",
+                fecha_inicio="2026-05-02",
+                fecha_fin="2026-05-01",
+                estado_academico="ACTIVO",
+            ),
+            "fecha_fin",
+        )
+
+    def test_alimentacion_incompleta(self):
+        self.comprobar(
+            "/horarios",
+            dict(
+                id_pasante=1,
+                id_tipo_turno=1,
+                fecha="2026-05-01",
+                hora_inicio_alimentacion="12:00",
+            ),
+            "hora_fin_alimentacion",
+        )
 
 
 class Jornadas(unittest.TestCase):

@@ -89,7 +89,6 @@ def filas(datos):
 # y la respuesta de descarga.
 def exportar(formato, titulo, d):
     titulo = " ".join(titulo.split())
-    titulo = " ".join(titulo.split())
     encabezado = [
         HOSPITAL,
         "Departamento de Docencia · " + titulo[:90],

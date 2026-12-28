@@ -7,21 +7,36 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../services/api'
 import {
-  agruparPor, consultar, descargar, desplazarDia, dia, entradaLocal, fechaEcuador, hora, horas,
+  agruparPor, consultar, descargar, desplazarDia, dia, entradaLocal, fechaEcuador, hora, horas, marcaCorta,
   incidencias, periodo, periodoValido, porHorario, vistas, type RegistroQR,
 } from '../services/asistenciaService'
 import type { Consulta, Jornada, Panel } from '../types/asistencia'
 import type { Role } from '../types/usuario'
+import { fechaComun, legible, mayusculaInicial } from '../services/textos'
 
 const acciones = ['ENTRADA', 'COMIDA', 'RETORNO', 'SALIDA']
-const etiquetas: Record<string, string> = {
-  tolerancia_retorno: 'Tolerancia de retorno',
-  limite_entrada: 'Entrada hasta (min desde el inicio)',
-  tolerancia: 'Tolerancia de entrada',
-  anticipacion: 'Entrada anticipada',
-  margen_salida: 'Salida posterior',
-  margen_comida: 'Anticipo de comida',
-  salida_antes: 'Salida previa al fin',
+// Los máximos coinciden con los que acepta el servidor.
+const reglasVisibles = [
+  { clave: 'anticipacion', texto: 'Llegar antes', ayuda: 'Minutos antes del inicio en que ya se puede registrar la entrada. Con 0, solo desde la hora exacta.', min: 0, max: 180 },
+  { clave: 'tolerancia', texto: 'Gracia para la entrada', ayuda: 'Minutos después del inicio que todavía cuentan como puntual.', min: 0, max: 120 },
+  { clave: 'limite_entrada', texto: 'Límite para entrar', ayuda: 'Minutos después del inicio en que aún se acepta la entrada.', min: 1, max: 1440 },
+  { clave: 'salida_antes', texto: 'Salir antes', ayuda: 'Minutos antes del final en que ya se puede registrar la salida.', min: 0, max: 1440 },
+  { clave: 'margen_salida', texto: 'Límite para salir', ayuda: 'Minutos después del final en que aún se acepta la salida.', min: 0, max: 360 },
+  { clave: 'margen_comida', texto: 'Comer antes', ayuda: 'Minutos antes de la hora de alimentación en que ya se puede salir a comer.', min: 0, max: 120 },
+  { clave: 'tolerancia_retorno', texto: 'Gracia al volver de comer', ayuda: 'Minutos de más permitidos al regresar.', min: 0, max: 120 },
+]
+const nombresIndicador: Record<string, string> = {
+  Programadas: 'Turnos programados',
+  Finalizada: 'Turnos terminados',
+  Ausente: 'Ausencias',
+  Incompleta: 'Turnos incompletos',
+  Presente: 'Presentes ahora',
+  'En alimentación': 'Comiendo ahora',
+  Puntual: 'Entradas puntuales',
+  Atrasado: 'Entradas con atraso',
+  'Horas registradas': 'Horas cumplidas',
+  'Balance cerrado (h)': 'Diferencia de horas',
+  'Publicados hoy': 'Turnos de hoy',
 }
 const estadosRapidos = ['Presente', 'En alimentación', 'Salida pendiente', 'Finalizada', 'Ausente', 'Incompleta']
 const estados = [
@@ -49,7 +64,7 @@ function Indicadores({ valores, principales }: { valores: Record<string, number>
       <div className="doc-metricas">
         {visibles.map((titulo) => (
           <article key={titulo}>
-            <span>{titulo}</span>
+            <span>{nombresIndicador[titulo] ?? titulo}</span>
             <strong>{valores[titulo].toLocaleString('es-EC')}</strong>
           </article>
         ))}
@@ -74,7 +89,7 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
   const [ocupado, esperar] = useState(false)
   async function guardar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (ocupado || !confirm('¿Registrar este ajuste con tu usuario en el historial de la jornada?')) return
+    if (ocupado || !confirm('¿Guardar este ajuste? Quedará registrado con tu nombre.')) return
     esperar(true)
     avisar('')
     try {
@@ -124,9 +139,9 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
   return (
     <form className="doc-form" onSubmit={guardar}>
       <label>
-        Acción
+        ¿Qué necesitas hacer?
         <select value={tipo} onChange={(e) => tipoNuevo(e.target.value)}>
-          <option value="CORRECCION">Corregir marcas</option>
+          <option value="CORRECCION">Corregir las horas registradas</option>
           <option value="AUSENCIA">Justificar ausencia</option>
           <option value="ATRASO">Justificar atraso</option>
         </select>
@@ -134,19 +149,19 @@ function Ajustar({ fila, token, listo }: { fila: Jornada; token: string; listo: 
       {tipo === 'CORRECCION' &&
         acciones.map((k) => (
           <label key={k}>
-            {k}
+            {legible(k)}
             <input type="datetime-local" name={k} step="1" defaultValue={entradaLocal(fila.marcas[k])} />
           </label>
         ))}
       <label>
-        Motivo
+        Motivo (mínimo 5 letras)
         <input name="motivo" required minLength={5} maxLength={500} />
       </label>
       <label>
-        Evidencia PDF · hasta 1,4 MB
+        Documento de respaldo en PDF, hasta 1,4 MB (opcional)
         <input type="file" name="pdf" accept=".pdf" />
       </label>
-      <button disabled={ocupado}>Registrar ajuste</button>
+      <button disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar ajuste'}</button>
       {error && <p role="alert">{error}</p>}
     </form>
   )
@@ -275,9 +290,9 @@ export default function Asistencia({
       }
     }
     void leer()
-    // El inicio y la asistencia del día se consultan cada minuto con la pestaña visible.
+    // El calendario también recibe las publicaciones de Docencia al volver a la pestaña.
     // Las consultas históricas solo se actualizan a petición del usuario.
-    const enVivo = inicio || (reloj && actuales.hasta === hoy)
+    const enVivo = inicio || calendario || (reloj && actuales.hasta === hoy)
     const refrescar = () => {
       if (!document.hidden) void leer(true)
     }
@@ -288,7 +303,7 @@ export default function Asistencia({
       clearInterval(timer)
       document.removeEventListener('visibilitychange', refrescar)
     }
-  }, [admin, guardia, inicio, parametros, revision, token, actuales.desde, actuales.hasta, reloj, hoy])
+  }, [admin, guardia, inicio, parametros, revision, token, actuales.desde, actuales.hasta, reloj, calendario, hoy])
   function filtro(k: keyof typeof filtros, v: string) {
     if (k === 'estado') seleccionarVista('Asistencia')
     cambiar({ ...filtros, [k]: v })
@@ -327,7 +342,7 @@ export default function Asistencia({
   }
   async function configurar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!confirm('¿Aplicar las reglas de asistencia a todas las consultas?')) return
+    if (!confirm('¿Guardar estas reglas? Se aplicarán a todos los turnos.')) return
     esperar(true)
     try {
       await api(
@@ -335,7 +350,7 @@ export default function Asistencia({
         { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))) },
         token,
       )
-      actualizar('Parámetros guardados.')
+      actualizar('Reglas guardadas.')
     } catch (e) {
       avisar(fallo(e))
     } finally {
@@ -374,6 +389,7 @@ export default function Asistencia({
   const resumen = consulta?.resumen || {}
   const principales = reporte
     ? ['Programadas', 'Con entrada', 'Horas registradas', 'Ausente']
+    : rol === 'PASANTE' ? ['Programadas', 'Finalizada', 'Horas registradas', 'Ausente']
     : ['Programadas', 'Presente', 'Salida pendiente', 'Finalizada']
   const novedades = inicio && admin
     ? filas.filter((f) => f.anticipada || f.atraso || ['Incompleta', 'Ausente'].includes(f.estado))
@@ -393,17 +409,17 @@ export default function Asistencia({
       <>
         {f.movimientos.map((m) => (
           <p key={m.accion}>
-            {m.accion} · {hora(m.instante)} · {m.responsable} · {m.novedad}
+            {[legible(m.accion), hora(m.instante), m.responsable, m.novedad].filter(Boolean).join(' · ')}
           </p>
         ))}
         {f.historial.map((a) => (
           <div key={a.id}>
-            <b>{a.tipo}</b> · {a.autor} · {hora(a.fecha)}
+            <b>{legible(a.tipo)}</b> · {a.autor} · {hora(a.fecha)}
             <p>{a.motivo}</p>
             {a.tipo === 'CORRECCION' &&
               acciones.map((k) => (
                 <p key={k}>
-                  {k} {hora(a.original[k])} → {hora(a.corregido[k])}
+                  {legible(k)}: antes {hora(a.original[k])}, ahora {hora(a.corregido[k])}
                 </p>
               ))}
             {admin && a.evidencia && (
@@ -428,7 +444,7 @@ export default function Asistencia({
   }
   return (
     <div
-      className={'doc ux-consulta ' + (reloj ? 'con-reloj ' : '') + (inicio ? 'ux-inicio' : reporte ? 'ux-reportes' : 'ux-asistencia')}
+      className={'doc ux-consulta ' + (reloj ? 'con-reloj ' : '') + (calendario ? 'mi-agenda ' : '') + (inicio ? 'ux-inicio' : reporte ? 'ux-reportes' : 'ux-asistencia')}
     >
       {reloj ? (
         <div className="reloj-herramientas">
@@ -436,7 +452,7 @@ export default function Asistencia({
             <button aria-label="Día anterior" disabled={!valido} onClick={() => moverDia(-1)}>‹</button>
             <button aria-expanded={filtrosVisibles} className="reloj-elegir-dia" onClick={() => verFiltros(!filtrosVisibles)}>
               {valido ? filtros.desde === filtros.hasta
-                ? fechaEcuador(filtros.desde).toLocaleDateString('es-EC', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'America/Guayaquil' })
+                ? mayusculaInicial(fechaEcuador(filtros.desde).toLocaleDateString('es-EC', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'America/Guayaquil' }))
                 : filtros.desde.split('-').reverse().join('/') + ' – ' + filtros.hasta.split('-').reverse().join('/')
                 : 'Revisa las fechas'}
             </button>
@@ -456,18 +472,18 @@ export default function Asistencia({
       ) : (
       <header className="ux-consulta-cabecera">
         <div>
-          <h2>{inicio ? 'Actividad de hoy' : calendario ? 'Calendario personal' : reporte ? 'Análisis del período' : 'Control de asistencia'}</h2>
+          <h2>{inicio ? (admin || guardia ? 'Resumen de hoy' : 'Mi próximo turno') : calendario ? 'Mis turnos' : reporte ? '¿Qué quieres consultar?' : 'Control de asistencia'}</h2>
         </div>
         <button disabled={pendiente || desactualizado} onClick={() => revisar((r) => r + 1)}>
           Actualizar
         </button>
-        {inicio && (
+        {inicio && (admin || guardia) && (
           <button
             onClick={() =>
-              navegar(guardia ? 'Escáner de códigos QR' : admin ? 'Asistencia' : 'Credencial QR personal')
+              navegar(guardia ? 'Escáner de códigos QR' : 'Asistencia')
             }
           >
-            {guardia ? 'Abrir escáner' : admin ? 'Revisar asistencia' : 'Mi credencial'}
+            {guardia ? 'Abrir escáner' : 'Revisar asistencia'}
           </button>
         )}
       </header>
@@ -503,7 +519,7 @@ export default function Asistencia({
           <div className="ux-periodos">
           {calendario && (
             <label>
-              Mes personal
+              Mes del horario
               <input
                 type="month"
                 value={filtros.desde.slice(0, 7)}
@@ -686,19 +702,19 @@ export default function Asistencia({
       )}
       {!valido && (
         <p role="alert">
-          Elige fechas entre 1900 y 2200. El inicio debe ser anterior o igual al fin. Máximo 366 días.
+          Revisa las fechas: la de inicio debe ir antes que la de fin y el período no puede pasar de un año.
         </p>
       )}
       {desactualizado && valido && (
         <p role="status">
-          Aplica la selección con Generar reporte para consultar y exportar los resultados.
+          Pulsa Generar reporte para ver los resultados con estos cambios.
         </p>
       )}
       {errorDirectorio && <p role="alert">No se pudo cargar el listado de pasantes. {errorDirectorio}</p>}
       {error && <p role="alert">{error}</p>}
       {mensaje && <p role="status">{mensaje}</p>}
       {pendiente ? (
-        <p role="status">Consultando jornadas…</p>
+        <p role="status">Cargando los turnos…</p>
       ) : (
         <>
           {panel && <Indicadores valores={panel.indicadores} />}
@@ -715,15 +731,20 @@ export default function Asistencia({
               </ul>
             </details>
           )}
-          {guardia && <Movimientos key={revision} token={token} />}
+          {guardia && <Movimientos token={token} panel={panel} />}
           {!desactualizado && !error && consulta && (
             <>
               {calendario && (
-                <CalendarioPersonal filas={filas} desde={consulta.desde} hasta={consulta.hasta} />
+                <>
+                  {!filas.length && <p role="status">Sin turnos publicados en estas fechas. Si ya te asignaron uno, pide a Docencia que revise si sigue en borrador.</p>}
+                  <CalendarioPersonal filas={filas} desde={consulta.desde} hasta={consulta.hasta} />
+                </>
               )}
-              {!reloj && <p className="ux-fechas">
-                Del {consulta.desde} al {consulta.hasta} · Inicio de jornada en Guayaquil ·{' '}
-                {consulta.responsable} · {hora(consulta.generado)}
+              {inicio && !admin && <ProximoTurno turno={siguientes[0]} ahora={consulta.generado} navegar={navegar} />}
+              {!reloj && !calendario && <p className="ux-fechas">
+                {consulta.desde === consulta.hasta ? fechaComun(consulta.desde)
+                  : 'Del ' + fechaComun(consulta.desde) + ' al ' + fechaComun(consulta.hasta)}
+                {' · '}Actualizado {hora(consulta.generado)}
               </p>}
               {reporte && <DetalleReporte vista={aplicados.vista} filas={filas} />}
               {inicio && admin && (
@@ -734,7 +755,7 @@ export default function Asistencia({
                     {novedades.slice(0, 4).map((f) => (
                       <article key={f.id}>
                         <strong>{f.nombre}</strong>
-                        <small>{hora(f.inicio)} · {f.estado} {f.puntualidad}
+                        <small>{[hora(f.inicio), f.estado, f.puntualidad].filter(Boolean).join(' · ')}
                           {f.anticipada ? ' · Salida anticipada' : ''}
                         </small>
                       </article>
@@ -746,11 +767,6 @@ export default function Asistencia({
               )}
               {!reloj && !calendario && !(inicio && admin) && (
                 <Indicadores valores={resumen} principales={principales} />
-              )}
-              {!reloj && !admin && siguientes.length > 0 && (
-                <h3>
-                  Próxima jornada o en curso · {siguientes[0].codigo} · {hora(siguientes[0].inicio)}
-                </h3>
               )}
               {admin && (reporte || inicio) && (
                 <>
@@ -815,17 +831,17 @@ export default function Asistencia({
                     detalle={(f) => historialDe(f, consulta.generado)}
                   />
                   <details className="reloj-indicadores">
-                    <summary>Indicadores de asistencia · Consulta de las {hora(consulta.generado)}</summary>
+                    <summary>Indicadores de asistencia <time dateTime={consulta.generado}>{marcaCorta(consulta.generado)}</time></summary>
                     <Indicadores valores={resumen} principales={principales} />
                   </details>
                 </>
               ) : (
               <>
-              <details className={'detalle-periodo' + (reporte && filas.length > 0 ? ' plegable' : '')} open={!reporte || filas.length === 0}>
-              <summary>Ver jornadas individuales ({filas.length})</summary>
+              <details className={'detalle-periodo' + (filas.length > 0 ? ' plegable' : '')} open={!calendario && filas.length === 0}>
+              <summary>{calendario ? 'Ver detalle de turnos' : inicio && admin ? 'Ver los turnos de hoy' : inicio ? 'Ver todos mis turnos' : 'Ver turno por turno'} ({filas.length})</summary>
               <h3 className="ux-resultados">{reporte ? 'Detalle del reporte' : 'Detalle de jornadas'} <span>{filas.length} resultados</span></h3>
               {!filas.length ? (
-                <p>Sin jornadas publicadas para esta selección. Revisa el período y los filtros.</p>
+                <p>No hay turnos publicados con estos datos. Cambia las fechas o quita los filtros.</p>
               ) : (
                 <>
                   <div className="doc-tabla ux-registros fichas-personal">
@@ -837,7 +853,7 @@ export default function Asistencia({
                           <th>Entrada real</th>
                           <th>Salida real</th>
                           <th>Alimentación</th>
-                          <th>Horas previstas / netas</th>
+                          <th>Horas programadas / cumplidas</th>
                           <th>Detalle</th>
                         </tr>
                       </thead>
@@ -856,7 +872,7 @@ export default function Asistencia({
                                 <strong>{f.nombre}</strong>
                               </div>
                               <small>
-                                {f.servicio} · {f.grupo} · {f.codigo}
+                                {[f.servicio, f.grupo, f.codigo].filter(Boolean).join(' · ')}
                               </small>
                               {hora(f.inicio)} → {hora(f.fin)}
                               <small className="marcas-movil">
@@ -887,11 +903,11 @@ export default function Asistencia({
                             </td>
                             <td data-titulo="Alimentación">
                               {f.alimentacion == null ? '—' : f.alimentacion + ' min'}
-                              <small>
-                                {hora(f.comida)} → {hora(f.retorno)}
-                              </small>
+                              {f.comida && f.retorno && <small>
+                                Prevista {marcaCorta(f.comida)} a {marcaCorta(f.retorno)}
+                              </small>}
                             </td>
-                            <td data-titulo="Horas previstas / netas">
+                            <td data-titulo="Horas programadas / cumplidas">
                               <strong>{horas(f.programadas)}</strong> / {horas(f.efectivas)}
                               {f.efectivas != null && f.programadas > 0 && (
                                 <progress
@@ -900,7 +916,7 @@ export default function Asistencia({
                                   max={f.programadas}
                                 />
                               )}
-                              <small>Saldo {horas(f.diferencia)}</small>
+                              {f.diferencia != null && <small>Diferencia {horas(f.diferencia)}</small>}
                             </td>
                             <td data-titulo="Detalle">
                               <details>
@@ -932,20 +948,23 @@ export default function Asistencia({
               )}
               {admin && modo === 'Asistencia' && (
                 <details>
-                  <summary>Parámetros de asistencia</summary>
+                  <summary>Reglas de asistencia</summary>
                   <p>
-                    Valores de jornada en minutos. La credencial permanente se administra en Pasantes. Confirma los
-                    criterios con Docencia.
+                    Todos los valores están en minutos y se aplican a todos los turnos. Cámbialos solo con la
+                    aprobación de Docencia.
                   </p>
-                  <form className="doc-form" onSubmit={configurar}>
+                  <form className="doc-form reglas-asistencia" onSubmit={configurar}>
                     <input type="hidden" name="vigencia" value={consulta.reglas.vigencia} />
-                    {Object.entries(consulta.reglas).filter(([k]) => k !== 'vigencia').map(([k, v]) => (
-                      <label key={k}>
-                        {etiquetas[k]}
-                        <input name={k} type="number" min={0} defaultValue={v} required />
+                    {reglasVisibles.map((regla) => (
+                      <label key={regla.clave}>
+                        {regla.texto}
+                        <input name={regla.clave} type="number" min={regla.min} max={regla.max}
+                          defaultValue={consulta.reglas[regla.clave]} required
+                          aria-describedby={'ayuda-' + regla.clave} />
+                        <small id={'ayuda-' + regla.clave}>{regla.ayuda}</small>
                       </label>
                     ))}
-                    <button disabled={ocupado}>Guardar parámetros</button>
+                    <button disabled={ocupado}>Guardar reglas</button>
                   </form>
                 </details>
               )}
@@ -957,33 +976,73 @@ export default function Asistencia({
   )
 }
 
+/** Responde lo primero que busca el pasante: cuándo entra, dónde y qué debe mostrar. */
+function ProximoTurno({ turno, ahora, navegar }: { turno?: Jornada; ahora: string; navegar: (s: string) => void }) {
+  if (!turno) return (
+    <section className="proximo-turno sin-turno">
+      <strong>No tienes turnos próximos publicados.</strong>
+      <p>Cuando Docencia publique tu horario, aparecerá aquí.</p>
+    </section>
+  )
+  const enCurso = Date.parse(turno.inicio) <= Date.parse(ahora)
+  const fecha = fechaEcuador(dia(turno.inicio))
+  const estado = !enCurso ? 'Próximo turno'
+    : turno.marcas.ENTRADA ? 'Turno en curso. Recuerda registrar tu salida.'
+      : 'Tu turno ya empezó y falta registrar tu entrada.'
+  return (
+    <section className="proximo-turno">
+      <time dateTime={turno.inicio} aria-hidden="true">
+        <span>{fecha.toLocaleDateString('es-EC', { month: 'short', timeZone: 'America/Guayaquil' })}</span>
+        <b>{Number(dia(turno.inicio).slice(8))}</b>
+      </time>
+      <div>
+        <small>{estado}</small>
+        <strong>{mayusculaInicial(fecha.toLocaleDateString('es-EC', {
+          weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil',
+        }))}</strong>
+        <p>De {marcaCorta(turno.inicio).slice(-5)} a {marcaCorta(turno.fin).slice(-5)}
+          {dia(turno.inicio) !== dia(turno.fin) && ' del día siguiente'}
+          {turno.servicio && ' · ' + turno.servicio}</p>
+      </div>
+      <button onClick={() => navegar('Credencial QR personal')}>Mostrar mi credencial</button>
+    </section>
+  )
+}
+
 /**
  * En el inicio del guardia muestra hasta ocho jornadas recientes, cada una con su entrada, salida
  * real y fin previsto.
  */
-function Movimientos({ token }: { token: string }) {
+function Movimientos({ token, panel }: { token: string; panel?: Panel }) {
   const [entradas, ver] = useState<RegistroQR[]>()
   const [error, aviso] = useState('')
   useEffect(() => {
     // Al salir del módulo, una respuesta tardía del historial ya no debe modificar esta pantalla.
+    if (!panel) return
     const controlador = new AbortController()
     api<RegistroQR[]>('/control-qr/historial', { signal: controlador.signal }, token)
       .then((marcas) => {
-        if (!controlador.signal.aborted) ver(porHorario(marcas).slice(0, 8).map(([ultima]) => ultima))
+        if (!controlador.signal.aborted) {
+          aviso('')
+          ver(porHorario(marcas).slice(0, 8).map(([ultima]) => ultima))
+        }
       })
       .catch((e) => {
         if (!controlador.signal.aborted) aviso(fallo(e))
       })
     return () => controlador.abort()
-  }, [token])
+  }, [token, panel])
   return (
-    <section>
-      <h3>Últimas jornadas del personal</h3>
+    <section className="registros-guardia">
+      <h3>Últimos registros</h3>
       {error && <p role="alert">{error}</p>}
       {!entradas && !error && <p role="status">Consultando movimientos…</p>}
       {entradas?.map((r) => (
-        <p key={r.id}>
-          <strong>{r.nombre}</strong> · Entrada: {hora(r.entrada_real)} · Salida: {r.salida_real ? hora(r.salida_real) : 'Sin registrar'} · Prevista: {hora(r.fin_previsto)}
+        <p className="resumen-guardia" key={r.id}>
+          <strong>{r.nombre}</strong>
+          <span>Entrada · {r.entrada_real ? marcaCorta(r.entrada_real) : 'Sin entrada'}</span>
+          <span>Salida · {r.salida_real ? marcaCorta(r.salida_real) : 'Sin registrar'}</span>
+          <small>Salida programada · {marcaCorta(r.fin_previsto)}</small>
         </p>
       ))}
       {entradas?.length === 0 && !error && <p>Sin registros recientes.</p>}

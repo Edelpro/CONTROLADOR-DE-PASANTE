@@ -148,8 +148,6 @@ def descargar_evidencia(
         raise HTTPException(404, "El ajuste carece de evidencia adjunta.")
     auditar(db, admin.id_usuario, "DESCARGAR", "Evidencia", str(id))
     db.commit()
-    auditar(db, admin.id_usuario, "LEER", "Evidencias", str(id))
-    db.commit()
     return Response(
         base64.b64decode(doc),
         media_type="application/pdf",

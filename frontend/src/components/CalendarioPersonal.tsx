@@ -1,5 +1,18 @@
 import type { Jornada } from '../types/asistencia'
-import { dia,hora } from '../services/asistenciaService'
+import { dia,fechaEcuador } from '../services/asistenciaService'
+
+const fechaCorta = new Intl.DateTimeFormat('es-EC', {
+  weekday: 'long', day: 'numeric', month: 'short', timeZone: 'America/Guayaquil',
+})
+const reloj = new Intl.DateTimeFormat('es-EC', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Guayaquil',
+})
+
+// Si el turno cruza medianoche, la fecha de salida no se debe confundir con la de ingreso.
+function intervalo(inicio: string, fin: string) {
+  const cambio = dia(inicio) !== dia(fin) ? ' (+1 día)' : ''
+  return reloj.format(new Date(inicio)) + ' – ' + reloj.format(new Date(fin)) + cambio
+}
 
 /**
  * Agrupa las jornadas por el día local de entrada, incluso en guardias nocturnas. Los huecos
@@ -26,12 +39,13 @@ export default function CalendarioPersonal({filas,desde,hasta}:{filas:Jornada[];
         if(i<huecos||i>=dias+huecos)return <span aria-hidden="true" key={i}/>
         const fecha=dia(new Date(inicio.getTime()+(i-huecos)*86400000))
         const lista=porDia.get(fecha)||[]
-        return <article key={fecha} aria-label={fecha} aria-current={fecha===dia()?'date':undefined}>
+        return <article data-turnos={lista.length} key={fecha} aria-label={fecha} aria-current={fecha===dia()?'date':undefined}>
+          <time dateTime={fecha}>{fechaCorta.format(fechaEcuador(fecha))}</time>
           <strong>{Number(fecha.slice(-2))}{fecha.slice(-2)==='01'?' · '+fecha.slice(5,7):''}</strong>
           {lista.map(f=><div key={f.id}>
             <b>{f.codigo}</b> · {f.servicio}
-            <small>{hora(f.inicio)} → {hora(f.fin)}</small>
-            {f.comida&&<small>Alimentación {hora(f.comida)} – {hora(f.retorno)}</small>}
+            <small>{intervalo(f.inicio, f.fin)}</small>
+            {f.comida && f.retorno && <small>Alimentación {intervalo(f.comida, f.retorno)}</small>}
           </div>)}
         </article>
       })}

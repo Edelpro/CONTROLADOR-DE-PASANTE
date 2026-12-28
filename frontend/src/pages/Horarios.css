@@ -417,3 +417,11 @@
   color: white;
   background: #982f30;
 }
+
+.detalle-horario .publicar-turno {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:10px;padding:12px;background:#eef5f2;border-radius:10px;margin-block:12px;
+}
+.detalle-horario .publicar-turno p {margin:0;flex:1 1 200px;font-size:14px;line-height:1.45}
+.agenda .detalle-horario .publicar-turno button {width:auto;margin:0;min-height:40px}
+.detalle-horario .publicar-turno [role=alert] {flex-basis:100%}

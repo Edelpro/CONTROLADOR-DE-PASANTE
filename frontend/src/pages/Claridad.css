@@ -1,0 +1,127 @@
+/* Lectura cómoda y acciones visibles. Se apoya en la paleta de DocenciaUX.css. */
+
+/* Altas: el directorio ocupa la pantalla y el formulario aparece cuando se necesita. */
+.dashboard :is(.usuarios-workspace,.pasantes-layout) {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dashboard .barra-alta {
+  display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;
+  padding:14px 18px;background:white;border:1px solid var(--ux-linea);border-radius:14px;
+}
+.dashboard .barra-alta p {margin:0;flex:1 1 260px;font-size:14px;line-height:1.5;color:#4a635a}
+.dashboard .boton-alta {
+  min-height:46px;padding:11px 20px;border-radius:11px;border:1px solid var(--doc-bosque);
+  background:var(--doc-bosque);color:white;font-weight:650;font-size:15px;
+}
+.dashboard .boton-alta:hover:enabled {background:var(--doc-petroleo)}
+.dashboard .boton-alta[aria-expanded=true],
+.dashboard .boton-alta[aria-expanded=true]:hover:enabled {background:white;color:var(--doc-bosque)}
+.dashboard .aviso-listo {
+  margin:0;padding:14px 18px;border-radius:12px;background:#e3f3ea;border:1px solid #bfe0ce;
+  color:#1d5a3e;font-size:15px;line-height:1.5;
+}
+.dashboard .usuarios-workspace .usuario-form {
+  display:grid;grid-template-columns:200px repeat(2,minmax(0,1fr));gap:20px 28px;align-items:start;
+}
+.dashboard .usuarios-workspace .usuario-fotografia {grid-row:1 / span 2}
+.dashboard .usuarios-workspace .usuario-seccion {border-top:0;padding-top:0}
+.dashboard .usuarios-workspace .usuario-seccion:nth-of-type(1) {grid-column:2;grid-row:1}
+.dashboard .usuarios-workspace .usuario-seccion:nth-of-type(2) {grid-column:2;grid-row:2}
+.dashboard .usuarios-workspace .usuario-seccion:nth-of-type(3) {grid-column:3;grid-row:1 / span 2}
+.dashboard .usuarios-workspace .usuario-form > :is(.error,.usuario-guardar) {grid-column:2 / -1}
+.dashboard .usuario-pregunta {margin:0;font-weight:600;font-size:14px}
+.dashboard .pasante-form {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px 20px;align-items:end;
+}
+.dashboard .pasante-form > :is(h3,.pasante-identidad,.pasante-aviso,.pasante-fechas,.pasante-guardar,.error) {grid-column:1 / -1}
+.dashboard .pasante-card :is(input,select) {font-size:15px}
+.dashboard .pasantes-layout .pasante-tabla,
+.dashboard .tabla-usuarios .tabla-scroll {max-height:none}
+.dashboard .fichas-personal :is(.tabla-persona,.persona-ficha) strong {font-size:14px}
+.dashboard .fichas-personal td {font-size:14px}
+.dashboard .tabla-usuarios .tabla-persona small,
+.dashboard .pasante-tabla small {font-size:13px}
+.dashboard .paginador-lista .doc-btn {background:white;color:var(--doc-bosque);border:1px solid #c7d7d1}
+
+.dashboard .usuarios-workspace .usuario-seccion > :is(h3,h4,legend) {margin-bottom:12px}
+.dashboard .doc.administracion-ficha dialog .doc-form button:not([type=button]) {background:var(--doc-bosque);color:white}
+
+/* Inicio del pasante: su próximo turno antes que las cifras. */
+.dashboard .proximo-turno {
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 22px;
+  background:var(--doc-bosque);color:white;border-radius:16px;
+}
+.dashboard .proximo-turno time {
+  display:grid;justify-items:center;min-width:70px;border-radius:12px;overflow:hidden;background:white;color:var(--doc-bosque);
+}
+.dashboard .proximo-turno time span {width:100%;text-align:center;padding:4px;background:var(--doc-oro);font-size:13px;font-weight:700;color:#1c352e}
+.dashboard .proximo-turno time b {font-size:29px;line-height:1.4}
+.dashboard .proximo-turno > div {flex:1 1 230px;min-width:0}
+.dashboard .doc .proximo-turno small {color:#f0d995;font-size:14px;font-weight:600;letter-spacing:0;margin:0}
+.dashboard .proximo-turno strong {display:block;font-size:21px;line-height:1.35;margin:3px 0}
+.dashboard .proximo-turno p {font-size:16px;line-height:1.5;color:#e4eeec}
+.dashboard .doc .proximo-turno button {background:var(--doc-oro);border-color:var(--doc-oro);color:#1c352e;min-height:48px;padding:12px 20px;font-size:15px}
+.dashboard .proximo-turno.sin-turno {display:block;background:white;color:var(--doc-bosque);border:1px solid var(--ux-linea)}
+.dashboard .proximo-turno.sin-turno p {color:#4a635a}
+
+/* Inicio del guardia: cada registro en su propia tarjeta. */
+.dashboard .registros-guardia {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
+.dashboard .registros-guardia > :is(h3,[role]) {grid-column:1 / -1}
+.dashboard .doc .registros-guardia .resumen-guardia {
+  padding:15px 17px;background:white;border:1px solid var(--ux-linea);border-radius:13px;font-size:14px;line-height:1.5;
+}
+.dashboard .ux-inicio .detalle-periodo h3.ux-resultados {display:none}
+
+/* Horarios: repetir y copiar sin escribir fechas a mano. */
+.dashboard .dias-extra {border:1px solid #cddcd6;border-radius:11px;padding:4px 14px}
+.dashboard .dias-extra summary {cursor:pointer;padding:9px 0;font-size:14px;font-weight:650}
+.dashboard .dias-extra [role=group] {display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;padding:4px 0 12px}
+.dashboard .ux-modal .dias-extra button {min-height:42px;padding:0;font-size:15px}
+.dashboard .ux-modal .dias-extra button[aria-pressed=true] {background:var(--doc-bosque);border-color:var(--doc-bosque);color:white}
+.dashboard .doc .copiar-turno {
+  display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0;padding:14px;border-radius:11px;background:#f1f6f4;
+}
+.dashboard .doc .copiar-turno label {flex:1 1 190px;font-size:14px;font-weight:650}
+
+/* Formularios y textos de apoyo. */
+.dashboard .doc dialog .doc-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.dashboard .doc.administracion-ficha dialog > label {display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:650}
+.dashboard .doc dialog .doc-form label:has(input[type=checkbox]) {grid-column:1 / -1}
+.dashboard .doc dialog .doc-form label > input[type=checkbox] {order:-1}
+.dashboard .doc dialog .doc-form > [role=alert] {grid-column:1 / -1}
+.dashboard .doc.administracion-ficha dialog .doc-form button {width:100%;min-height:46px}
+.dashboard .doc dialog .doc-form button[type=button]:not(.eliminar-horario) {background:white;color:var(--doc-bosque);border:1px solid #c7d7d1}
+.dashboard .doc dialog.detalle-horario .doc-form {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dashboard .doc dialog.detalle-horario .doc-form button {width:auto;min-height:44px}
+.dashboard :is(.doc,.ux-modal,.pasante-card,.usuario-card,.agenda) :is(input,select) {font-weight:500}
+.dashboard .fichas-auditoria :is(td,th):nth-child(3) {min-width:100px}
+.dashboard .doc .reglas-asistencia {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-items:start;gap:18px}
+.dashboard .doc .reglas-asistencia small {font-size:13px;font-weight:400;line-height:1.45;letter-spacing:0;color:#526b61}
+.dashboard .doc .reglas-asistencia button {justify-self:start;align-self:end}
+.dashboard .perfil-docencia .doc-form .ver-claves {grid-column:1 / -1;font-weight:500}
+.dashboard .doc dialog .doc-form label {font-size:14px}
+.dashboard .doc :is(.doc-form,.ux-filtros) label,
+.dashboard .agenda .controlesMes label {font-size:13px}
+.dashboard .ux-accesos small {font-size:13px;line-height:1.35}
+.dashboard .doc.ux-consulta .ux-fechas,
+.dashboard .agenda .ux-infoMes :is(.resumenMes,.resumenMes b,summary) {font-size:13px}
+.dashboard .doc.mi-agenda .ux-atajos-fecha button {flex:1 0 auto;padding-inline:14px}
+.dashboard .doc.mi-agenda .ux-atajos-fecha {flex:0 0 auto}
+.dashboard .doc meter {height:12px}
+.dashboard .doc meter::-webkit-meter-bar {background:#e4eeec;border:0;border-radius:8px}
+.dashboard .doc meter::-webkit-meter-optimum-value {background:#3d8271;border-radius:8px}
+.dashboard .fichas-auditoria td:nth-child(4) {white-space:normal;font-weight:600}
+.dashboard .fichas-auditoria {max-height:none}
+
+@media (max-width:980px) {
+  .dashboard .usuarios-workspace .usuario-form {grid-template-columns:minmax(0,1fr)}
+  .dashboard .usuarios-workspace .usuario-form > *,
+  .dashboard .usuarios-workspace .usuario-form > :nth-of-type(n) {grid-column:1;grid-row:auto}
+  .dashboard .sidebar .nav-movil {min-height:44px}
+}
+@media (max-width:600px) {
+  .dashboard .doc dialog .doc-form {grid-template-columns:minmax(0,1fr)}
+  .dashboard .boton-alta,.dashboard .doc .proximo-turno button {width:100%}
+  .dashboard .proximo-turno {padding:16px;gap:14px}
+  .dashboard .proximo-turno > div {flex-basis:180px}
+  .dashboard .ux-accesos:has(> button:nth-child(3):last-child) > button:last-child {grid-column:1 / -1}
+  .dashboard .doc.ux-consulta .ux-grafico :is(span,small) {font-size:11px}
+}

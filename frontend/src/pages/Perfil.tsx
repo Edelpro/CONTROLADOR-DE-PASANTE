@@ -17,6 +17,7 @@ export default function Perfil({
 }) {
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const [visible, mostrar] = useState(false)
   return (
     <section className="panel doc perfil-docencia">
       <h2>
@@ -26,16 +27,17 @@ export default function Perfil({
         {profile.usuario} · {profile.rol === 'ADMINISTRADOR' ? 'Administración' : profile.rol === 'GUARDIA' ? 'Guardia' : 'Pasante'}
       </p>
       <h3>Cambiar contraseña</h3>
+      <p>Al guardarla se cerrará tu sesión y entrarás con la contraseña nueva.</p>
       <form
         className="doc-form"
         onSubmit={async (e) => {
           e.preventDefault()
           const d = new FormData(e.currentTarget)
           if (d.get('nueva') !== d.get('confirmar')) {
-            setError('Comprueba la confirmación. Las contraseñas son distintas.')
+            setError('Las dos contraseñas nuevas no coinciden. Escríbelas otra vez.')
             return
           }
-          if (!confirm('¿Guardar la contraseña y cerrar todas tus sesiones?')) return
+          if (!confirm('¿Cambiar la contraseña? Se cerrará tu sesión en todos los equipos.')) return
           setOcupado(true)
           try {
             await api(
@@ -54,12 +56,12 @@ export default function Perfil({
       >
         <label>
           Contraseña actual
-          <input name="actual" required type="password" autoComplete="current-password" />
+          <input name="actual" required type={visible ? 'text' : 'password'} autoComplete="current-password" />
         </label>
         <label>
-          Nueva · mínimo 8 caracteres
+          Contraseña nueva (mínimo 8 caracteres)
           <input
-            type="password"
+            type={visible ? 'text' : 'password'}
             minLength={8}
             maxLength={128}
             name="nueva"
@@ -68,10 +70,14 @@ export default function Perfil({
           />
         </label>
         <label>
-          Confirma la contraseña
-          <input name="confirmar" type="password" autoComplete="new-password" required />
+          Repite la contraseña nueva
+          <input name="confirmar" type={visible ? 'text' : 'password'} autoComplete="new-password" required />
         </label>
-        <button disabled={ocupado}>Actualizar contraseña</button>
+        <label className="ver-claves">
+          <input type="checkbox" checked={visible} onChange={(e) => mostrar(e.target.checked)} />
+          Mostrar las contraseñas
+        </label>
+        <button disabled={ocupado}>{ocupado ? 'Guardando…' : 'Cambiar contraseña'}</button>
       </form>
       {error && <p role="alert">{error}</p>}
     </section>

@@ -16,6 +16,7 @@ export default function Usuario({ token }: { token: string }) {
   const [error, setError] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [revision, setRevision] = useState(0)
+  const [abierto, abrir] = useState(false)
 
   /**
    * Valida los datos y adjunta la fotografía cuando se seleccionó una. Después del alta se actualiza
@@ -34,12 +35,14 @@ export default function Usuario({ token }: { token: string }) {
     setError(false)
 
     try {
-      if(!confirm('¿Confirmas la creación de la cuenta y el rol seleccionado?')) return
+      if(!confirm('¿Crear la cuenta con estos datos?')) return
       await crearUsuario(token, {...datos,...(foto?{fotografia:foto}:{})})
       setRevision(r => r + 1)
 
-      setEstado('Usuario registrado correctamente.')
-      formulario.reset()
+      setEstado(datos.rol === 'PASANTE'
+        ? 'Usuario registrado. Ahora completa su ficha en la sección Pasantes.'
+        : 'Usuario registrado. El guardia ya puede entrar con su cédula.')
+      abrir(false)
       setFoto('')
       setErrorFoto('')
       setMostrarPassword(false)
@@ -59,11 +62,26 @@ export default function Usuario({ token }: { token: string }) {
 
   return (
     <div className="usuarios-workspace">
-    <section className="usuario-card">
+    <div className="barra-alta">
+      <p>¿Falta alguien? Crea su cuenta y luego podrá entrar con su cédula.</p>
+      <button type="button" className="boton-alta" aria-expanded={abierto} disabled={guardando}
+        onClick={() => {
+          abrir(!abierto)
+          setEstado('')
+          setError(false)
+          setFoto('')
+          setErrorFoto('')
+          setMostrarPassword(false)
+        }}>
+        {abierto ? 'Cerrar formulario' : '＋ Nuevo usuario'}
+      </button>
+    </div>
+    {!abierto && estado && !error && <p className="aviso-listo" role="status">{estado}</p>}
+    {abierto && <section className="usuario-card">
 
       <header className="usuario-header">
         <h2>Nuevo usuario</h2>
-        <p>Registro de personal institucional</p>
+        <p>Completa los datos. La fotografía es opcional.</p>
       </header>
 
       <form
@@ -146,8 +164,8 @@ export default function Usuario({ token }: { token: string }) {
               }}
             />
 
-            <strong>Seleccionar fotografía</strong>
-            <small>JPG o PNG · Máximo 2 MB</small>
+            <strong>{foto ? 'Cambiar fotografía' : 'Elegir fotografía'}</strong>
+            <small>JPG o PNG, hasta 2 MB</small>
 
           </label>
 
@@ -155,7 +173,7 @@ export default function Usuario({ token }: { token: string }) {
             <p className="error" role="alert">{errorFoto}</p>
           )}
 
-          <small>Vista previa · aún no se guarda en el servidor</small>
+          {foto && <small>La foto se guardará al registrar al usuario.</small>}
 
         </div>
 
@@ -169,7 +187,8 @@ export default function Usuario({ token }: { token: string }) {
             Cédula
             <input
               name="cedula"
-              placeholder="Ingrese su número de cédula"
+              placeholder="10 números, sin guion"
+              autoFocus
               pattern="[0-9]{10}"
               maxLength={10}
               inputMode="numeric"
@@ -181,7 +200,7 @@ export default function Usuario({ token }: { token: string }) {
             Nombres
             <input
               name="nombres"
-              placeholder="Ingrese los nombres"
+              placeholder="Ejemplo: María José"
               minLength={2}
               maxLength={100}
               required
@@ -192,7 +211,7 @@ export default function Usuario({ token }: { token: string }) {
             Apellidos
             <input
               name="apellidos"
-              placeholder="Ingrese los apellidos"
+              placeholder="Ejemplo: Vera Tomalá"
               minLength={2}
               maxLength={100}
               required
@@ -226,7 +245,7 @@ export default function Usuario({ token }: { token: string }) {
 
           <legend>Acceso al sistema</legend>
 
-          <label>Seleccione el rol</label>
+          <p className="usuario-pregunta">¿Qué función cumple?</p>
 
           <div className="usuario-roles">
 
@@ -307,16 +326,16 @@ export default function Usuario({ token }: { token: string }) {
           </label>
 
           <div className="usuario-aviso">
-            La cédula será el nombre de usuario para ingresar
-            al sistema institucional.
+            Para entrar usará su cédula y esta contraseña temporal.
+            Pídele que la cambie en Mi perfil.
           </div>
 
         </fieldset>
 
-        {estado && (
+        {estado && error && (
           <p
-            className={error ? 'error' : 'success'}
-            role={error ? "alert" : "status"}
+            className="error"
+            role="alert"
           >
             {estado}
           </p>
@@ -332,7 +351,7 @@ export default function Usuario({ token }: { token: string }) {
 
       </form>
 
-    </section>
+    </section>}
     <TablaUsuarios token={token} revision={revision} />
     </div>
   )

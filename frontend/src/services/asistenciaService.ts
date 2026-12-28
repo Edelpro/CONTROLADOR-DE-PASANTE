@@ -6,6 +6,15 @@ export const dia = (s: Date | string = new Date()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: zona }).format(new Date(s))
 export const hora = (s?: string | null) =>
   s ? new Date(s).toLocaleString('es-EC', { timeZone: zona, dateStyle: 'short', timeStyle: 'short' }) : '—'
+// En registros compactos la fecha distingue los turnos nocturnos y la hora queda en formato de 24 h.
+const horaLocal = new Intl.DateTimeFormat('es-EC', {
+  timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+export function marcaCorta(valor?: string | null) {
+  if (!valor) return '—'
+  const fecha = dia(valor).slice(5).split('-').reverse().join('/')
+  return fecha + ' · ' + horaLocal.format(new Date(valor))
+}
 export const entradaLocal = (s?: string) =>
   s ? dia(s) + 'T' + new Date(s).toLocaleTimeString('en-GB', { timeZone: zona }) : ''
 /**

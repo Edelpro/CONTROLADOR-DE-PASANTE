@@ -17,6 +17,7 @@ import type {
 
 import { ApiError } from '../services/api'
 import { validarFormulario, limpiarMarca, marcarCampo } from '../services/validacionFormulario'
+import { legible } from '../services/textos'
 import './pasante.css'
 
 const universidadesIniciales = [
@@ -45,6 +46,7 @@ export default function Pasante({ token }: { token: string }) {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [revision, setRevision] = useState(0)
+  const [abierta, abrir] = useState(false)
 
   useEffect(() => {
     let vigente = true
@@ -105,7 +107,7 @@ export default function Pasante({ token }: { token: string }) {
 
     try {
 
-      if(!confirm('¿Guardar esta ficha académica para el usuario seleccionado?'))return
+      if(!confirm('¿Guardar esta ficha académica?'))return
       await registrarPasante(token, {
         id_usuario: Number(seleccionado),
         universidad: universidadFinal,
@@ -118,8 +120,10 @@ export default function Pasante({ token }: { token: string }) {
         estado_academico: datos.get('estado_academico') as EstadoAcademico
       })
 
-      setMensaje('Ficha académica registrada correctamente')
-      formulario.reset()
+      setMensaje(datos.get('estado_academico') === 'ACTIVO'
+        ? 'Ficha registrada. Ya puedes entregarle su credencial QR y asignarle turnos.'
+        : 'Ficha registrada. Cuando empiece su internado, cámbiala a Activo para asignarle turnos.')
+      abrir(false)
       setSeleccionado('')
       setUniversidad('')
       setBuscarUniversidad('')
@@ -143,27 +147,46 @@ export default function Pasante({ token }: { token: string }) {
   return (
     <div className="pasantes-layout">
 
+      <div className="barra-alta">
+        <p>{cargando || errorConsulta ? 'Cada pasante necesita una ficha para recibir turnos.'
+          : usuarios.length ? (usuarios.length === 1 ? 'Hay 1 pasante sin ficha.' : `Hay ${usuarios.length} pasantes sin ficha.`) + ' Complétala para poder asignarle turnos.'
+          : 'Todos los pasantes registrados tienen su ficha.'}</p>
+        <button type="button" className="boton-alta" aria-expanded={abierta} disabled={guardando}
+          onClick={() => {
+            abrir(!abierta)
+            setError('')
+            setMensaje('')
+            setSeleccionado('')
+            setUniversidad('')
+            setBuscarUniversidad('')
+          }}>
+          {abierta ? 'Cerrar formulario' : '＋ Nueva ficha'}
+        </button>
+      </div>
+      {!abierta && mensaje && <p className="aviso-listo" role="status">{mensaje}</p>}
+
       {/* FORMULARIO DE REGISTRO */}
 
-      <section className="pasante-card">
+      {abierta && <section className="pasante-card">
 
         <header className="pasante-header">
-          <h2>Ficha académica</h2>
-          <p>Registro institucional de pasantes</p>
+          <h2>Nueva ficha académica</h2>
+          <p>Elige al pasante y completa sus datos de internado.</p>
         </header>
 
         <form className="pasante-form" onSubmit={guardar} noValidate onInput={limpiarMarca} onChange={limpiarMarca}>
 
           <label>
-            Seleccionar pasante
+            Pasante
 
             <select
+              autoFocus
               name="id_usuario"
               required
               value={seleccionado}
               onChange={e => setSeleccionado(e.target.value)}
             >
-              <option value="">Seleccione un usuario</option>
+              <option value="">Elige un pasante</option>
 
               {usuarios.map(u => (
                 <option key={u.id_usuario} value={u.id_usuario}>
@@ -173,7 +196,7 @@ export default function Pasante({ token }: { token: string }) {
             </select>
           </label>
 
-          {!cargando && !errorConsulta && usuarios.length === 0 && <p className="pasante-aviso">No hay usuarios pendientes de ficha. Registra primero un usuario con el rol Pasante en el módulo Usuarios.</p>}
+          {!cargando && !errorConsulta && usuarios.length === 0 && <p className="pasante-aviso">No hay usuarios pendientes de ficha. Primero crea su cuenta en la sección Usuarios.</p>}
 
           {usuario && (
             <div className="pasante-identidad">
@@ -195,15 +218,15 @@ export default function Pasante({ token }: { token: string }) {
           <h3>Información académica</h3>
 
           <label>
-            Buscar universidad
-            <input type="search" value={buscarUniversidad} onChange={e => setBuscarUniversidad(e.target.value)} placeholder="Escribe para filtrar instituciones" />
+            Buscar universidad (opcional)
+            <input type="search" value={buscarUniversidad} onChange={e => setBuscarUniversidad(e.target.value)} placeholder="Escribe parte del nombre para acortar la lista" />
           </label>
           <label>
             Universidad
             <select name="universidad" required value={universidad} onChange={e => setUniversidad(e.target.value)}>
-              <option value="">Seleccione la universidad</option>
+              <option value="">Elige la universidad</option>
               {opcionesUniversidad.map(u => <option key={u}>{u}</option>)}
-              <option value="__nueva__">Agregar otra institución</option>
+              <option value="__nueva__">Mi universidad no está en la lista</option>
             </select>
           </label>
           {universidad === '__nueva__' && <label>Nombre de la nueva universidad
@@ -225,14 +248,18 @@ export default function Pasante({ token }: { token: string }) {
           <h3>Asignación hospitalaria</h3>
 
           <label>
-            Servicio hospitalario
+            Servicio hospitalario (opcional)
             <input name="servicio" list="servicios-hospital" maxLength={100}
-              placeholder="Ej. Emergencia" />
+              placeholder="Ejemplo: Emergencia" />
             <datalist id="servicios-hospital">{[...new Set(['Emergencia','Hospitalización','Cirugía','Medicina Interna','Pediatría','Ginecología',...pasantes.map(p => p.servicio).filter(Boolean)])].map(s => <option key={s} value={s || ''}/>)}</datalist>
           </label>
 
           <label>
-            Grupo<input name="grupo" maxLength={30}/></label><label>Tutor responsable
+            Grupo (opcional)
+            <input name="grupo" maxLength={30} />
+          </label>
+          <label>
+            Tutor responsable (opcional)
             <input name="tutor" list="tutores-hospital" maxLength={150}
               placeholder="Nombre del tutor" />
             <datalist id="tutores-hospital">{[...new Set(pasantes.map(p => p.tutor).filter(Boolean))].map(t => <option key={t} value={t || ''}/>)}</datalist>
@@ -257,26 +284,25 @@ export default function Pasante({ token }: { token: string }) {
           <label>
             Estado académico
             <select name="estado_academico" defaultValue="PENDIENTE">
-              <option value="PENDIENTE">Pendiente</option>
-              <option value="ACTIVO">Activo</option>
+              <option value="PENDIENTE">Pendiente: todavía no recibe turnos</option>
+              <option value="ACTIVO">Activo: ya puede recibir turnos</option>
               <option value="FINALIZADO">Finalizado</option>
               <option value="SUSPENDIDO">Suspendido</option>
             </select>
           </label>
 
           {error && <p className="error" role="alert">{error}</p>}
-          {mensaje && <p className="success" role="status">{mensaje}</p>}
 
           <button
             type="submit"
             className="pasante-guardar"
             disabled={guardando || cargando || !!errorConsulta || usuarios.length === 0}
           >
-            {guardando ? 'Guardando...' : 'Guardar ficha académica'}
+            {guardando ? 'Guardando…' : 'Guardar ficha académica'}
           </button>
 
         </form>
-      </section>
+      </section>}
 
       {/* DIRECTORIO DE PASANTES */}
 
@@ -284,7 +310,7 @@ export default function Pasante({ token }: { token: string }) {
 
         <header className="pasante-header">
           <h2>Pasantes registrados</h2>
-          <p>Directorio académico institucional</p>
+          <p>Edita la ficha o abre la credencial de cada persona.</p>
           <button type="button" className="pasante-actualizar" disabled={cargando || guardando} onClick={() => { setCargando(true); setRevision(r => r + 1) }}>Actualizar</button>
         </header>
 
@@ -336,7 +362,7 @@ export default function Pasante({ token }: { token: string }) {
           <p role="status">Cargando pasantes...</p>
         ) : errorConsulta ? <p className="error" role="alert">{errorConsulta}</p> : (
           <div className="pasante-tabla fichas-personal">
-            <div className="paginador-lista"><button className="doc-btn" disabled={!pagina} onClick={()=>paginar(pagina-1)}>Anterior</button> {pagina+1} de {Math.max(1,Math.ceil(filtrados.length/12))} <button className="doc-btn" disabled={filtrados.length<=(pagina+1)*12} onClick={()=>paginar(pagina+1)}>Siguiente</button></div>
+            <div className="paginador-lista"><button className="doc-btn" disabled={!pagina} onClick={()=>paginar(pagina-1)}>Anterior</button> Página {pagina+1} de {Math.max(1,Math.ceil(filtrados.length/12))} <button className="doc-btn" disabled={filtrados.length<=(pagina+1)*12} onClick={()=>paginar(pagina+1)}>Siguiente</button></div>
             <table>
 
               <thead>
@@ -344,7 +370,7 @@ export default function Pasante({ token }: { token: string }) {
                   <th>Pasante</th>
                   <th>Carrera</th>
                   <th>Servicio</th>
-                  <th>Estado</th><th>Ficha</th>
+                  <th>Estado</th><th>Acciones</th>
                 </tr>
               </thead>
 
@@ -371,7 +397,7 @@ export default function Pasante({ token }: { token: string }) {
                       <span className={
                         `pasante-estado ${p.estado_academico.toLowerCase()}`
                       }>
-                        {p.estado_academico}
+                        {legible(p.estado_academico)}
                       </span>
                     </td>
 
@@ -385,7 +411,7 @@ export default function Pasante({ token }: { token: string }) {
 
                 {filtrados.length === 0 && (
                   <tr>
-                    <td colSpan={5}>No se encontraron pasantes</td>
+                    <td colSpan={5}>No hay pasantes que coincidan. Cambia la búsqueda o el estado.</td>
                   </tr>
                 )}
 
