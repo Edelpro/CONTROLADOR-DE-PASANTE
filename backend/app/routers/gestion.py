@@ -252,32 +252,72 @@ def catalogar(datos: Tipo, db=Depends(get_db), admin=Depends(requerir_administra
     return guardar(db)
 
 
-# Bloquea el turno antes de editarlo o cancelarlo. Una jornada iniciada o con marcas ya forma
-# parte del historial.
-def modificable(db, id):
+class RetiroHorario(Datos):
+    inicio: datetime
+    estado: Literal["BORRADOR", "PUBLICADO"]
+    id_tipo_turno: int
+    confirmar_en_curso: bool = False
+
+
+def modificable(db, id, *, retiro: RetiroHorario | None = None):
+    # El lector QR y los ajustes toman el mismo bloqueo de PostgreSQL. Primero se
+    # obtiene el turno y luego se comprueban las marcas que pudieron llegar en la espera.
     h = db.scalar(select(Horario).where(Horario.id_horario == id).with_for_update())
-    if (
-        not h
-        or not h.activo
-        or h.fecha_hora_inicio <= datetime.now(ECUADOR)
-        or db.scalar(
-            text("SELECT 1 FROM doc_marcas WHERE id_horario=:id LIMIT 1"), dict(id=id)
+    if not h or not h.activo:
+        raise HTTPException(
+            409, "El horario ya no está disponible. Actualiza el calendario."
         )
+    if retiro and (
+        retiro.inicio != h.fecha_hora_inicio
+        or retiro.estado != h.estado
+        or retiro.id_tipo_turno != h.id_tipo_turno
     ):
         raise HTTPException(
-            409, "Solo se permite cambiar turnos futuros sin marcas. Actualiza el mes."
+            409, "El horario cambió. Actualiza el calendario antes de eliminarlo."
         )
+    if db.scalar(
+        text("""SELECT EXISTS(SELECT 1 FROM doc_marcas WHERE id_horario=:id)
+                    OR EXISTS(SELECT 1 FROM doc_ajustes WHERE id_horario=:id)"""),
+        dict(id=id),
+    ):
+        raise HTTPException(
+            409,
+            "Esta jornada tiene marcas o ajustes. Revisa el registro en Asistencia.",
+        )
+    ahora = datetime.now(ECUADOR)
+    if h.fecha_hora_inicio <= ahora:
+        if retiro is None:
+            raise HTTPException(
+                409, "Solo se permite editar turnos futuros sin marcas."
+            )
+        if h.estado == "PUBLICADO":
+            if h.fecha_hora_fin <= ahora:
+                raise HTTPException(
+                    409,
+                    "La jornada publicada ya terminó. Revisa las novedades en Asistencia.",
+                )
+            if not retiro.confirmar_en_curso:
+                raise HTTPException(
+                    409,
+                    "El turno ya empezó. Vuelve a abrirlo y confirma su eliminación.",
+                )
     return h
 
 
-# Conserva la versión previa y desactiva el turno para que deje de aparecer en el calendario
-# vigente.
+# La baja quita el turno de todos los calendarios y conserva su versión en Auditoría.
+# Las llamadas antiguas sin confirmación siguen limitadas a jornadas futuras.
 @router.post("/horarios/{id}/cancelar")
-def cancelar(id: int, db=Depends(get_db), admin=Depends(requerir_administrador)):
-    h = modificable(db, id)
+def cancelar(
+    id: int,
+    retiro: RetiroHorario | None = None,
+    db=Depends(get_db),
+    admin=Depends(requerir_administrador),
+):
+    h = modificable(db, id, retiro=retiro)
     versionar(db, h, admin.id_usuario, "CANCELAR")
     h.activo = False
-    auditar(db, admin.id_usuario, "CANCELAR", "Horarios", str(id))
+    descripcion = f"Horario {id} · {h.estado} · inicio {h.fecha_hora_inicio.astimezone(ECUADOR):%d/%m/%Y %H:%M}"
+    auditar(db, admin.id_usuario, "CANCELAR", "Horarios", descripcion)
     return guardar(db)
 
 

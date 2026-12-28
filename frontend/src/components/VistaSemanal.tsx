@@ -143,7 +143,11 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                   const desde = Math.min(...coincidentes.map((j) => Date.parse(j.fecha_hora_inicio)))
                   const hasta = Math.max(...coincidentes.map((j) => Date.parse(j.fecha_hora_fin)))
                   const color = mismoTipo ? h.tipo_turno.color : '#b1cfc4'
-                  const alto = ((Math.min(t + 24 * HORA, b) - Math.max(t, a)) / HORA) * 35
+                  // La tarjeta señala el inicio de cada tramo. El cómputo de horas usa el período completo.
+                  const alto = Math.min(100, Math.max(33, ((b - a) / HORA) * 35))
+                  const posicion = Math.min(((a - t) / HORA) * 35, 24 * 35 - alto)
+                  const rango = hora(new Date(desde).toISOString()) + ' – ' + hora(new Date(hasta).toISOString())
+                  const descripcion = titulo + ' · ' + rango + (formato.format(desde) !== formato.format(hasta) ? ' (+1 día)' : '')
                   return (
                     <button
                       type="button"
@@ -155,14 +159,16 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                         dialogo.current?.showModal()
                       }}
                       style={{
-                        top: ((Math.max(t, a) - t) / HORA) * 35,
-                        height: Math.max(33, alto),
+                        top: posicion,
+                        height: alto,
+                        maxWidth: 220,
                         left: '3%',
                         width: '94%',
                         background: 'color-mix(in srgb, ' + color + ' 46%, white)',
                         borderLeftColor: 'color-mix(in srgb, ' + color + ' 60%, #294c40)',
                       }}
-                      title={titulo}
+                      title={descripcion}
+                      aria-label={descripcion}
                     >
                       <strong>{mismoTipo ? h.tipo_turno.nombre : 'Turnos simultáneos'}</strong>
                       {varios ? (
@@ -176,7 +182,7 @@ export default function VistaSemanal({ fecha, diario, jornadas, lista, mover, as
                         <>
                           <span>{f.apellidos} {f.nombres}</span>
                           <small>
-                            {hora(h.fecha_hora_inicio)} – {hora(h.fecha_hora_fin)}
+                            {rango}
                             {h.tipo_turno.cruza_medianoche ? ' +1' : ''}
                           </small>
                           <small>{h.estado}</small>

@@ -157,6 +157,44 @@ def verificar():
         dict(turnos=[turno, turno], confirmar=True),
         409,
     )
+    # Una guardia de 24 horas ya publicada necesita confirmación adicional si está en curso.
+    temporal = peticion("POST", "/horarios", admin, turno, 201)
+    temporal_id = temporal["id_horario"]
+    ruta_retiro = f"/horarios/{temporal_id}/cancelar"
+    peticion("POST", "/planificacion/publicar", admin, dict(ids=[temporal_id]))
+    with motor.begin() as con:
+        inicio_real = con.scalar(
+            text("""UPDATE horarios
+            SET fecha_hora_inicio=clock_timestamp()-interval '10 minutes',
+                fecha_hora_fin=clock_timestamp()+interval '23 hours 50 minutes'
+            WHERE id_horario=:id RETURNING fecha_hora_inicio"""),
+            dict(id=temporal_id),
+        )
+    retiro = dict(
+        inicio=inicio_real.isoformat(),
+        estado="PUBLICADO",
+        id_tipo_turno=tipo["id_tipo_turno"],
+    )
+    peticion("POST", ruta_retiro, persona, retiro, 403)
+    peticion("POST", ruta_retiro, guardia, retiro, 403)
+    peticion("POST", ruta_retiro, admin, retiro, 409)
+    retiro["confirmar_en_curso"] = True
+    peticion("POST", ruta_retiro, admin, dict(retiro, estado="BORRADOR"), 409)
+    peticion("POST", ruta_retiro, admin, retiro)
+    peticion("POST", ruta_retiro, admin, retiro, 409)
+    assert (
+        peticion("GET", f"/horarios/{temporal_id}/versiones", admin)[0]["accion"]
+        == "CANCELAR"
+    )
+    with motor.connect() as con:
+        assert (
+            con.scalar(
+                text("SELECT activo FROM horarios WHERE id_horario=:id"),
+                dict(id=temporal_id),
+            )
+            is False
+        )
+
     hid = peticion("POST", "/horarios", admin, turno, 201)["id_horario"]
     anterior = peticion(
         "POST", "/horarios", admin, dict(turno, fecha=str(dia - timedelta(days=2))), 201
@@ -170,6 +208,17 @@ def verificar():
           fin_alimentacion=clock_timestamp()+interval '5 minutes' WHERE id_horario=:id"""),
             dict(id=hid),
         )
+    with motor.connect() as con:
+
+        def inicio_turno(id_turno):
+            return con.scalar(
+                text("SELECT fecha_hora_inicio FROM horarios WHERE id_horario=:id"),
+                dict(id=id_turno),
+            ).isoformat()
+
+        cerrado = dict(retiro, inicio=inicio_turno(anterior))
+        con_marcas = dict(retiro, inicio=inicio_turno(hid))
+    peticion("POST", f"/horarios/{anterior}/cancelar", admin, cerrado, 409)
     ruta_qr = f"/control-qr/pasantes/{pid}/qr"
     peticion("POST", "/control-qr/emitir", persona, esperado=403)
     for otro in (persona, guardia):
@@ -221,6 +270,8 @@ def verificar():
         else:
             peticion("POST", "/control-qr/registrar", guardia, marca)
         peticion("POST", "/control-qr/registrar", guardia, marca, 409)
+    # La corrección de planificación no debe ocultar una jornada con asistencia real.
+    peticion("POST", f"/horarios/{hid}/cancelar", admin, con_marcas, 409)
     assert peticion("GET", ruta_qr, admin)["codigo"] == codigo
     peticion("POST", ruta_qr, admin, dict(operacion="DESACTIVAR", version=2))
     assert peticion("GET", "/control-qr/credencial", persona)["codigo"] is None

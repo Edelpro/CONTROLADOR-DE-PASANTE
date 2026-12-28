@@ -421,7 +421,9 @@ async function run() {
         await titularTurno.selectOption({ index: indice })
         const mesPrueba = mes.toISOString().slice(0, 7)
         await ventana.locator('input[type=date]').fill(mesPrueba + '-06')
-        await ventana.locator('select').last().selectOption({ index: 1 })
+        const opcionesTurno = ventana.locator('select').last()
+        const guardia24 = opcionesTurno.locator('option').filter({hasText: /^GH /})
+        await opcionesTurno.selectOption(await guardia24.getAttribute('value'))
         const todo = ventana.locator('input[placeholder*=","]')
         if (process.env.QA_DIR)
           await p.screenshot({
@@ -469,6 +471,32 @@ async function run() {
         await p.keyboard.press('Escape')
 
         await p.keyboard.press('Escape')
+        // El botón Volver conserva el turno; el retiro confirmado afecta a las dos fechas de la guardia.
+        await p.getByRole('button', { name: 'Semana', exact: true }).first().click()
+        await p.locator('.ux-periodo input[type=date]').fill(mesPrueba + '-06')
+        const tarjeta = p.locator('.ux-jornada').filter({ hasText: 'BORRADOR' }).last()
+        await tarjeta.waitFor()
+        const alto = await tarjeta.evaluate(b => b.getBoundingClientRect().height)
+        if (alto > 102 || alto < 32) throw Error('Tamaño incorrecto de la tarjeta')
+        await tarjeta.click()
+        const ficha = p.locator('dialog.detalle-horario')
+        const eliminar = ficha.getByRole('button', { name: 'Eliminar horario' })
+        await eliminar.click()
+        await ficha.getByRole('button', { name: 'Volver' }).click()
+        await eliminar.click()
+        const [baja] = await Promise.all([
+          p.waitForResponse(r => r.url().endsWith('/cancelar') && r.request().method() === 'POST'),
+          ficha.getByRole('button', { name: 'Sí, eliminar' }).click(),
+        ])
+        if (!baja.ok()) throw Error('El calendario rechazó el retiro')
+        await ficha.waitFor({ state: 'detached' })
+        await p.getByText(/Horario eliminado del calendario/).waitFor()
+        for (const dia of ['06', '07']) {
+          await p.getByRole('button', { name: 'Día', exact: true }).first().click()
+          await p.locator('.ux-periodo input[type=date]').fill(mesPrueba + '-' + dia)
+          if (await p.locator('.ux-jornada').count()) throw Error('El turno retirado sigue visible')
+        }
+        console.log('Guardia de 24 h, tarjeta compacta, confirmación y retiro OK')
         console.log(
           'Roles, calendario privado, QR visual, lector USB, exportación y revisión de plantilla vacía OK',
         )

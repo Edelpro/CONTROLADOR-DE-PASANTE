@@ -385,10 +385,16 @@
 }
 .dashboard .agenda .ux-coincidentes button:hover {background:#e4eeec}
 .dashboard .agenda .ux-coincidentes small {color:#556f66}
-.dashboard .agenda .ux-dia .ux-jornada > strong {white-space:normal;line-height:1.25}
+.dashboard .agenda .ux-dia .ux-jornada {gap:2px;padding:6px}
+.dashboard .agenda .ux-dia .ux-jornada > strong {
+  white-space:normal;line-height:1.2;font-size:12px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+}
+.dashboard .agenda .ux-dia .ux-jornada > :is(strong,span,small) {flex-shrink:0;min-width:0}
 .dashboard .agenda .ux-dia .ux-jornada > span {font-weight:600;font-size:12px}
+.dashboard .agenda .ux-dia .ux-jornada > :is(small,span) {line-height:1.2}
 .dashboard .agenda .ux-dia .ux-jornada > small {font-size:11px}
-.dashboard .agenda .ux-dia .ux-jornada > small:last-child {margin-top:4px;font-weight:600}
+.dashboard .agenda .ux-dia .ux-jornada > small:last-child {margin-top:1px;font-weight:600}
 .dashboard .ux-consulta .ux-atajos-fecha {display:flex;gap:6px;flex-wrap:wrap}
 .dashboard .doc.ux-consulta .ux-exportar > label {flex:0 1 225px;max-width:100%}
 .dashboard .ux-consulta .ux-registros .ux-identidad strong {font-size:13px}

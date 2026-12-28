@@ -56,7 +56,8 @@ function obtenerFecha(valor: string) {
 }
 
 export default function Horarios({ token }: { token: string }) {
-  const hoy = obtenerFecha(new Date().toISOString())
+  const ahora = new Date()
+  const hoy = obtenerFecha(ahora.toISOString())
 
   const [anio, setAnio] = useState(Number(hoy.slice(0, 4)))
   const [mes, setMes] = useState(Number(hoy.slice(5, 7)))
@@ -67,6 +68,8 @@ export default function Horarios({ token }: { token: string }) {
 
   const [edicion, editar] = useState<Horario | null>(null)
   const [detalle, ver] = useState<Horario | null>(null)
+  const [confirmandoRetiro, confirmarRetiro] = useState(false)
+  const [errorRetiro, avisarRetiro] = useState('')
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(0)
   const [servicio, setServicio] = useState('')
   const [importando, setImportando] = useState(false)
@@ -181,6 +184,42 @@ export default function Horarios({ token }: { token: string }) {
   const indice = individual ? lista.indexOf(individual) : -1
   const visibles = individual ? [individual] : lista
   const bloquear = asignacion || !!pendiente || guardando || !disponibles
+  const asignado = detalle && pasantes.find((p) => p.id_pasante === detalle.id_pasante)
+  const iniciado = !!detalle && Date.parse(detalle.fecha_hora_inicio) <= ahora.getTime()
+
+  function abrirDetalle(horario: Horario) {
+    confirmarRetiro(false)
+    avisarRetiro('')
+    setMensaje('')
+    setError('')
+    ver(horario)
+  }
+
+  async function eliminarHorario(horario: Horario) {
+    if (guardando) return
+    setGuardando(true)
+    avisarRetiro('')
+    try {
+      await api('/horarios/' + horario.id_horario + '/cancelar', {
+        method: 'POST',
+        body: JSON.stringify({
+          inicio: horario.fecha_hora_inicio,
+          estado: horario.estado,
+          id_tipo_turno: horario.id_tipo_turno,
+          confirmar_en_curso: iniciado,
+        }),
+      }, token)
+      // Las dos partes de una guardia nocturna comparten el mismo identificador.
+      setHorarios((lista) => lista.filter((h) => h.id_horario !== horario.id_horario))
+      ver(null)
+      setMensaje('Horario eliminado del calendario. Se conservó el historial.')
+    } catch (e) {
+      avisarRetiro(e instanceof Error ? e.message : 'No se pudo eliminar el horario. Inténtalo de nuevo.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
   function cambiarPersona(id: number) {
     seleccionarPersona(id)
     setMensaje('')
@@ -287,10 +326,7 @@ export default function Horarios({ token }: { token: string }) {
     setMensaje('')
     const horario = buscarHorario(pasante.id_pasante, dia)
     if (horario) {
-      ver(horario)
-      setMensaje(
-        `Turno registrado: ${horario.tipo_turno.nombre} · ${horario.tipo_turno.horas_programadas} horas · ${horario.estado}.`,
-      )
+      abrirDetalle(horario)
       return
     }
     abrirAsignacion(periodo + '-' + String(dia).padStart(2, '0'), pasante)
@@ -558,114 +594,142 @@ export default function Horarios({ token }: { token: string }) {
               ref={(d) => {
                 if (d && !d.open) d.showModal()
               }}
-              onCancel={() => ver(null)}
+              className="detalle-horario"
+              aria-labelledby="titulo-detalle-horario"
+              onCancel={(e) => {
+                e.preventDefault()
+                if (guardando) return
+                if (confirmandoRetiro) confirmarRetiro(false)
+                else ver(null)
+              }}
             >
-              <h2>
-                {detalle.tipo_turno.nombre} · {detalle.estado}
+              <h2 id="titulo-detalle-horario">
+                {confirmandoRetiro ? '¿Eliminar este horario?' : detalle.tipo_turno.nombre}
               </h2>
-              <p>
-                {obtenerFecha(detalle.fecha_hora_inicio)} · {detalle.servicio} · {detalle.grupo}
-              </p>
-              <p>{detalle.observaciones}</p>
-              <Versiones id={detalle.id_horario} token={token} />
-              <div className="doc-form">
-                <button disabled={guardando} onClick={() => ver(null)}>
-                  Cerrar
-                </button>
-                <button
-                  disabled={guardando}
-                  onClick={() => {
-                    const fecha = prompt(
-                      '¿En qué fecha deseas copiar el turno? AAAA-MM-DD',
-                      obtenerFecha(detalle.fecha_hora_inicio),
-                    )
-                    if (!fecha || !confirm('¿Copiar como borrador para ' + fecha + '?')) return
-                    setGuardando(true)
-                    api(
-                      '/horarios',
-                      {
-                        method: 'POST',
-                        body: JSON.stringify({
-                          id_pasante: detalle.id_pasante,
-                          id_tipo_turno: detalle.id_tipo_turno,
-                          fecha,
-                          grupo: detalle.grupo,
-                          servicio: detalle.servicio,
-                          observaciones: detalle.observaciones,
-                          hora_inicio_alimentacion: reloj(detalle.inicio_alimentacion),
-                          hora_fin_alimentacion: reloj(detalle.fin_alimentacion),
-                        }),
-                      },
-                      token,
-                    )
-                      .then(() => {
-                        setMensaje('Copia guardada en ' + fecha)
-                        setAnio(Number(fecha.slice(0, 4)))
-                        setMes(Number(fecha.slice(5, 7)))
-                        setRevision((r) => r + 1)
-                      })
-                      .catch((e) => setError(e.message))
-                      .finally(() => {
-                        setGuardando(false)
-                        ver(null)
-                      })
-                  }}
-                >
-                  Copiar
-                </button>
-                <label>
-                  Tipo de turno
-                  <select
-                    disabled={guardando}
-                    value={turnoSeleccionado}
-                    onChange={(e) => setTurnoSeleccionado(Number(e.target.value))}
-                  >
-                    {turnos.map((t) => (
-                      <option key={t.codigo} value={t.id_tipo_turno}>
-                        {t.codigo} · {t.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  disabled={guardando || !elegido}
-                  onClick={() => {
-                    const pasante = activos.find((p) => p.id_pasante === detalle.id_pasante)
-                    if (!pasante) return
-                    editar(detalle)
-                    setInicioComida(reloj(detalle.inicio_alimentacion) || '')
-                    setFinComida(reloj(detalle.fin_alimentacion) || '')
-                    setGrupo(detalle.grupo || '')
-                    setObservaciones(detalle.observaciones || '')
-                    setPendiente({
-                      pasante,
-                      dia: Number(obtenerFecha(detalle.fecha_hora_inicio).slice(-2)),
-                    })
-                    ver(null)
-                  }}
-                >
-                  Editar con el turno seleccionado
-                </button>
-                <button
-                  disabled={guardando}
-                  onClick={() => {
-                    if (!confirm('¿Cancelar el horario seleccionado? Se conservará su historial.')) return
-                    setGuardando(true)
-                    api('/horarios/' + detalle.id_horario + '/cancelar', { method: 'POST' }, token)
-                      .then(() => {
-                        setRevision((r) => r + 1)
-                        setMensaje('Horario cancelado.')
-                      })
-                      .catch((e) => setError(e.message))
-                      .finally(() => {
-                        setGuardando(false)
-                        ver(null)
-                      })
-                  }}
-                >
-                  Cancelar turno
-                </button>
+              <div className="resumen-horario">
+                <strong>{asignado?.nombres} {asignado?.apellidos}</strong>
+                <span>{detalle.tipo_turno.nombre} · {detalle.tipo_turno.horas_programadas} h · {detalle.estado}</span>
+                <span>
+                  {obtenerFecha(detalle.fecha_hora_inicio)} · {reloj(detalle.fecha_hora_inicio)}
+                  {' – '}
+                  {obtenerFecha(detalle.fecha_hora_fin) !== obtenerFecha(detalle.fecha_hora_inicio) &&
+                    obtenerFecha(detalle.fecha_hora_fin) + ' · '}
+                  {reloj(detalle.fecha_hora_fin)}
+                </span>
+                <span>{[detalle.servicio, detalle.grupo].filter(Boolean).join(' · ')}</span>
               </div>
+              {confirmandoRetiro ? (
+                <>
+                  <p>
+                    {detalle.estado === 'PUBLICADO' && iniciado && 'La jornada ya comenzó. '}
+                    Se quitará el turno completo del calendario y de los totales. El historial se conservará.
+                  </p>
+                  {errorRetiro && <p role="alert" className="horarios-error">{errorRetiro}</p>}
+                  <div className="acciones-retiro">
+                    <button type="button" disabled={guardando} onClick={() => {
+                      confirmarRetiro(false)
+                      avisarRetiro('')
+                    }}>Volver</button>
+                    <button type="button" className="eliminar-horario" disabled={guardando}
+                      onClick={() => void eliminarHorario(detalle)}>
+                      {guardando ? 'Eliminando…' : 'Sí, eliminar'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {detalle.observaciones && <p>{detalle.observaciones}</p>}
+                  <Versiones id={detalle.id_horario} token={token} />
+                  <div className="doc-form">
+                    <button type="button" disabled={guardando} onClick={() => ver(null)}>
+                      Cerrar
+                    </button>
+                    <button
+                      disabled={guardando}
+                      onClick={() => {
+                        const fecha = prompt(
+                          '¿En qué fecha deseas copiar el turno? AAAA-MM-DD',
+                          obtenerFecha(detalle.fecha_hora_inicio),
+                        )
+                        if (!fecha || !confirm('¿Copiar como borrador para ' + fecha + '?')) return
+                        setGuardando(true)
+                        api(
+                          '/horarios',
+                          {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              id_pasante: detalle.id_pasante,
+                              id_tipo_turno: detalle.id_tipo_turno,
+                              fecha,
+                              grupo: detalle.grupo,
+                              servicio: detalle.servicio,
+                              observaciones: detalle.observaciones,
+                              hora_inicio_alimentacion: reloj(detalle.inicio_alimentacion),
+                              hora_fin_alimentacion: reloj(detalle.fin_alimentacion),
+                            }),
+                          },
+                          token,
+                        )
+                          .then(() => {
+                            setMensaje('Copia guardada en ' + fecha)
+                            setAnio(Number(fecha.slice(0, 4)))
+                            setMes(Number(fecha.slice(5, 7)))
+                            setRevision((r) => r + 1)
+                          })
+                          .catch((e) => setError(e.message))
+                          .finally(() => {
+                            setGuardando(false)
+                            ver(null)
+                          })
+                      }}
+                    >
+                      Copiar
+                    </button>
+                    <label>
+                      Tipo de turno
+                      <select
+                        disabled={guardando}
+                        value={turnoSeleccionado}
+                        onChange={(e) => setTurnoSeleccionado(Number(e.target.value))}
+                      >
+                        {turnos.map((t) => (
+                          <option key={t.codigo} value={t.id_tipo_turno}>
+                            {t.codigo} · {t.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      disabled={guardando || !elegido || iniciado}
+                      title={iniciado ? 'Solo puedes editar horarios futuros.' : undefined}
+                      onClick={() => {
+                        const pasante = activos.find((p) => p.id_pasante === detalle.id_pasante)
+                        if (!pasante) return
+                        editar(detalle)
+                        setInicioComida(reloj(detalle.inicio_alimentacion) || '')
+                        setFinComida(reloj(detalle.fin_alimentacion) || '')
+                        setGrupo(detalle.grupo || '')
+                        setObservaciones(detalle.observaciones || '')
+                        setPendiente({
+                          pasante,
+                          dia: Number(obtenerFecha(detalle.fecha_hora_inicio).slice(-2)),
+                        })
+                        ver(null)
+                      }}
+                    >
+                      Editar con el turno seleccionado
+                    </button>
+                    <button
+                      type="button"
+                      className="eliminar-horario"
+                      disabled={guardando}
+                      onClick={() => confirmarRetiro(true)}
+                    >
+                      Eliminar horario
+                    </button>
+                  </div>
+                </>
+              )}
             </dialog>
           </div>
         )}
@@ -1005,7 +1069,7 @@ export default function Horarios({ token }: { token: string }) {
               )}
               <div className="ux-pie">
                 <button type="button" disabled={guardando} onClick={cerrarAsignacion}>
-                  Cancelar
+                  {edicion ? 'Descartar cambios' : 'Cancelar'}
                 </button>
                 <button type="submit" className="ux-principal" disabled={guardando || !elegido}>
                   {guardando ? 'Guardando…' : 'Guardar borrador'}
@@ -1029,7 +1093,7 @@ export default function Horarios({ token }: { token: string }) {
             lista={visibles}
             mover={mover}
             asignar={(v) => abrirAsignacion(v, individual)}
-            abrir={ver}
+            abrir={abrirDetalle}
           />
         ) : individual ? (
           <section
