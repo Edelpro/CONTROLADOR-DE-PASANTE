@@ -1,7 +1,6 @@
 # Control de internos · Docencia
 
-Hospital General Dr. Liborio Panchana Sotomayor<br>
-Santa Elena, Ecuador · FastAPI, SQLAlchemy y PostgreSQL · React y TypeScript con Vite
+FastAPI, SQLAlchemy y PostgreSQL · React y TypeScript con Vite
 
 ## Abrir el proyecto en esta computadora
 

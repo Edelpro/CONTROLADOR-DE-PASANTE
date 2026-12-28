@@ -23,7 +23,7 @@ from app.routers import (
 )
 
 app = FastAPI(
-    title="Control de Pasantes HGLPS",
+    title="Control de Pasantes",
     description="Sistema de gestión y control de pasantes",
     version="1.0.0",
 )
@@ -33,7 +33,7 @@ app.add_exception_handler(RequestValidationError, responder_validacion)
 @app.get("/", tags=["Inicio"])
 def inicio():
 
-    return {"mensaje": "Bienvenido al sistema HGLPS", "estado": "Servidor funcionando"}
+    return {"mensaje": "Bienvenido al sistema", "estado": "Servidor funcionando"}
 
 
 @app.get("/me", tags=["Mi perfil"])

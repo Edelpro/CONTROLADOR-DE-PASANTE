@@ -1,6 +1,6 @@
-# Control de internos HGLPS · Informe de entrega local
+# Control de internos · Informe de entrega local
 
-Departamento de Docencia · Hospital General Dr. Liborio Panchana Sotomayor<br>
+Departamento de Docencia<br>
 26/12/2026 · Proyecto de trabajo local
 
 ## Inicio

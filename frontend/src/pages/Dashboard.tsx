@@ -206,7 +206,7 @@ export default function Dashboard({ session, onExit }: { session: Session; onExi
 
           {mostrarQR && <ControlQR key={section} token={token} modo={section} />}
         </Suspense>
-        <footer className="dash-footer">Hospital General Dr. Liborio Panchana Sotomayor · Docencia</footer>
+        <footer className="dash-footer">Departamento de Docencia</footer>
       </main>
     </div>
   )

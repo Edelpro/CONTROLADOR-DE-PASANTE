@@ -8,7 +8,6 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import simpleSplit
 from app.services.asistencia_service import ZONA
 
-HOSPITAL = "Hospital General Dr. Liborio Panchana Sotomayor"
 CAMPOS = [
     "Inicio",
     "Fin",
@@ -90,8 +89,8 @@ def filas(datos):
 def exportar(formato, titulo, d):
     titulo = " ".join(titulo.split())
     encabezado = [
-        HOSPITAL,
-        "Departamento de Docencia · " + titulo[:90],
+        "Departamento de Docencia",
+        titulo[:90],
         f"{d['desde']} a {d['hasta']} · Generado {d['generado']:%d/%m/%Y %H:%M} · {d['responsable']}",
         " | ".join(f"{k} {v}" for k, v in d["resumen"].items()),
     ]

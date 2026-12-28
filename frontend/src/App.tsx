@@ -12,7 +12,7 @@ export default function App(){
   const [session,setSession]=useState<Session|null>(null)
   function enter(s:Session){setSession(s);history.replaceState(null,'','#'+roles[s.profile.rol].route)}
   function exit(){setSession(null);history.replaceState(null,'','#/login')}
-  useEffect(()=>{document.title='Control de internos | HGLPS';if(!session){history.replaceState(null,'','#/login');return} const ms=Date.parse(session.expires)-Date.now();const timer=window.setTimeout(()=>{setSession(null);history.replaceState(null,'','#/login')},Math.max(0,ms));return ()=>window.clearTimeout(timer)},[session])
+  useEffect(()=>{document.title='Control de internos';if(!session){history.replaceState(null,'','#/login');return} const ms=Date.parse(session.expires)-Date.now();const timer=window.setTimeout(()=>{setSession(null);history.replaceState(null,'','#/login')},Math.max(0,ms));return ()=>window.clearTimeout(timer)},[session])
   useEffect(()=>{
     function limpiar(){ setSession(null);history.replaceState(null,'','#/login') }
     window.addEventListener('sesion-vencida',limpiar)

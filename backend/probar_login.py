@@ -7,7 +7,7 @@ from app.services.auth_service import autenticar_usuario
 db = SessionLocal()
 
 try:
-    print("CONTROL DE PASANTES HGLPS")
+    print("CONTROL DE PASANTES")
     print("INICIO DE SESIÓN")
 
     usuario = input("Usuario: ")
