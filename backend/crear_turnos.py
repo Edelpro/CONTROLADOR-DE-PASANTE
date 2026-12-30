@@ -1,3 +1,4 @@
+"""Carga manual de los tipos de turno básicos. Las migraciones ya los incluyen."""
 
 from datetime import time
 
@@ -5,7 +6,6 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.models.tipo_turno import TipoTurno
-
 
 TURNOS = [
     {
@@ -16,7 +16,7 @@ TURNOS = [
         "horas_programadas": 24,
         "cruza_medianoche": True,
         "requiere_asistencia": True,
-        "color": "#A9D18E"
+        "color": "#A9D18E",
     },
     {
         "codigo": "GE",
@@ -26,7 +26,7 @@ TURNOS = [
         "horas_programadas": 24,
         "cruza_medianoche": True,
         "requiere_asistencia": True,
-        "color": "#BFBFBF"
+        "color": "#BFBFBF",
     },
     {
         "codigo": "AH",
@@ -36,7 +36,7 @@ TURNOS = [
         "horas_programadas": 5,
         "cruza_medianoche": False,
         "requiere_asistencia": True,
-        "color": "#DDEBF7"
+        "color": "#DDEBF7",
     },
     {
         "codigo": "AE",
@@ -46,8 +46,8 @@ TURNOS = [
         "horas_programadas": 5,
         "cruza_medianoche": False,
         "requiere_asistencia": True,
-        "color": "#FCE4D6"
-    }
+        "color": "#FCE4D6",
+    },
 ]
 
 
@@ -55,29 +55,19 @@ def crear_turnos():
     with SessionLocal() as db:
         try:
             for datos in TURNOS:
-
                 existente = db.scalar(
-                    select(TipoTurno).where(
-                        TipoTurno.codigo == datos["codigo"]
-                    )
+                    select(TipoTurno).where(TipoTurno.codigo == datos["codigo"])
                 )
 
                 if existente:
-                    print(
-                        f'{datos["codigo"]}: ya existe'
-                    )
+                    print(f"{datos['codigo']}: ya existe")
                     continue
 
-                nuevo_turno = TipoTurno(
-                    **datos,
-                    activo=True
-                )
+                nuevo_turno = TipoTurno(**datos, activo=True)
 
                 db.add(nuevo_turno)
 
-                print(
-                    f'{datos["codigo"]}: preparado'
-                )
+                print(f"{datos['codigo']}: preparado")
 
             db.commit()
 

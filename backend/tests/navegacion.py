@@ -86,7 +86,7 @@ s.bind(("127.0.0.1", 0))
 puerto = s.getsockname()[1]
 server = Server(Config(externo, log_level="critical", access_log=False))
 threading.Thread(target=server.run, kwargs={"sockets": [s]}, daemon=True).start()
-for i in range(100):
+for _ in range(100):
     if server.started:
         break
     sleep(0.05)

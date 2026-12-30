@@ -1,18 +1,35 @@
+"""Mensajes claros para los datos mal escritos y comprobación de la cédula ecuatoriana."""
+
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 CAMPOS = {
-    "usuario": "Usuario", "cedula": "Cédula", "nombres": "Nombres",
-    "apellidos": "Apellidos", "correo": "Correo electrónico",
-    "password": "Contraseña", "rol": "Rol", "id_usuario": "Pasante",
-    "universidad": "Universidad", "carrera": "Carrera",
-    "servicio": "Servicio hospitalario", "tutor": "Tutor responsable",
-    "fecha_inicio": "Fecha de inicio", "fecha_fin": "Fecha de finalización",
-    "estado_academico": "Estado académico", "body": "Formulario",
-    "id_pasante": "Pasante", "id_tipo_turno": "Tipo de turno", "fecha": "Fecha del turno",
-    "hora_inicio_alimentacion": "Inicio de alimentación", "hora_fin_alimentacion": "Fin de alimentación",
-    "grupo": "Grupo", "observaciones": "Observaciones", "anio": "Año", "mes": "Mes",
+    "usuario": "Usuario",
+    "cedula": "Cédula",
+    "nombres": "Nombres",
+    "apellidos": "Apellidos",
+    "correo": "Correo electrónico",
+    "password": "Contraseña",
+    "rol": "Rol",
+    "id_usuario": "Pasante",
+    "universidad": "Universidad",
+    "carrera": "Carrera",
+    "servicio": "Servicio hospitalario",
+    "tutor": "Tutor responsable",
+    "fecha_inicio": "Fecha de inicio",
+    "fecha_fin": "Fecha de finalización",
+    "estado_academico": "Estado académico",
+    "body": "Formulario",
+    "id_pasante": "Pasante",
+    "id_tipo_turno": "Tipo de turno",
+    "fecha": "Fecha del turno",
+    "hora_inicio_alimentacion": "Inicio de alimentación",
+    "hora_fin_alimentacion": "Fin de alimentación",
+    "grupo": "Grupo",
+    "observaciones": "Observaciones",
+    "anio": "Año",
+    "mes": "Mes",
 }
 
 
@@ -32,12 +49,17 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
             mensaje = "Debe ser igual o posterior a la fecha de inicio."
         elif tipo == "value_error" and campo == "body" and ruta.startswith("/horarios"):
             campo = "hora_fin_alimentacion"
-            mensaje = "Completa ambas horas de alimentación y verifica que sean diferentes."
+            mensaje = (
+                "Completa ambas horas de alimentación y verifica que sean diferentes."
+            )
         elif campo in ("id_pasante", "id_tipo_turno") and tipo != "missing":
             mensaje = "Selecciona una opción disponible."
         elif campo == "fecha" and tipo != "missing":
             mensaje = "Introduce una fecha válida."
-        elif campo in ("hora_inicio_alimentacion", "hora_fin_alimentacion") and tipo != "missing":
+        elif (
+            campo in ("hora_inicio_alimentacion", "hora_fin_alimentacion")
+            and tipo != "missing"
+        ):
             mensaje = "Introduce una hora válida."
         elif tipo == "missing":
             mensaje = "Este campo es obligatorio."
@@ -46,9 +68,7 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
             mensaje = "Escribe exactamente 10 números, sin espacios."
 
         elif campo == "cedula" and tipo == "value_error":
-            mensaje = str(
-                contexto.get("error", "Revisa el número de cédula.")
-            )
+            mensaje = str(contexto.get("error", "Revisa el número de cédula."))
         elif tipo in ("string_too_short", "too_short"):
             minimo = contexto.get("min_length", 2)
             mensaje = f"Escribe al menos {minimo} caracteres."
@@ -76,7 +96,9 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
     detalle = "Corrige lo siguiente para continuar:\n" + "\n".join(
         "• " + e["mensaje"] for e in errores
     )
-    return JSONResponse(status_code=422, content={"detail": detalle, "errores": errores})
+    return JSONResponse(
+        status_code=422, content={"detail": detalle, "errores": errores}
+    )
 
 
 # Comprueba provincia, tipo de identificación y dígito verificador. La cédula se trata como
@@ -84,23 +106,17 @@ async def responder_validacion(request: Request, exc: RequestValidationError):
 def validar_cedula_ecuatoriana(cedula: str) -> str:
     # Comprobar longitud y caracteres.
     if len(cedula) != 10 or not cedula.isascii() or not cedula.isdigit():
-        raise ValueError(
-            "Escribe exactamente 10 números, sin espacios."
-        )
+        raise ValueError("Escribe exactamente 10 números, sin espacios.")
 
     # Comprobar código territorial.
     provincia = int(cedula[:2])
 
     if provincia not in range(1, 25) and provincia != 30:
-        raise ValueError(
-            "El código territorial de la cédula no es válido."
-        )
+        raise ValueError("El código territorial de la cédula no es válido.")
 
     # Comprobar tercer dígito.
     if int(cedula[2]) > 5:
-        raise ValueError(
-            "El tercer dígito de la cédula no es válido."
-        )
+        raise ValueError("El tercer dígito de la cédula no es válido.")
 
     # Calcular el dígito verificador.
     suma = 0
@@ -120,8 +136,7 @@ def validar_cedula_ecuatoriana(cedula: str) -> str:
 
     if digito_verificador != int(cedula[9]):
         raise ValueError(
-            "El dígito verificador es incorrecto. "
-            "Revisa el número de cédula ingresado."
+            "El dígito verificador es incorrecto. Revisa el número de cédula ingresado."
         )
 
     return cedula

@@ -1,16 +1,16 @@
+"""Lectura de tablas en archivos Word y PDF."""
+
 from io import BytesIO
 from zipfile import ZipFile
 
-
 import pdfplumber
 from docx import Document
-from fastapi import Depends, HTTPException, UploadFile
-from app.core.dependencies import requerir_administrador
+from fastapi import HTTPException, UploadFile
 
 
 # Convierte las tablas de Word o PDF en una matriz para revisión. Cuando el PDF carece de tablas
 # detectables se intenta leer la imagen con OCR.
-def extraer(archivo: UploadFile, admin=Depends(requerir_administrador)):
+def extraer(archivo: UploadFile):
     contenido = archivo.file.read(5000001)
     if len(contenido) > 5000000:
         raise HTTPException(413, "Reduce el documento a 5 MB.")
@@ -56,11 +56,11 @@ def extraer(archivo: UploadFile, admin=Depends(requerir_administrador)):
             raise HTTPException(422, "Selecciona un PDF o DOCX que contenga una tabla.")
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             422,
             "No se pudo extraer la tabla. Comprueba el archivo y usa la plantilla de Excel.",
-        )
+        ) from exc
     if not filas or len(filas) > 3001 or any(len(r) > 32 for r in filas):
         raise HTTPException(
             422, "Usa una tabla de hasta 3000 filas, con identificación y días del mes."

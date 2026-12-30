@@ -1,22 +1,29 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Session } from './types/usuario'
 import { roles } from './services/roles'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 
 /**
- * Mantiene la sesión en memoria. La fecha de expiración y el aviso de la API devuelven al usuario al
- * acceso, incluso si dejó la pestaña abierta.
+ * Decide qué se ve: la pantalla de entrada o el panel. La sesión vive solo en la memoria de la
+ * página y termina cuando vence, cuando el servidor la rechaza o cuando la persona la cierra.
  */
-export default function App(){
-  const [session,setSession]=useState<Session|null>(null)
-  function enter(s:Session){setSession(s);history.replaceState(null,'','#'+roles[s.profile.rol].route)}
-  function exit(){setSession(null);history.replaceState(null,'','#/login')}
-  useEffect(()=>{document.title='Control de internos';if(!session){history.replaceState(null,'','#/login');return} const ms=Date.parse(session.expires)-Date.now();const timer=window.setTimeout(()=>{setSession(null);history.replaceState(null,'','#/login')},Math.max(0,ms));return ()=>window.clearTimeout(timer)},[session])
-  useEffect(()=>{
-    function limpiar(){ setSession(null);history.replaceState(null,'','#/login') }
-    window.addEventListener('sesion-vencida',limpiar)
-    return ()=>window.removeEventListener('sesion-vencida',limpiar)
-  },[])
-  return session?<Dashboard session={session} onExit={exit}/>:<Login onSession={enter}/>
+export default function App() {
+  const [session, setSession] = useState<Session | null>(null)
+  const salir = () => setSession(null)
+
+  useEffect(() => {
+    history.replaceState(null, '', '#' + (session ? roles[session.profile.rol].route : '/login'))
+    if (!session) return
+    const restante = Math.max(0, Date.parse(session.expires) - Date.now())
+    const timer = window.setTimeout(salir, restante)
+    return () => window.clearTimeout(timer)
+  }, [session])
+
+  useEffect(() => {
+    window.addEventListener('sesion-vencida', salir)
+    return () => window.removeEventListener('sesion-vencida', salir)
+  }, [])
+
+  return session ? <Dashboard session={session} onExit={salir} /> : <Login onSession={setSession} />
 }

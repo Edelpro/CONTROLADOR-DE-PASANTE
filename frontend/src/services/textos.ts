@@ -1,4 +1,5 @@
-/** Convierte los códigos internos en palabras que cualquier persona reconoce en la pantalla. */
+/** Convierte códigos y registros internos en frases que cualquier persona entiende. */
+
 const palabras: Record<string, string> = {
   ENTRADA: 'Entrada', COMIDA: 'Salida a comer', RETORNO: 'Regreso de comer', SALIDA: 'Salida',
   BORRADOR: 'Borrador', PUBLICADO: 'Publicado', CANCELADO: 'Eliminado',
@@ -12,13 +13,23 @@ const palabras: Record<string, string> = {
   REEMPLAZAR: 'Credencial reemplazada', DESACTIVAR: 'Credencial desactivada',
 }
 
+/** Traduce un código. Si no está en la lista, al menos lo escribe con minúsculas y espacios. */
 export function legible(codigo?: string | null) {
   if (!codigo) return ''
   return palabras[codigo] ?? codigo.charAt(0) + codigo.slice(1).toLowerCase().replaceAll('_', ' ')
 }
 
-/** Recibe AAAA-MM-DD y devuelve día/mes/año, el orden que se usa en Ecuador. */
-export const fechaComun = (fecha?: string | null) => (fecha || '').slice(0, 10).split('-').reverse().join('/')
+/** Quita tildes, mayúsculas y espacios repetidos para que una búsqueda encuentre «Jose» y «José». */
+export const normalizar = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').replace(/\s+/g, ' ').trim()
+
+/** Comprueba si alguno de los datos contiene lo que se escribió en el buscador. */
+export const coincide = (busqueda: string, ...datos: (string | null | undefined)[]) =>
+  normalizar(datos.filter(Boolean).join(' ')).includes(normalizar(busqueda))
+
+/** Primeras letras del nombre para el círculo que reemplaza a la foto. */
+export const iniciales = (nombre: string) =>
+  nombre.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('')
 
 /** Muestra el nombre de pila en mayúscula inicial aunque la cuenta lo guarde todo en mayúsculas. */
 export function primerNombre(nombres: string) {

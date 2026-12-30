@@ -1,5 +1,9 @@
+"""Aplica los cambios de estructura de la carpeta migrations. Uso: --prueba o --institucional."""
+
 from pathlib import Path
+
 from sqlalchemy import create_engine
+
 from app.core.database import engine
 
 

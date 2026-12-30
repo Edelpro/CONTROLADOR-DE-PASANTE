@@ -13,10 +13,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.core.database import SessionLocal
 from app.core.seguridad import generar_hash
 from app.models import Rol, Usuario
-from app.services.sesion_service import invalidar
-from app.services.auth_service import autenticar_usuario
 from app.schemas.usuario import UsuarioCrear
-from app.services.asistencia_service import auditar
+from app.services.auditoria_service import auditar
+from app.services.auth_service import autenticar_usuario
+from app.services.sesion_service import invalidar
 
 ROLES_SQL = Path(__file__).resolve().parents[1] / "database" / "roles.sql"
 

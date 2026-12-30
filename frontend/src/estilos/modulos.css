@@ -1,0 +1,939 @@
+/* Barras de herramientas, filtros y consultas de Horarios, Inicio, Asistencia y Reportes. */
+
+/* Herramientas y filtros de planificación */
+.dashboard .agenda .ux-tools,
+.dashboard .agenda .horarios-acciones,
+.dashboard .ux-consulta .ux-tools,
+.dashboard .ux-consulta header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.dashboard .agenda .ux-tools {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dashboard .agenda .horarios-acciones {
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.dashboard .agenda .horarios-acciones > .doc {
+  display: flex;
+  width: fit-content;
+  flex: 0 0 auto;
+  margin: 0;
+  min-width: 0;
+}
+
+.dashboard .agenda .horarios-acciones > :is(button, .doc > button),
+.dashboard .agenda .horarios-acciones .doc > button,
+.dashboard .ux-consulta :is(header, .ux-periodos, .ux-tools, .ux-exportar) button,
+.dashboard .agenda .ux-periodo button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 36px;
+  height: auto;
+  font: 600 13px/1.25 system-ui, sans-serif;
+  padding: 9px 12px;
+  white-space: nowrap;
+  color: #294c40;
+  background: white;
+  border: 1px solid #cfddd8;
+  border-radius: 8px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.dashboard .agenda .horarios-acciones > button.ux-principal,
+.dashboard .ux-consulta .ux-tools button.ux-principal,
+.dashboard .ux-consulta header button + button,
+.dashboard .ux-consulta .ux-periodos button[aria-expanded=true] {
+  background: #294c40;
+  border-color: #294c40;
+  color: white;
+}
+
+.dashboard .agenda .horarios-acciones :is(button, .doc > button):enabled:hover,
+.dashboard .ux-consulta button:enabled:hover {
+  box-shadow: inset 0 -3px #c5a14a;
+}
+
+.dashboard .agenda .horarios-barra:not([hidden]) {
+  padding: 0;
+  border: none;
+  justify-content: center;
+  background: none;
+  margin: 12px 0;
+}
+
+.dashboard .agenda .horarios-navegacion {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dashboard .agenda .horarios-navegacion h3 {
+  font: 700 16px/1.2 system-ui;
+}
+
+.dashboard .agenda .horarios-navegacion button {
+  padding: 5px 10px;
+  min-height: 34px;
+}
+
+.dashboard .agenda .controlesMes {
+  grid-template-columns: minmax(145px, .84fr) minmax(165px, 1.1fr) minmax(235px, 1.6fr);
+  gap: 12px;
+  margin: 16px 0 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e1eae6;
+  min-width: 0;
+}
+
+.dashboard .agenda .controlesMes label {
+  font: 600 12px/1.3 system-ui;
+  gap: 6px;
+}
+
+.dashboard .agenda .controlesMes :is(input, select),
+.dashboard .ux-consulta .ux-filtros :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ceddd6;
+  background: white;
+  font: 500 13px system-ui;
+  color: #24423a;
+  border-radius: 8px;
+  height: 38px;
+  min-height: 38px;
+  text-overflow: ellipsis;
+  padding: 0 9px;
+}
+
+.dashboard .agenda .controlesMes .selectorDoc {
+  grid-template-columns: minmax(0, 1fr) 33px 33px;
+  gap: 5px;
+  align-items: end;
+}
+
+.dashboard .agenda .selectorDoc label {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.dashboard .agenda .controlesMes .selectorDoc button {
+  height: 38px;
+  font: 500 21px system-ui;
+  color: #35544f;
+  background: #f4f8f6;
+  border: 1px solid #d6e3de;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.dashboard .agenda .ux-infoMes,
+.dashboard .agenda .ux-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.dashboard .agenda .ux-infoMes .resumenMes {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-height: 0;
+  background: none;
+  color: #526b61;
+  display: block;
+}
+
+.dashboard .agenda .ux-infoMes .resumenMes b {
+  color: #294c40;
+  font: 600 12px system-ui;
+}
+
+.dashboard .agenda .ux-leyenda {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.dashboard .agenda .ux-leyenda[open] {
+  flex: 1 0 100%;
+}
+
+.dashboard .agenda .ux-leyenda summary {
+  font-size: 12px;
+  padding: 3px 0;
+}
+
+.dashboard .agenda .ux-periodo {
+  justify-content: flex-start;
+  padding: 12px 0;
+}
+
+.dashboard .agenda .ux-periodo label {
+  margin: 0 0 0 auto;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.dashboard .agenda .ux-periodo label input {
+  width: auto;
+  max-width: 100%;
+  padding: 7px;
+  min-height: 36px;
+}
+
+.dashboard .agenda .ux-scroll {
+  max-height: 60vh;
+  scroll-padding-top: 45px;
+  border-radius: 11px;
+}
+
+.dashboard .agenda .ux-semana > button {
+  background: #f6f9f8;
+  border-left: 1px solid #e4eae8;
+}
+
+.dashboard .agenda .ux-semana > button:hover {
+  background: #e4eeec;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada {
+  border-radius: 7px;
+  color: #183c31;
+  border-left-width: 4px;
+  align-items: stretch;
+  justify-content: flex-start;
+  line-height: 1.35;
+}
+
+.dashboard .agenda .ux-jornada :is(strong, small, span) {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dashboard .agenda .ux-jornada:hover {
+  outline: 2px solid #35544f;
+  z-index: 1;
+}
+
+.dashboard .agenda .ux-plan footer {
+  padding: 11px 0 0;
+  color: #496459;
+  font-size: 13px;
+}
+
+/* Inicio y consultas */
+.dashboard .ux-accesos {
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dashboard .ux-accesos button {
+  padding: 14px;
+  min-height: 76px;
+}
+
+.dashboard .ux-accesos button:nth-child(2) {
+  background: #fff9eb;
+  border-color: #eddfbc;
+}
+
+.dashboard .ux-accesos button:nth-child(3) {
+  background: #e6f0eb;
+  border-color: #d4e6dc;
+}
+
+.dashboard .ux-accesos button:first-child {
+  background: #294c40;
+  color: #fff;
+}
+
+.dashboard .ux-accesos button:first-child small {
+  color: #deebe6;
+}
+
+.dashboard .ux-accesos button:first-child svg {
+  color: #294c40;
+}
+
+.dashboard .ux-accesos button:first-child b {
+  color: #e8c978;
+}
+
+.dashboard .doc.ux-consulta {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.dashboard .ux-consulta > header {
+  justify-content: flex-end;
+}
+
+.dashboard .ux-consulta > header h2 {
+  font-size: 17px;
+  letter-spacing: -.02em;
+}
+
+.dashboard .ux-consulta > header > div {
+  margin-right: auto;
+}
+
+.dashboard .ux-consulta :is(.ux-filtros, .ux-novedades, .ux-grafico, .ux-distribucion, .ux-mas, .ux-vencimientos),
+.dashboard .ux-consulta > details,
+.dashboard .ux-consulta > .doc-tabla {
+  border: 1px solid #dce6e1;
+  background: #fff;
+  border-radius: 13px;
+  margin: 0;
+  min-width: 0;
+}
+
+.dashboard .doc.ux-consulta .ux-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 15px;
+  background: white;
+}
+
+.ux-periodos,
+.ux-seleccion,
+.ux-academicos:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  min-width: 0;
+}
+
+.dashboard .doc.ux-consulta .ux-filtros label {
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  flex: 1 1 140px;
+}
+
+.dashboard .doc.ux-consulta .ux-periodos label:has(select) {
+  flex-basis: 195px;
+}
+
+.dashboard .doc.ux-consulta .ux-periodos button {
+  padding: 9px 11px;
+  min-height: 38px;
+}
+
+.dashboard .doc.ux-consulta .ux-periodos button[aria-expanded] {
+  margin-left: auto;
+}
+
+.ux-academicos:not([hidden]) {
+  border-top: 1px solid #e2ece8;
+  padding-top: 12px;
+}
+
+.dashboard .ux-consulta .ux-accionesReporte {
+  flex-wrap: wrap;
+}
+
+.dashboard .ux-consulta .ux-fechas {
+  color: #60736e;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .ux-consulta .ux-resumen .doc-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+}
+
+.dashboard .ux-consulta .ux-resumen .doc-metricas article {
+  border: 1px solid #dae5df;
+  border-radius: 12px;
+  padding: 15px 17px;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  align-content: start;
+}
+
+.dashboard .ux-consulta .doc-metricas article span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard .ux-consulta .doc-metricas article strong {
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.dashboard .ux-consulta .doc-metricas article:first-child {
+  background: #294c40;
+  color: white;
+}
+
+.dashboard .ux-consulta .doc-metricas article:nth-child(2) {
+  background: #e3f0ea;
+}
+
+.dashboard .ux-consulta .doc-metricas article:nth-child(3) {
+  background: #fcf4df;
+}
+
+.dashboard .ux-consulta summary {
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dashboard .ux-consulta :is(.ux-mas, .ux-distribucion, .ux-vencimientos) {
+  padding: 12px 15px;
+}
+
+.dashboard .ux-consulta .ux-mas {
+  margin-top: 10px;
+}
+
+.dashboard .ux-consulta details[open] > :is(.ux-resumen, .doc-grupos) {
+  margin-top: 14px;
+}
+
+.dashboard .ux-consulta .ux-hoy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(245px, 1fr);
+  gap: 14px;
+}
+
+.dashboard .ux-hoy > section {
+  padding: 18px;
+}
+
+.dashboard .ux-hoy h3 {
+  font-size: 16px;
+  letter-spacing: -.015em;
+}
+
+.ux-novedades article {
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2f0;
+}
+
+.ux-novedades p {
+  color: #61746c;
+  font-size: 13px;
+  padding: 14px 0;
+}
+
+.dashboard .ux-consulta .ux-novedades button {
+  margin-top: 13px;
+  font-size: 13px;
+  padding: 8px 12px;
+  min-height: 35px;
+}
+
+.dashboard .ux-consulta .ux-exportar {
+  gap: 8px;
+}
+
+.dashboard .ux-consulta .ux-exportar label {
+  margin-right: auto;
+  min-width: 0;
+}
+
+.dashboard .ux-consulta .ux-exportar button {
+  padding: 8px 12px;
+}
+
+.dashboard .doc.ux-consulta .ux-registros {
+  border-radius: 12px;
+  background: white;
+  overflow: auto;
+}
+
+.dashboard .doc.ux-consulta .ux-registros :is(td, th) {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+.dashboard .doc.ux-consulta .ux-registros th {
+  background: #e9f1ee;
+}
+
+.dashboard .doc.ux-consulta .ux-registros progress {
+  display: block;
+  height: 7px;
+  width: 100%;
+  margin: 7px 0;
+  accent-color: #356356;
+}
+
+.dashboard .doc.ux-consulta .ux-registros .ux-identidad span {
+  border-radius: 50%;
+  background: #e4eeec;
+  color: #294c40;
+}
+
+.dashboard .doc.ux-consulta .ux-registros tr:hover td {
+  background: #f6faf8;
+}
+
+.dashboard .ux-consulta > details:last-child {
+  padding: 12px;
+}
+
+@media (max-width: 1080px) {
+  .dashboard .agenda .controlesMes {
+    grid-template-columns: 1fr 1.25fr;
+  }
+
+  .dashboard .agenda .controlesMes .selectorDoc {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .agenda .horarios-acciones {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 790px) {
+  .dashboard .ux-consulta .ux-hoy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard .agenda .horarios-acciones {
+    gap: 6px;
+  }
+
+  .dashboard .agenda .horarios-acciones :is(button, .doc > button) {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+
+  .dashboard .ux-accesos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard .agenda .controlesMes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .dashboard .agenda .ux-periodo label {
+    margin-left: 0;
+  }
+
+  .dashboard .agenda .ux-periodo button {
+    padding: 7px 11px;
+  }
+
+  .dashboard .agenda .ux-periodo > b {
+    font-size: 12px;
+  }
+
+  .dashboard .ux-accesos button {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .dashboard .ux-consulta .ux-resumen .doc-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dashboard .ux-consulta .ux-resumen .doc-metricas article {
+    padding: 12px;
+  }
+
+  .dashboard .ux-consulta .doc-metricas article strong {
+    font-size: 21px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-filtros {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-filtros label {
+    flex-basis: 125px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-exportar label {
+    flex-basis: 100%;
+  }
+
+  .dashboard .agenda .controlesMes :is(select, input) {
+    font-size: 14px;
+  }
+}
+
+@media print {
+  .dashboard .ux-consulta :is(.ux-consulta-cabecera, .ux-accionesReporte) {
+    display: none;
+  }
+}
+
+.dashboard .ux-consulta .ux-exportar label {
+  flex: 0 1 240px;
+  max-width: 100%;
+}
+
+.dashboard .ux-consulta .ux-grafico article > div {
+  height: 170px;
+}
+
+.dashboard .ux-consulta .ux-grafico > p {
+  margin: 14px 0;
+}
+
+.dashboard .ux-consulta .ux-grafico i + i {
+  margin-inline-start: 15px;
+}
+
+.dashboard .ux-consulta .ux-grafico > div {
+  margin-top: 16px;
+}
+
+.dashboard .ux-consulta .ux-grafico small {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.dashboard .ux-consulta .ux-accionesReporte {
+  justify-content: flex-start;
+}
+
+.dashboard .ux-consulta .ux-periodos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.dashboard .ux-consulta .ux-consulta-cabecera h2 {
+  font-size: 16px;
+}
+
+@media (min-width: 601px) and (max-width: 1100px) {
+  .dashboard .ux-consulta .ux-resumen .doc-metricas:has( > article:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 740px) {
+  .dashboard .sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 12px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .dashboard .sidebar .logout {
+    margin: 0;
+    padding: 7px;
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 12px;
+    gap: 4px;
+    align-self: center;
+  }
+
+  .dashboard .sidebar .brand {
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .dashboard .sidebar .brand strong {
+    font-size: 10px;
+  }
+
+  .dashboard .sidebar .brand .brand-mark {
+    height: 32px;
+    width: 32px;
+    flex: 0 0 32px;
+  }
+
+  .dashboard .sidebar nav {
+    grid-column: 1/-1;
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+
+  .dashboard .sidebar nav .nav-item {
+    padding: 7px 10px;
+    font-size: 13px;
+    gap: 7px;
+    min-height: 38px;
+  }
+
+  .dashboard .dash-main {
+    padding-top: 14px;
+  }
+
+  .dashboard .dash-heading {
+    margin-bottom: 16px;
+  }
+
+  .dashboard .agenda .horarios-acciones {
+    row-gap: 7px;
+  }
+
+  .dashboard .ux-consulta .ux-grafico article > div {
+    height: 120px;
+  }
+
+  .dashboard .ux-consulta .ux-grafico > div {
+    gap: 3px;
+  }
+
+  .dashboard .ux-consulta .ux-grafico small {
+    font-size: 10px;
+  }
+
+  .dashboard .ux-consulta .ux-exportar label {
+    flex: 1 1 175px;
+  }
+}
+
+@media (max-width: 450px) {
+  .dashboard .agenda .horarios-acciones {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .dashboard .agenda .horarios-acciones button,
+  .dashboard .agenda .horarios-acciones .doc > button {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .dashboard .agenda .ux-tools {
+    gap: 8px;
+  }
+
+  .dashboard .agenda .ux-tools [role="group"] button {
+    padding: 6px 13px;
+  }
+
+  .dashboard .ux-consulta .ux-filtros input[type=date] {
+    appearance: none;
+  }
+
+  .dashboard .ux-consulta .ux-exportar label {
+    flex-basis: 100%;
+  }
+
+  .dashboard .ux-consulta .ux-hoy section {
+    padding: 12px;
+  }
+
+  .dashboard .ux-consulta .ux-periodos {
+    gap: 6px;
+  }
+
+  .dashboard .ux-consulta .ux-periodos button {
+    font-size: 12px;
+  }
+
+  .dashboard .ux-consulta .ux-resumen .doc-metricas:has( > article:nth-child(3):last-child) article:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+@media (max-width: 365px) {
+  .dashboard .sidebar .brand div > span {
+    display: none;
+  }
+
+  .dashboard .sidebar .logout {
+    padding: 4px;
+    font-size: 11px;
+  }
+}
+
+.dashboard .agenda .ux-coincidentes {
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  width: min(430px, 91vw);
+  max-height: 78dvh;
+  color: #294c40;
+  background: white;
+  overflow: auto;
+  margin: auto;
+  box-shadow: 0 18px 70px #172d2730;
+}
+
+.ux-coincidentes::backdrop {
+  background: #183a3359;
+  backdrop-filter: blur(2px);
+}
+
+.dashboard .agenda .ux-coincidentes header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f1f6f4;
+  padding: 14px 17px;
+}
+
+.ux-coincidentes header h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.dashboard .agenda .ux-coincidentes button {
+  background: white;
+  border: 1px solid #d6e5de;
+  color: #294c40;
+  font-size: 14px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dashboard .agenda .ux-coincidentes > button {
+  text-align: left;
+  margin: 0;
+  padding: 14px 18px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #e3ece8;
+  display: grid;
+  gap: 4px;
+  border-radius: 0;
+}
+
+.dashboard .agenda .ux-coincidentes button:hover {
+  background: #e4eeec;
+}
+
+.dashboard .agenda .ux-coincidentes small {
+  color: #556f66;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada {
+  gap: 2px;
+  padding: 6px;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > strong {
+  white-space: normal;
+  line-height: 1.2;
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > :is(strong, span, small) {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > span {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > :is(small, span) {
+  line-height: 1.2;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > small {
+  font-size: 11px;
+}
+
+.dashboard .agenda .ux-dia .ux-jornada > small:last-child {
+  margin-top: 1px;
+  font-weight: 600;
+}
+
+.dashboard .ux-consulta .ux-atajos-fecha {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dashboard .doc.ux-consulta .ux-exportar > label {
+  flex: 0 1 225px;
+  max-width: 100%;
+}
+
+.dashboard .ux-consulta .ux-registros .ux-identidad strong {
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .dashboard .doc.ux-consulta .ux-periodos .ux-atajos-fecha button {
+    padding-inline: 8px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-periodos button[aria-expanded] {
+    margin-left: 0;
+  }
+}
+
+.dashboard .agenda .ux-semana > b {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 4;
+}
+
+.dashboard .agenda .ux-semana > button[aria-current=date] {
+  color: #294c40;
+  background: #e4eeec;
+  box-shadow: inset 0 -3px #c5a14a;
+}
+
+.dashboard .agenda .ux-semana {
+  position: relative;
+}
+
+.dashboard .agenda .ux-semana aside {
+  z-index: 2;
+}
+
+.dashboard .agenda .ux-semana > button {
+  z-index: 3;
+}
+
+.dashboard .agenda .ux-semana .ux-jornada:focus-visible {
+  outline-offset: -3px;
+}

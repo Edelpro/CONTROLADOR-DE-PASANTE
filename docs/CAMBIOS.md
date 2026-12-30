@@ -96,3 +96,14 @@ Comparación SHA-256 contra manifest.csv. Se omiten dependencias instaladas, con
 - Textos, estados, fechas e historial en lenguaje común: `frontend/src/services/textos.ts`.
 - Directorio primero en Usuarios y Pasantes, próximo turno en el Inicio del pasante, días por botones y copia con campo de fecha en Horarios: `frontend/src/pages/Claridad.css` y sus componentes.
 - Reglas de asistencia con explicación y los mismos límites que acepta el servidor.
+
+## Reorganización del código · 29 de diciembre de 2026
+
+Las listas anteriores conservan los nombres que tenían los archivos en su momento. La ubicación actual está en [ESTRUCTURA.md](ESTRUCTURA.md).
+
+- Las pantallas de Asistencia y Horarios, de más de mil líneas cada una, se dividieron en archivos con una sola tarea. Se agruparon en `frontend/src/pages` por sección.
+- Los estilos se reunieron en `frontend/src/estilos` con un orden explicado. Se quitaron los que no se usaban.
+- `gestion.py` se repartió entre los módulos a los que pertenecía cada ruta. Las reglas pasaron de `routers` a `services`. Las direcciones y las respuestas de la API no cambiaron.
+- Se retiraron los archivos de ejemplo de Vite, `probar_login.py` y una creación de tablas que ya cubre `database/esquema.sql`.
+- Se añadió la ayuda «¿Cómo se usa?» en cada sección, el arranque con doble clic y el cambio de mes con flechas en Mi horario.
+- «Restablecer» reemplaza a «Limpiar filtros» en Reportes. Las horas se escriben con coma decimal.

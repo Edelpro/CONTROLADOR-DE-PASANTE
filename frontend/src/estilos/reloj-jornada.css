@@ -1,0 +1,909 @@
+/* Reloj de la jornada y lista diaria de asistencia. */
+
+/* Jornada seleccionada y planilla de marcaciones. */
+.dashboard .doc.ux-consulta.con-reloj {
+  --r-texto: #213c35;
+  --r-gris: #566962;
+  --r-linea: #e2e9e6;
+  --r-fondo: #f1f5f3;
+  --r-verde: #294c40;
+  --r-barra: #3d8271;
+  gap: 14px;
+  container: asistencia / inline-size;
+}
+
+.con-reloj :is(.reloj-herramientas, .reloj-fecha, .reloj-acciones, .reloj-atajos, .reloj-buscador, .reloj-tarjeta header, .reloj-marca, .reloj-titular, .reloj-progreso, .reloj-par) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.con-reloj :is(.reloj-herramientas, .reloj-buscador, .reloj-marca) {
+  justify-content: space-between;
+}
+
+.dashboard .doc.con-reloj :is(.reloj-herramientas, .reloj-atajos, .reloj-lateral, .reloj-fila) button,
+.dashboard .doc.con-reloj button.reloj-limpiar {
+  margin: 0;
+  min-height: 34px;
+  width: auto;
+  line-height: 1.3;
+  background: white;
+  border: 1px solid #d5e2dc;
+  color: var(--r-verde);
+  box-shadow: none;
+  border-radius: 8px;
+  font: 600 13px system-ui;
+  padding: 8px 12px;
+}
+
+.dashboard .doc.con-reloj .reloj-fecha button:first-child,
+.dashboard .doc.con-reloj .reloj-fecha button:nth-child(3) {
+  font: 500 20px/1 system-ui;
+  padding: 5px 10px;
+}
+
+.dashboard .doc.con-reloj .reloj-fecha button.reloj-elegir-dia {
+  font-size: 14px;
+  background: transparent;
+  border: none;
+  padding-inline: 4px;
+}
+
+.dashboard .doc.con-reloj .reloj-atajos button {
+  border-radius: 24px;
+  font-size: 12px;
+  padding: 7px 14px;
+  min-height: 32px;
+}
+
+.dashboard .doc.con-reloj .reloj-atajos button[aria-pressed=true],
+.dashboard .doc.con-reloj .reloj-herramientas .reloj-acciones button:last-child,
+.dashboard .doc.con-reloj .reloj-lateral button.reloj-personal {
+  background: var(--r-verde);
+  color: white;
+  border-color: var(--r-verde);
+}
+
+.dashboard .doc.con-reloj :is(.reloj-atajos, .reloj-herramientas, .panel-reloj) button:enabled:hover {
+  box-shadow: inset 0 -2px #c5a14a;
+}
+
+.dashboard .doc.con-reloj button.reloj-limpiar {
+  justify-self: start;
+  font-size: 12px;
+}
+
+.panel-reloj {
+  display: grid;
+  grid-template-columns: minmax(202px, 22%) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+  color: var(--r-texto);
+}
+
+.reloj-lateral {
+  min-width: 0;
+  position: sticky;
+  top: 14px;
+}
+
+.reloj-tarjeta,
+.reloj-lista,
+.reloj-indicadores {
+  min-width: 0;
+  border-radius: 15px;
+  border: 1px solid var(--r-linea);
+  background: white;
+  box-shadow: 0 3px 12px #25493a05;
+}
+
+.dashboard .doc .reloj-tarjeta {
+  padding: 18px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc .reloj-tarjeta header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.dashboard .doc .panel-reloj h3 {
+  font-size: 16px;
+  color: var(--r-texto);
+  margin: 0;
+  letter-spacing: -.3px;
+}
+
+.dashboard .doc .reloj-tarjeta h4 {
+  font-size: 12px;
+  margin: 8px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--r-linea);
+}
+
+.dashboard .doc .reloj-tarjeta p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--r-gris);
+  margin: 0;
+}
+
+.reloj-titular {
+  flex-wrap: nowrap;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dashboard .doc .reloj-tarjeta p.reloj-estado {
+  justify-self: start;
+  background: #e8f2ec;
+  color: #2a5446;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 4px 9px;
+  font-weight: 600;
+}
+
+.reloj-tiempo {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.reloj-tiempo strong {
+  font-size: clamp(21px, 2.1vw, 30px);
+  letter-spacing: -.7px;
+  line-height: 1.17;
+}
+
+.reloj-tiempo span {
+  color: var(--r-gris);
+  font-size: 13px;
+}
+
+.reloj-tarjeta small {
+  font-size: 12px;
+  color: #427668;
+}
+
+.reloj-marca {
+  font-size: 12px;
+  padding: 3px 0;
+}
+
+.reloj-marca span:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #69a58d;
+  margin-right: 7px;
+  border-radius: 100%;
+}
+
+.dashboard .doc.con-reloj .reloj-lateral button {
+  margin-top: 6px;
+  white-space: normal;
+  font-size: 12px;
+}
+
+.reloj-lista {
+  overflow: clip;
+}
+
+.reloj-buscador {
+  padding: 14px 17px;
+  gap: 12px;
+}
+
+.reloj-buscador h3 span {
+  font-size: 12px;
+  border-radius: 12px;
+  background: #e8f2ec;
+  color: #37594d;
+  padding: 2px 7px;
+  margin-left: 5px;
+}
+
+.dashboard .doc.con-reloj .reloj-buscador input {
+  width: min(235px, 100%);
+  height: 35px;
+  min-height: 35px;
+  font-size: 13px;
+  border: 1px solid #d7e3de;
+  background: #fbfcfc;
+  color: var(--r-texto);
+  border-radius: 8px;
+  padding: 6px 11px;
+}
+
+.dashboard .doc.con-reloj .reloj-lista table {
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-texto);
+  white-space: normal;
+  font-size: 13px;
+  text-align: left;
+}
+
+.dashboard .doc.con-reloj .reloj-lista :is(th, td) {
+  border: 0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 16px 10px;
+}
+
+.dashboard .doc.con-reloj .reloj-lista thead th {
+  background: #eef3f1;
+  font: 650 12px system-ui;
+  color: #3b5149;
+  padding-block: 14px;
+}
+
+.reloj-lista thead th:first-child {
+  width: 32%;
+  padding-left: 44px !important;
+}
+
+.reloj-lista thead th:nth-child(2) {
+  width: 17%;
+}
+
+.reloj-lista thead th:nth-child(3) {
+  width: 23%;
+}
+
+.dashboard .doc.con-reloj .reloj-fila {
+  border-top: 1px solid var(--r-linea);
+}
+
+.dashboard .doc.con-reloj .reloj-fila :is(th, td) {
+  background: #fff;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.dashboard .doc.con-reloj .reloj-fila:is(:hover, [data-abierto=true]) :is(th, td) {
+  background: #f7fbf9;
+}
+
+.dashboard .doc.con-reloj .reloj-fila button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  text-align: left;
+  font-size: 13px;
+  color: var(--r-texto);
+  min-height: 34px;
+  padding: 2px 3px;
+  background: transparent;
+  border: 0;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.reloj-fila button svg {
+  flex: none;
+  transition: transform .15s;
+}
+
+.reloj-fila button[aria-expanded=true] svg {
+  transform: rotate(180deg);
+}
+
+.reloj-avatar {
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: #e2eeea;
+  color: #285b49;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  font: 700 12px system-ui;
+}
+
+.reloj-avatar[data-tono="1"] {
+  background: #faf0d2;
+  color: #745817;
+}
+
+.reloj-avatar[data-tono="2"] {
+  background: #daebf5;
+  color: #355778;
+}
+
+.reloj-avatar[data-tono="3"] {
+  background: #f8e4db;
+  color: #8a473b;
+}
+
+.reloj-avatar[data-tono="4"] {
+  background: #eae6f6;
+  color: #57487f;
+}
+
+.dashboard .doc.con-reloj .reloj-fila small {
+  display: block;
+  font-size: 11px;
+  color: var(--r-gris);
+  margin: 3px 0 0;
+}
+
+.reloj-progreso {
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.dashboard .doc.con-reloj .reloj-progreso progress {
+  flex: 1 0 50px;
+  width: 45%;
+  max-width: 100px;
+  height: 6px;
+  border: 0;
+  appearance: none;
+  background: #ebefef;
+  accent-color: var(--r-barra);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0;
+}
+
+.reloj-progreso progress::-webkit-progress-bar {
+  background: #ebefef;
+}
+
+.reloj-progreso progress::-webkit-progress-value {
+  background: var(--r-barra);
+  border-radius: 10px;
+}
+
+.reloj-progreso progress::-moz-progress-bar {
+  background: var(--r-barra);
+}
+
+.reloj-par {
+  font-size: 12px;
+  gap: 2px 9px;
+  color: #52675d;
+}
+
+.reloj-par b {
+  color: var(--r-texto);
+  font-weight: 650;
+}
+
+.dashboard .doc.con-reloj .reloj-fila small[data-estado="Presente"] {
+  color: #227353;
+  font-weight: 650;
+}
+
+.dashboard .doc.con-reloj .reloj-fila small:is([data-estado="Incompleta"], [data-estado="Ausente"], [data-estado="Salida pendiente"]) {
+  color: #9b5129;
+}
+
+.reloj-detalle[hidden] {
+  display: none !important;
+}
+
+.dashboard .doc.con-reloj .reloj-detalle td {
+  background: #f6faf8;
+  padding: 2px 18px 14px;
+}
+
+.reloj-detalle article {
+  padding: 12px 0;
+}
+
+.reloj-detalle h4,
+.dashboard .doc .reloj-detalle p {
+  margin: 7px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.reloj-detalle article + article {
+  border-top: 1px solid #d7e6df;
+}
+
+.reloj-pasos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.reloj-pasos div {
+  display: grid;
+  gap: 4px;
+  background: white;
+  border: 1px solid #e1ebe5;
+  border-radius: 9px;
+  padding: 11px;
+}
+
+.reloj-pasos small {
+  color: var(--r-gris);
+}
+
+.reloj-detalle form {
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reloj-detalle .doc-form :is(select, input, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.reloj-lista > p[role=status] {
+  padding: 20px;
+}
+
+.reloj-indicadores {
+  padding: 12px 16px;
+  color: var(--r-gris);
+  font-size: 12px;
+}
+
+.reloj-indicadores[open] summary {
+  margin-bottom: 12px;
+}
+
+@container asistencia (max-width: 920px) {
+  .panel-reloj {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dashboard .doc .reloj-tarjeta {
+    padding: 13px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila :is(th, td) {
+    padding: 14px 7px;
+  }
+
+  .reloj-lista thead th:first-child {
+    width: 32%;
+    padding-left: 20px !important;
+  }
+
+  .reloj-lista thead th:nth-child(2) {
+    width: 20%;
+  }
+
+  .reloj-progreso {
+    flex-direction: column-reverse;
+    align-items: start;
+  }
+
+  .dashboard .doc.con-reloj .reloj-progreso progress {
+    flex: none;
+    width: 90%;
+  }
+
+  .reloj-pasos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container asistencia (max-width: 780px) {
+  .panel-reloj {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reloj-lateral {
+    position: static;
+  }
+
+  .dashboard .doc .reloj-tarjeta {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .dashboard .doc .reloj-tarjeta header {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  .reloj-titular {
+    flex: 1 1 175px;
+  }
+
+  .dashboard .doc .reloj-tarjeta h4 {
+    flex-basis: 100%;
+    margin: 0;
+    padding-top: 8px;
+  }
+
+  .reloj-marca {
+    gap: 7px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta button {
+    margin: 0;
+  }
+
+  .reloj-lista thead th:first-child {
+    width: 30%;
+  }
+}
+
+@container asistencia (max-width: 610px) {
+  .reloj-acciones {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .reloj-fecha {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fecha button.reloj-elegir-dia {
+    font-size: 12px;
+    min-width: 0;
+  }
+
+  .dashboard .doc.con-reloj .reloj-atajos button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-lista table,
+  .reloj-lista tbody {
+    display: block;
+  }
+
+  .dashboard .doc.con-reloj .reloj-lista thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .dashboard .doc.con-reloj .reloj-lista .reloj-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 15px;
+    gap: 11px 8px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila :is(td, th) {
+    display: block;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila :is(th, td:last-child) {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila td::before {
+    content: attr(data-campo);
+    display: block;
+    font-size: 11px;
+    color: #5a7066;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila td:last-child::before {
+    display: none;
+  }
+
+  .dashboard .doc.con-reloj .reloj-detalle:not([hidden]),
+  .dashboard .doc.con-reloj .reloj-detalle td {
+    display: block;
+  }
+
+  .reloj-buscador input {
+    flex: 1;
+    min-width: 125px;
+  }
+
+  .reloj-pasos div {
+    padding: 7px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-detalle td {
+    padding: 4px 12px 12px;
+  }
+
+  .dashboard .doc .reloj-tarjeta {
+    gap: 7px 10px;
+  }
+
+  .dashboard .doc .reloj-tarjeta h4 {
+    font-size: 12px;
+  }
+
+  .dashboard .doc .reloj-tarjeta .reloj-tiempo strong {
+    font-size: 20px;
+  }
+}
+
+/* La fila completa conserva la altura compacta de la planilla. */
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+  padding: 1px 3px;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #223e35;
+  min-height: 34px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+
+.dashboard .doc.con-reloj .reloj-fila button > span:last-child {
+  flex: 1;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila button:hover {
+  box-shadow: none;
+  color: #346854;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-fila small {
+  font-weight: 450;
+  font-size: 11.5px;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila small[data-estado="Presente"] {
+  color: #1e7252;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-tarjeta header {
+  justify-content: flex-start;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila :is(th, td) {
+  padding-block: 13px;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila td:last-child {
+  padding-right: 14px;
+}
+
+.dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila[data-abierto=true] th {
+  box-shadow: inset 3px 0 #c5a14a;
+}
+
+.dashboard .doc.con-reloj .reloj-fila button:focus-visible {
+  outline: 2px solid #866c2a;
+  outline-offset: 1px;
+}
+
+.dashboard .doc .reloj-buscador h3 {
+  font-size: 15px;
+}
+
+.dashboard .doc.con-reloj .reloj-tarjeta p {
+  font-size: 13px;
+}
+
+.dashboard .doc.con-reloj .reloj-tarjeta .reloj-estado {
+  color: #294c40;
+  background: #e4eeec;
+  font-size: 12px;
+}
+
+.dashboard .doc.con-reloj .reloj-lista .reloj-detalle article h4 {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dashboard .doc.con-reloj .reloj-lista .reloj-detalle article p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard .doc.con-reloj .reloj-pasos div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc.con-reloj .reloj-tarjeta .reloj-marca b {
+  font-size: 12px;
+}
+
+.dashboard .doc.con-reloj .reloj-tarjeta .reloj-tiempo {
+  letter-spacing: -.5px;
+}
+
+.dashboard .doc.con-reloj .reloj-tarjeta > small {
+  white-space: normal;
+}
+
+@container asistencia (max-width: 610px) {
+  .dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila :is(th, td) {
+    padding: 0;
+  }
+
+  .dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila[data-abierto=true] th {
+    box-shadow: none;
+  }
+
+  .dashboard .doc.ux-consulta.con-reloj .reloj-lista .reloj-fila[data-abierto=true] {
+    box-shadow: inset 3px 0 #c5a14a;
+  }
+}
+
+.dashboard .doc.con-reloj .reloj-atajos .reloj-estado-movil {
+  display: none;
+}
+
+@container asistencia (max-width: 610px) {
+  .dashboard .doc.con-reloj .reloj-atajos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-atajos button {
+    display: none;
+  }
+
+  .dashboard .doc.con-reloj .reloj-atajos .reloj-estado-movil {
+    font-size: 12px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .dashboard .doc.con-reloj .reloj-atajos .reloj-estado-movil select {
+    flex: 1;
+    min-width: 0;
+    min-height: 35px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .dashboard .doc.ux-consulta.con-reloj {
+    gap: 10px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-acciones {
+    justify-content: flex-start;
+  }
+
+  .dashboard .doc.con-reloj .reloj-herramientas {
+    gap: 7px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fecha .reloj-elegir-dia {
+    text-transform: none;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta h4 {
+    font-size: 12px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-fila td:last-child {
+    padding-right: 0;
+  }
+}
+
+/* Mantener juntos las etiquetas, las cifras y sus unidades en las tarjetas del teléfono. */
+.con-reloj :is(.reloj-tiempo, .reloj-par>span, .reloj-progreso span, .reloj-indicadores time) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard .doc.con-reloj :is(.reloj-titular strong, .reloj-fila button>span:last-child, .reloj-fila small) {
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
+}
+
+@container asistencia (max-width: 610px) {
+  .dashboard .doc.con-reloj .reloj-tarjeta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 12px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta > :is(header, h4, p, button, .reloj-titular, .reloj-marca) {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta > small {
+    text-align: right;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta .reloj-estado {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta button {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta :is(h4, p) {
+    overflow-wrap: break-word;
+  }
+
+  .dashboard .doc.con-reloj .reloj-par {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-par span {
+    display: grid;
+    gap: 2px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-par b {
+    font-size: 14px;
+  }
+
+  .dashboard .doc.con-reloj .reloj-pasos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard .doc.con-reloj .reloj-indicadores time {
+    display: block;
+  }
+}
+
+@container asistencia (max-width: 320px) {
+  .dashboard .doc.con-reloj .reloj-tarjeta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard .doc.con-reloj .reloj-tarjeta > small {
+    text-align: left;
+  }
+
+  .dashboard .doc.con-reloj .reloj-par {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard .doc.con-reloj .reloj-par span {
+    display: flex;
+    justify-content: space-between;
+  }
+}

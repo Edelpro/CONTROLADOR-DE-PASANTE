@@ -1,4 +1,6 @@
-from datetime import datetime, timedelta, timezone
+"""Comprobación de la contraseña y bloqueo temporal después de varios intentos fallidos."""
+
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -46,7 +48,7 @@ def autenticar_usuario(db: Session, usuario: str, password: str) -> Usuario | No
     if not es_cedula and usuario_db.rol.nombre != "ADMINISTRADOR":
         return None
 
-    ahora = datetime.now(timezone.utc)
+    ahora = datetime.now(UTC)
 
     if usuario_db.bloqueado_hasta:
         if usuario_db.bloqueado_hasta > ahora:

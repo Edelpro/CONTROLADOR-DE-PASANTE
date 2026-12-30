@@ -2,8 +2,10 @@
 
 from pathlib import Path
 from secrets import token_hex
-from sqlalchemy import text
+
 from psycopg import sql
+from sqlalchemy import text
+
 from app.core.database import engine
 from migrar import aplicar, pruebas
 

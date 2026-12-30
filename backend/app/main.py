@@ -1,3 +1,5 @@
+"""Aplicación del servidor: reúne las rutas, protege las respuestas y traduce los errores."""
+
 import logging
 
 from fastapi import Depends, FastAPI
@@ -8,16 +10,17 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import obtener_usuario_actual, requerir_administrador
+from app.core.dependencies import requerir_administrador
 from app.core.validaciones import responder_validacion
 from app.models.usuario import Usuario
 from app.routers import (
     asistencia,
+    auditoria,
     auth,
     control_qr,
-    gestion,
     horarios,
     pasantes,
+    perfil,
     planificacion,
     usuarios,
 )
@@ -34,21 +37,6 @@ app.add_exception_handler(RequestValidationError, responder_validacion)
 def inicio():
 
     return {"mensaje": "Bienvenido al sistema", "estado": "Servidor funcionando"}
-
-
-@app.get("/me", tags=["Mi perfil"])
-def mi_perfil(usuario: Usuario = Depends(obtener_usuario_actual)):
-
-    return {
-        "id_usuario": usuario.id_usuario,
-        "nombres": usuario.nombres,
-        "apellidos": usuario.apellidos,
-        "correo": usuario.correo,
-        "usuario": usuario.usuario,
-        "rol": usuario.rol.nombre,
-        "activo": usuario.activo,
-        "ultimo_acceso": usuario.ultimo_acceso,
-    }
 
 
 @app.get("/roles", tags=["Administración"])
@@ -68,16 +56,16 @@ def obtener_roles(
     return [dict(fila) for fila in resultado.mappings()]
 
 
-# El orden define la prioridad de resolución de las rutas de cada módulo.
 for modulo in (
     auth,
+    perfil,
     usuarios,
     pasantes,
     horarios,
     planificacion,
     control_qr,
-    gestion,
     asistencia,
+    auditoria,
 ):
     app.include_router(modulo.router)
 

@@ -1,3 +1,4 @@
+/** Revisión de formularios antes de enviarlos, con mensajes por campo. */
 
 const nombres: Record<string, string> = {
   user: 'Cédula o usuario',

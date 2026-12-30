@@ -4,7 +4,9 @@ FastAPI, SQLAlchemy y PostgreSQL · React y TypeScript con Vite
 
 ## Abrir el proyecto en esta computadora
 
-Abre PowerShell en la carpeta del proyecto. En una instalación nueva, completa primero los pasos de preparación y compilación indicados más abajo. Para ejecutar el sistema integrado, utiliza una sola terminal.
+Haz doble clic en **Iniciar-Sistema.cmd**. El programa se abre solo en el navegador. Deja la ventana abierta mientras lo uses y ciérrala para apagarlo.
+
+También puedes iniciarlo a mano. Abre PowerShell en la carpeta del proyecto. En una instalación nueva, completa primero los pasos de preparación y compilación indicados más abajo. Para ejecutar el sistema integrado, utiliza una sola terminal.
 
 ```powershell
 Set-Location .\backend
@@ -68,12 +70,11 @@ Para consultar el estado desde PowerShell sin modificar datos, abre backend y ej
 
 ## Organización del código
 
-- [La API](backend/app/main.py) registra las rutas de cada módulo. Los servicios calculan jornadas, horarios y reportes. Los cambios de estructura se versionan en [backend/migrations](backend/migrations).
-- [Dashboard](frontend/src/pages/Dashboard.tsx) utiliza el [menú de cada rol](frontend/src/services/roles.ts). La API verifica los permisos de cada operación.
-- [Asistencia](frontend/src/pages/Asistencia.tsx) coordina los filtros y la actualización. [ResumenReporte](frontend/src/components/ResumenReporte.tsx) muestra agrupaciones y totales. El [servicio de asistencia](frontend/src/services/asistenciaService.ts) reúne las fechas locales y las marcas por turno.
+[Qué hace cada parte del programa](docs/ESTRUCTURA.md) explica las carpetas, dónde está cada sección y dónde se hace cada cambio. Cada archivo comienza con una línea que indica su propósito.
 
 ## Ayuda y operación
 
+- Dentro del programa, el botón «¿Cómo se usa?» explica cada sección paso a paso.
 - [Manual para los tres roles](docs/MANUAL.md).
 - [Datos, recuperación, despliegue y HTTPS](docs/OPERACION.md).
 - [Rutas por perfil](docs/RUTAS.md).

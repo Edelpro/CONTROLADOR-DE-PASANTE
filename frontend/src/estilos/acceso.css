@@ -1,0 +1,247 @@
+/* Pantalla de entrada: presentación, formulario de cédula y contraseña, logotipo. */
+
+.login-layout {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  background: #294c40;
+  padding: 18px;
+  gap: 18px;
+}
+
+.institution {
+  background: #f3f8f5;
+  color: #294c40;
+  padding: clamp(26px, 4vw, 62px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  border-radius: 38px 90px 38px 38px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+
+.brand strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  line-height: 1.6;
+}
+
+.brand div > span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: .85;
+}
+
+.mission {
+  max-width: 600px;
+  align-self: center;
+  width: 100%;
+  text-align: center;
+}
+
+.medical-art {
+  display: block;
+  width: min(100%, 530px);
+  height: auto;
+  max-height: 39vh;
+  margin: 0 auto 15px;
+}
+
+.mission h1 {
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+  margin: 0 0 14px;
+  font-weight: 680;
+}
+
+.mission p {
+  font-size: clamp(15px, 1.5vw, 19px);
+  line-height: 1.6;
+  color: #527166;
+  margin: 0;
+}
+
+.institution footer {
+  font-size: 12px;
+  color: #537369;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+
+.login-area {
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 60px 36px 80px;
+}
+
+.login-card {
+  width: min(100%, 430px);
+}
+
+.login-card h2 {
+  font-size: clamp(38px, 5vw, 53px);
+  letter-spacing: -1.8px;
+  margin: 0 0 8px;
+  font-weight: 680;
+}
+
+.muted {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.login-card > .muted {
+  color: #b9d2c6;
+  margin: 0 0 35px;
+  font-size: 16px;
+}
+
+.login-card form {
+  display: grid;
+  gap: 11px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 14px;
+  display: block;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 48px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 15px;
+  color: var(--forest);
+}
+
+input::placeholder {
+  color: #8c9c95;
+}
+
+.login-card input {
+  border: 1px solid #527166;
+  background: #1e3d33;
+  color: #fff;
+  border-radius: 28px;
+  min-height: 55px;
+  padding-left: 21px;
+}
+
+.login-card input::placeholder {
+  color: #a9c2b6;
+}
+
+.login-card label:not(:first-child) {
+  margin-top: 10px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 88px;
+}
+
+.show {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  bottom: 6px;
+  border: 0;
+  background: none;
+  color: #daceaa;
+  font-size: 13px;
+  padding: 0 12px;
+}
+
+.primary {
+  background: var(--gold);
+  color: #1c352e;
+  border: 0;
+  border-radius: 12px;
+  min-height: 51px;
+  padding: 13px 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: background .15s;
+}
+
+.primary:hover {
+  background: #d5b65e;
+}
+
+.login-card .primary {
+  margin-top: 13px;
+  border-radius: 28px;
+  min-height: 55px;
+}
+
+.primary span {
+  font-size: 20px;
+}
+
+.help {
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  color: #b9d2c6;
+  margin: 23px 0 29px;
+}
+
+.security {
+  border-top: 1px solid #557367;
+  padding-top: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: #c4d8ce;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #76aa90;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.login-area > footer {
+  position: absolute;
+  bottom: 22px;
+  font-size: 12px;
+  color: #b9d2c6;
+}
+
+.mobile-brand {
+  display: none;
+}

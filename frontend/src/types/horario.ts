@@ -1,3 +1,4 @@
+/** Turnos: catálogo, datos que se envían y turno guardado. */
 
 export interface TipoTurno {
   id_tipo_turno: number

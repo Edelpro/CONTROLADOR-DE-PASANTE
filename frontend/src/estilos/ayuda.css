@@ -1,0 +1,153 @@
+/* Botón y ventana «¿Cómo se usa?» de cada sección. */
+.dashboard .boton-ayuda {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid #b9cfc4;
+  border-radius: 99px;
+  background: white;
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.dashboard .boton-ayuda:hover {
+  background: var(--mist);
+}
+
+.dashboard dialog.ayuda {
+  width: min(600px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  color: var(--forest);
+  box-shadow: 0 24px 70px #15312940;
+}
+
+.dashboard dialog.ayuda::backdrop {
+  background: #15312988;
+}
+
+.ayuda header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ayuda h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.ayuda header button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mist);
+  color: var(--forest);
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Los pasos llevan el número en un círculo para seguirlos con facilidad. */
+.ayuda ol {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.ayuda li {
+  position: relative;
+  min-height: 30px;
+  padding: 3px 0 0 44px;
+  font-size: 16px;
+  line-height: 1.5;
+  counter-increment: paso;
+}
+
+.ayuda li::before {
+  content: counter(paso);
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ayuda > p {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  background: #faf6ea;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ayuda summary {
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ayuda dl {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ayuda dt {
+  font-weight: 700;
+}
+
+.ayuda dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.dashboard .ayuda-entendido {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--forest);
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .dashboard dialog.ayuda {
+    padding: 20px 18px;
+  }
+
+  .dashboard .dash-heading {
+    row-gap: 10px;
+  }
+}

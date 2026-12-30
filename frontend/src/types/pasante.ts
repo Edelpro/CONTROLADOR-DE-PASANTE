@@ -1,3 +1,5 @@
+/** Ficha académica: datos que se envían, respuesta y fila del directorio. */
+
 export type EstadoAcademico =
   | 'PENDIENTE'
   | 'ACTIVO'

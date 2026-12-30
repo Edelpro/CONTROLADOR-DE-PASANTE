@@ -1,6 +1,9 @@
-from fastapi import HTTPException
-from io import BytesIO
+"""Fotografías de identificación."""
+
 from base64 import b64decode, b64encode
+from io import BytesIO
+
+from fastapi import HTTPException
 from PIL import Image, ImageOps
 
 
@@ -23,8 +26,15 @@ def foto_segura(valor):
             salida = BytesIO()
             imagen.save(salida, "JPEG", quality=83, optimize=True)
             return "data:image/jpeg;base64," + b64encode(salida.getvalue()).decode()
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             422,
             "Fotografía inválida. Elige un JPG o PNG de hasta 2 MB y 16 megapíxeles.",
-        )
+        ) from exc
+
+
+# Solo se entregan imágenes con el formato que produce el sistema. Un valor antiguo o extraño se
+# trata como si no hubiera foto.
+def foto_visible(valor):
+    prefijos = ("data:image/jpeg;base64,", "data:image/png;base64,")
+    return valor if valor and valor.startswith(prefijos) else None

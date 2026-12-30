@@ -1,12 +1,16 @@
-from io import BytesIO, StringIO
+"""Descargas de asistencia en Excel, PDF y CSV."""
+
 import csv
+from io import BytesIO, StringIO
+
 from fastapi import Response
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from reportlab.lib.pagesizes import A3, landscape
-from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import simpleSplit
-from app.services.asistencia_service import ZONA
+from reportlab.pdfgen.canvas import Canvas
+
+from app.core.tiempo import ZONA
 
 CAMPOS = [
     "Inicio",
@@ -76,7 +80,7 @@ def filas(datos):
             f["anticipada"],
             f["alimentacion"],
             *[
-                round(f[k] / 60, 2) if f[k] != None else None
+                round(f[k] / 60, 2) if f[k] is not None else None
                 for k in ("programadas", "efectivas", "diferencia")
             ],
             movimientos + " " + detalle,
@@ -130,7 +134,7 @@ def exportar(formato, titulo, d):
             pdf.drawRightString(ancho - 26, 18, f"Página {pdf.getPageNumber()}")
             x = 28
             pdf.setFont("Helvetica-Bold", 8)
-            for titulo_col, w in zip(CAMPOS, medidas):
+            for titulo_col, w in zip(CAMPOS, medidas, strict=True):
                 pdf.drawString(x, y - 9, titulo_col)
                 x += w
             return y - 28
@@ -138,7 +142,7 @@ def exportar(formato, titulo, d):
         y = pagina()
         for fila in filas(d):
             columnas = []
-            for valor, w in zip(fila, medidas):
+            for valor, w in zip(fila, medidas, strict=True):
                 partes = []
                 for palabra in str(valor if valor is not None else "").split():
                     limite = int((w - 5) / 8)
@@ -152,7 +156,7 @@ def exportar(formato, titulo, d):
                     y = pagina()
                 pdf.setFont("Helvetica", 8)
                 x = 28
-                for col, w in zip(columnas, medidas):
+                for col, w in zip(columnas, medidas, strict=True):
                     if i < len(col):
                         pdf.drawString(x, y, col[i])
                     x += w

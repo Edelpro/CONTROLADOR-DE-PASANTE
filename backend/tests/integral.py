@@ -200,7 +200,9 @@ def verificar():
         "POST", "/horarios", admin, dict(turno, fecha=str(dia - timedelta(days=2))), 201
     )["id_horario"]
     # Publicar desde el detalle no debe revelar los demás borradores del mismo pasante.
-    calendario = f"/asistencia?desde={dia - timedelta(days=2)}&hasta={dia}&calendario=true"
+    calendario = (
+        f"/asistencia?desde={dia - timedelta(days=2)}&hasta={dia}&calendario=true"
+    )
     assert not peticion("GET", calendario, persona)["filas"]
     peticion("POST", "/planificacion/publicar", persona, dict(ids=[hid]), 403)
     peticion("POST", "/planificacion/publicar", guardia, dict(ids=[hid]), 403)

@@ -7,10 +7,11 @@ from secrets import token_hex
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path.cwd()))
-from migrar import pruebas
-from app.core import database, jwt_local
-from sqlalchemy import text
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from app.core import database, jwt_local
+from migrar import pruebas
 
 motor = pruebas()
 database.engine = motor

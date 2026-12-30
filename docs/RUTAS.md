@@ -7,7 +7,7 @@ En el servidor integrado, anteponer /api a las rutas de esta tabla. En la ejecuc
 | Estado y autenticación | GET /, POST /login | Público |
 | Sesión | GET /me, PUT /me/password, POST /logout | Titular autenticado |
 | Roles | GET /roles | Administrador |
-| Directorio y cuentas | GET y POST /usuarios, PUT /usuarios/{id} | Administrador |
+| Directorio y cuentas | GET y POST /usuarios, PUT /usuarios/{id}, GET /usuarios/{id}/foto | Administrador |
 | Fichas | GET y POST /pasantes, PUT /pasantes/{id} | Administrador |
 | Calendario administrativo | GET y POST /horarios, PUT /horarios/{id}, POST /horarios/{id}/cancelar, GET /horarios/{id}/versiones | Administrador |
 | Catálogo | GET /horarios/tipos, GET y POST /catalogo | Administrador |

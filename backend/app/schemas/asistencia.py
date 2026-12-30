@@ -1,5 +1,8 @@
+"""Datos que recibe la asistencia: ajustes de un turno y reglas generales."""
+
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 # La versión representa el último ajuste que vio Docencia. El servidor la compara antes de

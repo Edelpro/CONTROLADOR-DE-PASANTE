@@ -1,12 +1,15 @@
-from subprocess import Popen
+import json
+import socket
+import sys
 from pathlib import Path
+from subprocess import Popen
 from time import sleep
 from urllib.request import urlopen
-import socket, sys, json
 
 sys.path.insert(0, str(Path.cwd()))
-from migrar import pruebas
 from sqlalchemy import text
+
+from migrar import pruebas
 
 
 def revisar():

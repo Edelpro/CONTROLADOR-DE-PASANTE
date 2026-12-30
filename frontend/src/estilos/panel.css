@@ -1,0 +1,842 @@
+/* Piezas del panel: menú, accesos del Inicio, gráfico, indicadores, ventanas y agenda por horas. */
+
+:root {
+  --doc-bosque: #294c40;
+  --doc-petroleo: #35544f;
+  --doc-oro: #c5a14a;
+  --doc-fondo: #e4eeec;
+  --ux-linea: #dce5e1;
+  --ux-suave: #60736e;
+}
+
+.dashboard {
+  background: #f3f7f6;
+  color: var(--doc-bosque);
+  font-feature-settings: 'tnum' 1;
+}
+
+.dashboard .sidebar {
+  border-radius: 0;
+  top: 0;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  background: white;
+  border-right: 1px solid var(--ux-linea);
+  color: var(--doc-bosque);
+  padding: 27px 16px;
+  gap: 18px;
+}
+
+.dashboard .sidebar .brand,
+.dashboard .sidebar .brand strong,
+.dashboard :is(.nav-item, .logout) {
+  color: var(--doc-bosque);
+}
+
+.dashboard .sidebar .brand div > span,
+.dashboard .sidebar-user span {
+  color: var(--ux-suave);
+}
+
+.dashboard .sidebar-user {
+  padding: 8px 0 16px;
+  border-color: var(--ux-linea);
+}
+
+.dashboard .sidebar-user strong {
+  max-width: 100%;
+  font-size: 14px;
+}
+
+.dashboard .sidebar .avatar {
+  background: var(--doc-fondo);
+  color: var(--doc-bosque);
+  font-weight: 750;
+  border: 1px solid #cadad4;
+}
+
+.dashboard .sidebar nav {
+  gap: 6px;
+}
+
+.dashboard .sidebar :is(.nav-item, .logout) {
+  font-weight: 550;
+  padding: 12px 14px;
+  transition: background 0.14s;
+}
+
+.dashboard .sidebar :is(.nav-item, .logout):hover {
+  background: var(--doc-fondo);
+  color: #294c40;
+}
+
+.dashboard .sidebar .nav-item.current {
+  background: var(--doc-bosque);
+  color: white;
+  box-shadow: inset 4px 0 var(--doc-oro);
+}
+
+.dashboard .nav-item.current span {
+  color: #e9d297;
+}
+
+.dashboard .dash-main {
+  padding: 32px 26px 20px 0;
+}
+
+.dashboard .dash-heading {
+  margin-bottom: 23px;
+  gap: 18px;
+}
+
+.dashboard .dash-heading h1 {
+  font-weight: 710;
+  font-size: clamp(25px, 2.35vw, 35px);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  margin: 5px 0;
+  color: #19382e;
+}
+
+.dashboard .dash-heading .muted {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dashboard .dash-heading .role-name {
+  color: var(--doc-petroleo);
+}
+
+.dashboard :is([role='alert'], .error) {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.dashboard [role='alert'] {
+  color: #912e29;
+  border: 1px solid #ebc8c4;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 14px;
+  background: #fff6f4;
+}
+
+.dashboard button:disabled {
+  opacity: 0.55;
+}
+
+.ux-accesos {
+  display: grid;
+  margin: 0 0 22px;
+}
+
+.ux-accesos button {
+  background: white;
+  border: 1px solid var(--ux-linea);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--doc-bosque);
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+
+.ux-accesos button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px #294c4010;
+  border-color: #9bb5aa;
+}
+
+.ux-accesos button svg {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #e4eeec;
+}
+
+.ux-accesos button:nth-child(4n + 2) svg {
+  background: #f9efd8;
+  color: #755a1f;
+}
+
+.ux-accesos button:nth-child(4n + 3) svg {
+  background: #e2eddc;
+  color: #35544f;
+}
+
+.ux-accesos button b {
+  font-size: 21px;
+  margin-left: auto;
+}
+
+.ux-accesos strong,
+.ux-accesos small {
+  display: block;
+}
+
+.ux-accesos strong {
+  font-size: 16px;
+}
+
+.ux-accesos small {
+  color: var(--ux-suave);
+  margin-top: 5px;
+}
+
+.ux-grafico {
+  border: 1px solid var(--ux-linea);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.ux-grafico p {
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+.ux-grafico i {
+  display: inline-block;
+  background: #a6c2b9;
+  border-radius: 50%;
+  height: 9px;
+  width: 9px;
+}
+
+.ux-grafico i + i {
+  background: #294c40;
+  margin-left: 14px;
+}
+
+.ux-grafico > div {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.ux-grafico article > div {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  justify-content: center;
+  height: 108px;
+  background: repeating-linear-gradient(0deg, #e4eeec 0 1px, transparent 1px 35px);
+}
+
+.ux-grafico b {
+  width: 20%;
+  background: #a6c2b9;
+  border-radius: 4px 4px 0 0;
+}
+
+.ux-grafico b + b {
+  background: var(--doc-bosque);
+}
+
+.ux-grafico span {
+  color: #50675f;
+  font-size: 12px;
+}
+
+.dashboard .doc {
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #19382e06;
+  gap: 18px;
+  padding: 20px;
+}
+
+.dashboard .doc header small {
+  font-size: 10px;
+  color: var(--ux-suave);
+}
+
+.dashboard .doc header h2 {
+  font-size: 22px;
+}
+
+.dashboard .doc .doc-form {
+  align-items: end;
+}
+
+.dashboard .doc .doc-form :is(select, input) {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #d2dfda;
+  min-height: 40px;
+}
+
+.dashboard .doc .ux-filtros {
+  background: #f6faf8;
+  padding: 16px;
+  border: 1px solid var(--ux-linea);
+  border-radius: 12px;
+  gap: 14px;
+}
+
+.dashboard .doc .ux-filtros label {
+  min-width: 0;
+  flex: 1 1 176px;
+}
+
+.dashboard .doc .ux-filtros button,
+.dashboard .doc header button:first-of-type {
+  color: #35544f;
+  background: white;
+  border: 1px solid #d2dfda;
+}
+
+.dashboard .doc .doc-metricas {
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  gap: 12px;
+}
+
+.dashboard .doc .doc-metricas article {
+  background: #fff;
+  border: 1px solid var(--ux-linea);
+  border-top: 3px solid #b2cac0;
+  border-radius: 11px;
+  padding: 15px;
+  color: var(--doc-bosque);
+}
+
+.dashboard .doc .doc-metricas article:first-child {
+  background: #294c40;
+  color: white;
+  border-color: #294c40;
+}
+
+.dashboard .doc .doc-metricas article:nth-child(2) {
+  background: #e4eeec;
+  border-color: #c5dcd6;
+}
+
+.dashboard .doc .doc-metricas article:nth-child(3) {
+  background: #fcf6e6;
+  border-color: #e3ca8f;
+}
+
+.dashboard .doc .doc-metricas article strong {
+  font-size: 24px;
+}
+
+.dashboard .doc table {
+  font-size: 13px;
+  min-width: 820px;
+}
+
+.dashboard .doc th {
+  background: #eef4f2;
+  color: #35544f;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 15px 14px;
+}
+
+.dashboard .doc td {
+  padding: 15px 14px;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.dashboard .doc td small {
+  display: block;
+  min-width: 106px;
+}
+
+.ux-identidad {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.ux-identidad span {
+  display: grid;
+  place-items: center;
+  min-width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #e4eeec;
+  color: #35544f;
+  font-weight: 700;
+}
+
+.ux-etiqueta {
+  border-radius: 22px;
+  background: #e4eeec;
+  color: #294c40;
+  padding: 5px 9px;
+  display: inline-block;
+  font-size: 12px;
+}
+
+.ux-etiqueta:is([data-estado='Incompleta'], [data-estado='Ausente']) {
+  background: #fff0ed;
+  color: #942c24;
+}
+
+.ux-etiqueta:is([data-estado='En alimentación'], [data-estado='Salida pendiente']) {
+  background: #fff2cd;
+  color: #6e4808;
+}
+
+.dashboard .doc progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #294c40;
+}
+
+.ux-tools,
+.ux-periodo,
+.ux-pie,
+.ux-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.ux-tools {
+  padding: 12px 0 16px;
+}
+
+.ux-tools [role='group'] {
+  background: #edf3f1;
+  border-radius: 10px;
+  padding: 4px;
+  display: flex;
+  gap: 4px;
+}
+
+.dashboard :is(.ux-tools, .ux-modal, .ux-periodo) button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  background: white;
+  border: 1px solid #cedbd7;
+  border-radius: 9px;
+  padding: 10px 16px;
+  color: #294c40;
+  min-height: 40px;
+}
+
+.dashboard .ux-tools [role='group'] button {
+  border: 0;
+  min-height: 35px;
+  padding: 6px 16px;
+  background: transparent;
+}
+
+.dashboard .ux-tools button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 6px #162f261a;
+}
+
+.dashboard .ux-tools button.ux-principal,
+.dashboard .ux-modal .ux-principal {
+  background: #294c40;
+  color: white;
+  border-color: #294c40;
+}
+
+.dashboard .ux-tools button:hover,
+.dashboard .ux-periodo button:hover {
+  box-shadow: inset 0 -3px #c5a14a;
+}
+
+.dashboard .horarios-panel.agenda {
+  padding: 18px 20px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid var(--ux-linea);
+}
+
+.dashboard .agenda .horarios-barra {
+  background: #f6faf8;
+  color: #294c40;
+  margin: 0;
+  border-radius: 10px;
+  border: 1px solid #dde6e3;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard .agenda .horarios-barra :is(h3, button) {
+  color: #294c40;
+}
+
+.dashboard .agenda .horarios-barra button {
+  background: #fff;
+  border: 1px solid #cddcd7;
+  border-radius: 8px;
+}
+
+.dashboard .agenda .horarios-barra button:hover {
+  background: #e4eeec;
+}
+
+.dashboard .agenda [hidden] {
+  display: none !important;
+}
+
+.ux-leyenda {
+  margin: 14px 0;
+}
+
+.ux-leyenda summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.ux-modal {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  border-radius: 20px;
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: #fff;
+  padding: 0;
+  margin: auto;
+  color: #294c40;
+  box-shadow: 0 20px 65px #12262133;
+}
+
+.ux-modal::backdrop {
+  background: #102d257a;
+  backdrop-filter: blur(3px);
+}
+
+.ux-modal form {
+  display: grid;
+  gap: 15px;
+  padding: 24px;
+}
+
+.ux-modal h2 {
+  font-size: 23px;
+  margin: 0;
+}
+
+.ux-modal label,
+.ux-periodo label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #35544f;
+  min-width: 0;
+}
+
+.ux-modal :is(input, select),
+.ux-periodo input {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #b7cbc5;
+  border-radius: 9px;
+  background: white;
+  padding: 11px;
+  min-height: 42px;
+  color: #28483e;
+}
+
+.ux-modal :is(input, select) {
+  width: 100%;
+}
+
+.ux-modal p {
+  background: #e4eeec;
+  border-radius: 10px;
+  padding: 11px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ux-modal p.ux-aviso {
+  background: #fff2d8;
+  color: #754b14;
+}
+
+.ux-par,
+.agenda .ux-modal .horarios-filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+}
+
+.ux-pie {
+  justify-content: flex-end;
+  border-top: 1px solid #dce5e1;
+  padding-top: 15px;
+}
+
+.ux-periodo {
+  justify-content: flex-start;
+  padding: 12px 0;
+  gap: 7px;
+}
+
+.ux-periodo label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.ux-scroll {
+  overflow: auto;
+  max-height: 72vh;
+  border: 1px solid #dce5e1;
+  border-radius: 14px;
+}
+
+.ux-semana {
+  display: grid;
+  background: white;
+  isolation: isolate;
+}
+
+.ux-semana > b,
+.ux-semana > button {
+  border: 0;
+  padding: 14px 4px;
+  color: #294c40;
+  background: #f3f8f6;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ux-semana > button:hover {
+  background: #e4eeec;
+}
+
+.ux-semana aside {
+  background: white;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.ux-semana aside span {
+  height: 35px;
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  color: #577369;
+  padding-top: 4px;
+}
+
+.ux-dia {
+  height: 840px;
+  position: relative;
+  border-left: 1px solid #e0e9e6;
+  background: repeating-linear-gradient(to bottom, #dfeae6 0 1px, transparent 1px 35px);
+}
+
+.ux-dia:last-child {
+  background-color: #f6f9f8;
+}
+
+.ux-dia .ux-jornada {
+  position: absolute;
+  border: 1px solid white;
+  border-left: 4px solid #294c40;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  padding: 9px;
+  text-align: left;
+  color: #172f29;
+  font-size: 13px;
+}
+
+.ux-jornada strong,
+.ux-jornada span,
+.ux-jornada small {
+  padding: 2px 4px;
+  background: #ffffffd9;
+  border-radius: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ux-jornada:focus-visible {
+  z-index: 1;
+}
+
+.ux-plan footer {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+@media (max-width: 1050px) {
+  .dashboard .dash-main {
+    padding: 22px 16px 20px 0;
+  }
+}
+
+@media (max-width: 740px) {
+  .dashboard .sidebar {
+    position: static;
+    border-radius: 16px;
+    min-height: auto;
+    max-height: none;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .dashboard .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .dashboard .dash-main {
+    padding: 18px 0;
+  }
+
+  .dashboard .dash-heading {
+    margin-inline: 4px;
+  }
+
+  .ux-accesos button {
+    align-items: start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .ux-accesos b {
+    display: none;
+  }
+
+  .ux-accesos button svg {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+
+  .dashboard .doc,
+  .dashboard .horarios-panel.agenda {
+    padding: 12px;
+  }
+
+  .ux-par,
+  .agenda .ux-modal .horarios-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .ux-modal form {
+    padding: 16px;
+  }
+
+  .ux-periodo label {
+    margin: 0;
+    flex-wrap: wrap;
+  }
+
+  .ux-tools > button {
+    width: 100%;
+  }
+
+  .ux-grafico {
+    padding: 12px;
+  }
+
+  .ux-grafico > div {
+    gap: 3px;
+  }
+
+  .ux-grafico span,
+  .ux-grafico small {
+    font-size: 10px;
+  }
+
+  .dashboard .doc .doc-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard .doc .doc-metricas article {
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding: 10px;
+  }
+}
+
+@media print {
+  .ux-accesos,
+  .ux-tools,
+  .ux-periodo {
+    display: none !important;
+  }
+
+  .doc .doc-tabla tr[hidden] {
+    display: table-row !important;
+  }
+}
+
+.ux-vencimientos {
+  margin: 16px 0;
+  border: 1px solid var(--ux-linea);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.ux-vencimientos summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ux-vencimientos summary strong {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 9px;
+  background: #f8efd6;
+  border-radius: 20px;
+}
+
+.ux-vencimientos ul {
+  max-height: 235px;
+  overflow-y: auto;
+  padding: 0 8px 0 0;
+  margin: 12px 0 0;
+}
+
+.ux-vencimientos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--ux-linea);
+  padding: 10px 0;
+  font-size: 13px;
+  gap: 10px;
+}
+
+.ux-vencimientos time {
+  color: var(--ux-suave);
+}
+
+.dashboard .sidebar .nav-item span {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

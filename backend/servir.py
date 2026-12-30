@@ -1,8 +1,10 @@
 """Servidor local de la compilación del frontend y la API institucional."""
 
 from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+
 from app.main import app
 
 dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"

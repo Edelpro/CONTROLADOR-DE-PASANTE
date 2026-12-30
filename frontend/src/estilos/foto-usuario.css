@@ -1,0 +1,27 @@
+/* Foto o iniciales de una persona en los directorios. */
+
+.foto-directorio {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e4eeec;
+  color: #294c40;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.foto-directorio img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto-directorio.foto-edicion {
+  width: 86px;
+  height: 86px;
+  align-self: center;
+}

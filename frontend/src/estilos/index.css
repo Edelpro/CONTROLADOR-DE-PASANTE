@@ -1,0 +1,28 @@
+/*
+ * Todos los estilos entran por este archivo y se aplican en este orden. Cuando dos reglas tienen la
+ * misma fuerza gana la última, así que mover una línea puede cambiar el aspecto de una pantalla.
+ * La primera línea de cada archivo dice qué parte de la aplicación controla.
+ */
+
+/* Lo que comparten todas las pantallas */
+@import './base.css';
+@import './acceso.css';
+@import './panel.css';
+@import './modulos.css';
+@import './formularios-tablas.css';
+@import './estructura.css';
+@import './adaptable.css';
+@import './claridad.css';
+
+/* Una pantalla o una pieza concreta */
+@import './usuarios.css';
+@import './foto-usuario.css';
+@import './tabla-usuarios.css';
+@import './pasantes.css';
+@import './credencial.css';
+@import './horarios.css';
+@import './agenda.css';
+@import './reloj-jornada.css';
+@import './jornadas.css';
+@import './escaner.css';
+@import './ayuda.css';

@@ -1,3 +1,5 @@
+/** Jornadas de asistencia tal como las calcula el servidor. */
+
 export type Jornada = {
   grupo: string|null
   cierre: string
@@ -47,3 +49,33 @@ export type Consulta = {
 }
 type Ficha = { nombre: string; universidad: string; carrera: string; servicio: string; fecha_fin: string }
 export type Panel = { indicadores: Record<string, number>; activos?: Ficha[]; proximos?: Ficha[] }
+
+/** Una marca del lector junto con la entrada y la salida reales de su turno. */
+export type RegistroQR = {
+  id: number
+  id_horario: number
+  entrada_real: string | null
+  salida_real: string | null
+  fin_previsto: string
+  servicio: string
+  instante: string
+  novedad: string
+  accion: string
+  nombre: string
+  responsable: string
+}
+
+/** Campos por los que se pueden agrupar las jornadas en el Inicio y en los reportes. */
+export type Dimension = 'universidad' | 'carrera' | 'servicio' | 'nombre'
+
+/** Lo que se elige en la barra de filtros. Un texto vacío significa «todos». */
+export type Filtros = {
+  desde: string
+  hasta: string
+  servicio: string
+  grupo: string
+  universidad: string
+  carrera: string
+  pasante: string
+  estado: string
+}

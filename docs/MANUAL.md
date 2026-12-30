@@ -1,5 +1,11 @@
 # Guía rápida del Departamento de Docencia
 
+## Ayuda dentro del programa
+
+Cada sección tiene arriba el botón «¿Cómo se usa?». Muestra los pasos en orden y un glosario con las palabras del sistema, como borrador, jornada o salida pendiente.
+
+Para abrir el sistema en el equipo donde está instalado, haz doble clic en Iniciar-Sistema.cmd.
+
 ## Acceso y mensajes
 
 Usa tu cédula de diez dígitos con el cero inicial cuando corresponda. Las cuentas de administración previamente configuradas pueden utilizar su alias. La opción Mostrar permite verificar la escritura de la clave. Ante un bloqueo por intentos repetidos, espera el período de bloqueo. Mi perfil permite cambiar la clave y cierra las sesiones de la cuenta.
@@ -38,7 +44,7 @@ En Escáner de códigos QR elige Cámara y activa el permiso en un origen seguro
 
 El Inicio muestra primero el próximo turno, con la fecha, la hora, el servicio y el acceso a la credencial.
 
-Consulta Mi horario para revisar las instrucciones del turno. Abre Credencial QR personal y presenta el mismo QR al guardia en cada movimiento. Si Docencia acaba de emitirlo o reemplazarlo, pulsa Actualizar credencial. Esta opción consulta el QR vigente. Si falta la credencial o se extravió, avisa a Docencia. No compartas capturas. Revisa las marcas en Mi asistencia e informa a Docencia de cualquier novedad indicando fecha y turno.
+Consulta Mi horario para revisar los turnos del mes. Las flechas cambian de mes. Abre Credencial QR personal y presenta el mismo QR al guardia en cada movimiento. Si Docencia acaba de emitirlo o reemplazarlo, pulsa Actualizar credencial. Esta opción consulta el QR vigente. Si falta la credencial o se extravió, avisa a Docencia. No compartas capturas. Revisa las marcas en Mi asistencia e informa a Docencia de cualquier novedad indicando fecha y turno.
 
 ## Lectura de indicadores
 

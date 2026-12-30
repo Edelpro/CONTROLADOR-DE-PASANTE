@@ -1,0 +1,1388 @@
+/* Adaptación a teléfono y tableta, fichas en lugar de tablas e impresión. */
+
+/* Reglas de interfaz compartidas para los módulos cargados bajo demanda. */
+.dashboard .nav-movil {
+  display: none;
+}
+
+.dashboard .dash-main,
+.dashboard .dash-main > *,
+.dashboard .dash-heading > div,
+.dashboard .qwork > *,
+.dashboard .doc-form > *,
+.dashboard .doc-tabla,
+.dashboard .tabla-usuarios,
+.dashboard .pasante-card {
+  min-width: 0;
+}
+
+.dashboard :is(.dash-heading h1, .sidebar-user strong, .pasante-card strong, .perfil-docencia, .qlog details, .doc article, .doc dialog h2) {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .dash-heading .role-name {
+  font-size: 12px;
+  letter-spacing: .03em;
+}
+
+.dashboard .dash-heading h1:focus {
+  outline: 0;
+}
+
+.dashboard :is(button, summary, select):enabled {
+  cursor: pointer;
+}
+
+.dashboard button:disabled {
+  cursor: not-allowed;
+}
+
+.dashboard :is(input, select, textarea, button, summary, a, [tabindex]):focus-visible,
+.login-layout :is(button, input):focus-visible {
+  outline: 3px solid #ae8635;
+  outline-offset: 3px;
+}
+
+.dashboard :is(label, button, input, select) {
+  max-width: 100%;
+}
+
+.dashboard .sidebar .nav-item {
+  overflow-wrap: anywhere;
+}
+
+.dashboard :is(.doc-form, .qlog, .qbox, .ux-consulta, .tabla-usuarios, .perfil-docencia, .pasante-card) :is(button, summary) {
+  touch-action: manipulation;
+}
+
+.dashboard :is(.doc-form, .qlog, .qbox, .ux-consulta, .tabla-usuarios, .perfil-docencia, .pasante-card) summary {
+  cursor: pointer;
+  line-height: 1.5;
+  padding-block: 5px;
+}
+
+.dashboard .doc .doc-form input[type=checkbox],
+.dashboard .qverificar input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 4px 0;
+  padding: 0;
+  accent-color: #294c40;
+  justify-self: start;
+}
+
+.dashboard .doc .doc-form label:has(input[type=checkbox]) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+}
+
+.dashboard .doc .doc-form input[type=color] {
+  padding: 4px;
+  min-width: 54px;
+}
+
+.dashboard .doc .doc-form :is(input, select, textarea) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dashboard .doc :is(.doc-form) button,
+.dashboard .doc .doc-btn,
+.dashboard .sidebar .logout,
+.dashboard .qbox .qmini {
+  min-height: 37px;
+}
+
+.dashboard .doc .doc-form :is(input, select, textarea):focus-visible {
+  outline-offset: 1px;
+}
+
+.dashboard .doc dialog {
+  min-width: 0;
+  max-inline-size: min(94vw, 780px);
+  max-block-size: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dashboard .doc dialog .doc-form {
+  min-width: 0;
+  row-gap: 15px;
+}
+
+.dashboard .doc.administracion-ficha {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+}
+
+.dashboard .doc.administracion-ficha > button,
+.dashboard .doc .tabla-filtros button {
+  min-height: 37px;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.dashboard .tabla-usuarios .tabla-filtros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.dashboard .tabla-usuarios .tabla-filtros button {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 4px;
+  font-size: 13px;
+  line-height: 1.25;
+  min-height: 37px;
+  white-space: normal;
+}
+
+.dashboard .doc-form button:disabled,
+.dashboard .pasante-card button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.dashboard .doc-form input::placeholder,
+.dashboard .usuario-card input::placeholder,
+.dashboard .pasante-card input::placeholder,
+.dashboard .reloj-buscador input::placeholder {
+  color: #677a72;
+  opacity: 1;
+}
+
+.dashboard .fichas-personal :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .fichas-personal :is(.doc, .qr-acceso) {
+  margin: 0;
+}
+
+.dashboard .fichas-personal tr[hidden] {
+  display: none !important;
+}
+
+.dashboard .fichas-personal th {
+  text-align: left;
+}
+
+.dashboard .fichas-personal td[data-titulo="Ficha"] {
+  min-width: 124px;
+}
+
+.dashboard .fichas-personal .tabla-persona > div {
+  min-width: 0;
+}
+
+.dashboard .fichas-personal .tabla-persona strong {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc.perfil-docencia {
+  max-width: 880px;
+  padding: clamp(18px, 2.4vw, 32px);
+}
+
+.dashboard .perfil-docencia h2 {
+  font-size: 20px;
+}
+
+.dashboard .perfil-docencia h3 {
+  border-top: 1px solid #dee7e2;
+  padding-top: 21px;
+  font-size: 17px;
+}
+
+.dashboard .perfil-docencia > p {
+  color: #576e65;
+  margin-top: -9px;
+  line-height: 1.6;
+}
+
+.dashboard .perfil-docencia .doc-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard .perfil-docencia .doc-form label:first-child {
+  grid-column: 1/-1;
+}
+
+.dashboard .perfil-docencia .doc-form button {
+  width: fit-content;
+  grid-column: 1/-1;
+  min-height: 43px;
+  margin-top: 5px;
+}
+
+.dashboard .perfil-docencia .doc-form label {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.dashboard .qbox.qidentity,
+.dashboard .qrdesk .respuesta-qr {
+  scroll-margin-block: 14px;
+}
+
+.dashboard .respuesta-qr:empty {
+  display: none;
+}
+
+.dashboard .qpass > svg {
+  height: auto;
+  max-width: 100%;
+  background: white;
+  min-height: 0;
+}
+
+.dashboard .qpass :is(h3, p) {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.dashboard .qrdesk .qverificar {
+  cursor: pointer;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.dashboard .qrdesk .qbox .qtabs button {
+  min-height: 40px;
+  white-space: normal;
+}
+
+.dashboard .qrdesk .qlog summary {
+  white-space: normal;
+  line-height: 1.55;
+}
+
+.dashboard .agenda .horario-turno {
+  height: auto;
+  min-width: 0;
+}
+
+.dashboard .agenda .horario-turno :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc .ux-grafico > div {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.dashboard .doc :is(.ux-grafico article, .ux-grafico article > div) {
+  min-width: 0;
+}
+
+.dashboard .doc .ux-grafico span {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc .ux-hoy .ux-novedades small {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .doc .ux-hoy .ux-novedades button {
+  min-height: 40px;
+}
+
+.dashboard .doc.ux-consulta :is(.ux-filtros, .ux-exportar) :is(input, select) {
+  text-overflow: ellipsis;
+}
+
+.dashboard .ux-consulta.ux-reportes .ux-accionesReporte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dashboard .ux-consulta.ux-reportes .ux-accionesReporte > button {
+  width: auto;
+  min-height: 40px;
+}
+
+.dashboard .doc details summary {
+  text-underline-offset: 4px;
+}
+
+.dashboard .agenda .ux-scroll:focus-visible {
+  outline-offset: 1px;
+}
+
+@media (min-width: 981px) and (max-width: 1190px) {
+  .dashboard {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .dashboard .sidebar {
+    padding: 20px 12px;
+  }
+
+  .dashboard .dash-main {
+    padding-right: 15px;
+  }
+}
+
+@media (max-height: 795px) and (min-width: 981px) {
+  .dashboard .sidebar {
+    padding-block: 18px;
+    gap: 13px;
+  }
+
+  .dashboard .sidebar .sidebar-user {
+    padding-block: 3px 12px;
+  }
+
+  .dashboard .sidebar .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dashboard .sidebar nav {
+    gap: 3px;
+  }
+
+  .dashboard .sidebar nav .nav-item {
+    padding-block: 10px;
+  }
+}
+
+@media (max-width: 980px) {
+  .dashboard {
+    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard .sidebar {
+    padding: 10px 14px;
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    align-items: center;
+    justify-content: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
+    border: 1px solid #d9e6df;
+    border-radius: 14px;
+  }
+
+  .dashboard .sidebar .brand {
+    min-width: 0;
+    gap: 9px;
+    justify-self: start;
+  }
+
+  .dashboard .sidebar .brand .brand-mark {
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+  }
+
+  .dashboard .sidebar .brand strong {
+    font-size: 11px;
+    letter-spacing: .45px;
+  }
+
+  .dashboard .sidebar .brand div > span {
+    display: block;
+    font-size: 11px;
+  }
+
+  .dashboard .sidebar .nav-movil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #294c40;
+    background: #f2f7f5;
+    border: 1px solid #d4e2dc;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font: 650 14px system-ui;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .dashboard .sidebar .nav-movil[aria-expanded=true] {
+    color: white;
+    background: #294c40;
+  }
+
+  .dashboard .sidebar[data-visible=false] :is(nav, .logout, .sidebar-user) {
+    display: none;
+  }
+
+  .dashboard .sidebar[data-visible=true] nav {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    overflow: visible;
+    gap: 7px;
+    white-space: normal;
+    margin: 0;
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .dashboard .sidebar[data-visible=true] nav .nav-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    min-width: 0;
+    min-height: 45px;
+    padding: 10px;
+    gap: 8px;
+    border: 1px solid #e2eae6;
+    border-radius: 9px;
+    white-space: normal;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .dashboard .sidebar[data-visible=true] nav .nav-item span {
+    flex: 0 0 19px;
+    width: 19px;
+  }
+
+  .dashboard .sidebar[data-visible=true] .sidebar-user {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    flex-flow: row wrap;
+    gap: 6px 10px;
+    grid-column: 1/-1;
+    margin: 10px 0;
+    padding: 10px 0;
+    border-block: 1px solid #e4ebe8;
+    min-width: 0;
+  }
+
+  .dashboard .sidebar[data-visible=true] .sidebar-user strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  .dashboard .sidebar[data-visible=true] .avatar {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .dashboard .sidebar[data-visible=true] .logout {
+    grid-column: 1/-1;
+    grid-row: auto;
+    justify-self: end;
+    width: auto;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    min-height: 42px;
+    margin: 10px 0 0;
+    font-size: 13px;
+    gap: 7px;
+  }
+
+  .dashboard .dash-main {
+    padding: 20px 0 0;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard .dash-heading {
+    margin-inline: 4px;
+    margin-bottom: 17px;
+  }
+
+  .dashboard .dash-heading h1 {
+    font-size: clamp(24px, 4vw, 30px);
+  }
+
+  .dashboard .dash-heading .muted {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .dashboard .dash-heading .role-name {
+    font-size: 12px;
+  }
+
+  .dashboard .ux-accesos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard .ux-accesos button {
+    min-width: 0;
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard .ux-accesos button :is(strong, small) {
+    white-space: normal;
+  }
+
+  .dashboard .doc .doc-form input,
+  .dashboard .doc .doc-form select,
+  .dashboard .agenda .controlesMes :is(input, select),
+  .dashboard .doc.ux-consulta .ux-filtros :is(input, select),
+  .dashboard input,
+  .dashboard select,
+  .dashboard textarea,
+  .login-layout .login-card input {
+    font-size: 16px;
+    min-width: 0;
+  }
+
+  .dashboard .doc dialog button,
+  .dashboard .qrdesk .qmini,
+  .dashboard .doc .doc-form button {
+    min-height: 42px;
+  }
+
+  .dashboard .doc :is(.ux-mas, .ux-distribucion) summary,
+  .dashboard .doc > details > summary {
+    padding: 6px 0;
+    line-height: 1.45;
+  }
+
+  .dashboard .agenda .horarios-acciones > .doc {
+    flex-basis: auto;
+  }
+
+  .dashboard .doc .doc-form {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard .sidebar[data-visible=true] nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard .sidebar[data-visible=true] nav .nav-item {
+    font-size: 13px;
+    padding: 9px 8px;
+    gap: 7px;
+  }
+
+  .dashboard .sidebar .nav-item svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dashboard .sidebar .nav-movil {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+
+  .dashboard .sidebar .brand strong {
+    font-size: 10px;
+  }
+
+  .dashboard .dash-main {
+    padding-top: 16px;
+  }
+
+  .dashboard .sidebar .brand div > span {
+    display: block;
+    font-size: 10px;
+  }
+
+  .dashboard .dash-heading .muted {
+    font-size: 13px;
+  }
+
+  .dashboard .doc.ux-consulta,
+  .dashboard .qrdesk,
+  .dashboard .usuario-card,
+  .dashboard .pasante-card,
+  .dashboard .tabla-usuarios {
+    max-width: 100%;
+  }
+
+  .dashboard .doc.ux-consulta .ux-exportar {
+    gap: 7px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-exportar > button {
+    flex: 1 1 64px;
+    min-width: 0;
+    min-height: 41px;
+    white-space: normal;
+  }
+
+  .dashboard .doc.ux-consulta .ux-exportar > label {
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+
+  .dashboard .doc.ux-consulta .ux-accionesReporte {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-accionesReporte > button {
+    padding: 9px 6px;
+    min-height: 41px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-accionesReporte button:first-child {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .doc.ux-consulta .ux-filtros .ux-periodos {
+    gap: 8px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-filtros .ux-periodos button {
+    padding-inline: 9px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-consulta-cabecera {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dashboard .doc.ux-consulta .ux-consulta-cabecera > div {
+    margin: 0;
+  }
+
+  .dashboard .doc.ux-consulta .ux-consulta-cabecera button {
+    width: auto;
+  }
+
+  .dashboard .doc.ux-consulta .ux-consulta-cabecera h2 {
+    font-size: 15px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-consulta-cabecera h2:only-child {
+    max-width: 100%;
+  }
+
+  .dashboard .qrdesk .qidentity .qperson {
+    padding: 12px 0;
+  }
+
+  .dashboard .qrdesk .qbox {
+    min-width: 0;
+  }
+
+  .dashboard .qrdesk .qread header {
+    gap: 12px;
+  }
+
+  .dashboard .qrdesk .qread .qscan {
+    min-height: 0;
+    aspect-ratio: 1.08;
+    max-height: 355px;
+    flex: none;
+  }
+
+  .dashboard .qrdesk .qbox.qread .qtabs button {
+    min-height: 44px;
+  }
+
+  .dashboard .qrdesk .qbox :is(.qprimary, .qmini) {
+    min-height: 44px;
+  }
+
+  .dashboard .qrdesk .qbox.qlog .qmini {
+    min-height: 40px;
+  }
+
+  .dashboard .qrdesk .qidentity {
+    scroll-margin-top: 10px;
+  }
+
+  .dashboard .qrdesk .qbox.qread .qhint {
+    font-size: 12px;
+    max-width: 95%;
+    text-align: center;
+  }
+
+  .dashboard .doc.perfil-docencia .doc-form {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard .doc.perfil-docencia .doc-form button {
+    width: 100%;
+  }
+
+  .dashboard .doc.perfil-docencia h2 {
+    font-size: 18px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-hoy .ux-grafico {
+    padding: 12px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-hoy .ux-grafico > div {
+    gap: 3px;
+  }
+
+  .dashboard .doc.ux-consulta .ux-hoy .ux-grafico h3 {
+    font-size: 15px;
+  }
+
+  .dashboard .horarios-panel.agenda .horarios-acciones {
+    justify-content: flex-start;
+  }
+
+  .dashboard :is(.doc, .qbox, .pasante-card, .tabla-usuarios, .usuario-card) dialog {
+    max-width: 94vw;
+    max-height: 88dvh;
+    padding: 16px;
+  }
+
+  .dashboard .doc dialog .doc-form label {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard .doc dialog .doc-form :is(input, select) {
+    min-width: 0;
+  }
+
+  .dashboard .doc dialog .doc-form input[type=checkbox] {
+    width: 20px;
+    min-height: 20px;
+  }
+
+  .dashboard .doc dialog .doc-form button {
+    width: auto;
+    justify-self: start;
+  }
+}
+
+/* Directorios y consultas: columnas en pantalla amplia, fichas con etiquetas al reducir el ancho. */
+.dashboard .pasantes-layout > .pasante-card:last-child {
+  container: directorio / inline-size;
+}
+
+/* El menú lateral ocupa parte de la pantalla. Las tablas se adaptan al ancho útil del módulo. */
+.dashboard .dash-main {
+  container: zona-trabajo / inline-size;
+}
+
+.dashboard .sidebar :is(button, a) {
+  touch-action: manipulation;
+}
+
+.dashboard .solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dashboard .acciones-directorio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dashboard .fichas-personal td[data-titulo="Ficha"] button.qr-acceso {
+  margin: 0;
+}
+
+.dashboard .doc-form.paginador-lista,
+.dashboard .paginador-lista {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  color: #425f55;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dashboard .pasante-tabla .paginador-lista {
+  padding-bottom: 12px;
+}
+
+.dashboard .paginador-lista :is(button, .doc-btn) {
+  margin: 0;
+  width: auto;
+  min-height: 40px;
+  padding: 8px 13px;
+}
+
+.dashboard .tabla-usuarios .tabla-filtros button:focus-visible {
+  outline-offset: 0;
+}
+
+.dashboard .fichas-personal .tabla-persona strong {
+  font-size: 13px;
+}
+
+.dashboard .fichas-personal .tabla-persona small {
+  font-size: 12px;
+}
+
+.dashboard .fichas-personal :is(.tabla-estado, .tabla-rol, .pasante-estado) {
+  font-size: 12px;
+}
+
+.dashboard .pasante-card .pasante-tabla td :is(.doc, .doc button) {
+  min-width: 0;
+}
+
+.dashboard .doc.ux-consulta .ux-registros td summary {
+  min-height: 32px;
+}
+
+.dashboard .doc.ux-consulta .ux-registros td details[open] {
+  min-width: 0;
+}
+
+.dashboard .doc.ux-consulta .ux-registros td:has(details[open]) {
+  white-space: normal;
+}
+
+.dashboard .doc .doc-form input[type=checkbox] {
+  flex: 0 0 20px;
+}
+
+.dashboard .agenda .horarios-acciones .doc > button {
+  white-space: normal;
+}
+
+.dashboard .agenda .ux-scroll {
+  overscroll-behavior-inline: contain;
+}
+
+.dashboard .agenda .ux-modal header {
+  flex-wrap: wrap;
+}
+
+.dashboard .qbox.qread .qscan video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dashboard .qbox.qread .qscan {
+  isolation: isolate;
+}
+
+.dashboard .qrdesk .qlog .qmini {
+  min-height: 38px;
+}
+
+.dashboard .qrdesk .qbox.qidentity .qverificar {
+  min-height: 50px;
+  line-height: 1.5;
+}
+
+.dashboard .qrdesk .qbox.qidentity .qprimary {
+  margin-block: 3px;
+}
+
+.dashboard .qrdesk .qbox.qidentity .qmini {
+  margin-top: 6px;
+}
+
+.dashboard .qrdesk .qbox :is(.qbad, .qgood) {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .qrdesk .qbox .respuesta-qr :is(p, [role=alert]) {
+  margin: 0;
+}
+
+.dashboard .qrdesk .qbox .respuesta-qr:empty {
+  display: none;
+}
+
+.dashboard .sidebar nav .nav-item[aria-current=page] {
+  background: #294c40;
+  color: #fff;
+  box-shadow: inset 4px 0 #c5a14a;
+}
+
+.dashboard .sidebar nav .nav-item[aria-current=page] span {
+  color: #efd488;
+}
+
+.dashboard .sidebar .brand :is(strong, span) {
+  white-space: normal;
+}
+
+.dashboard .doc .ux-mas > summary,
+.dashboard .doc .ux-distribucion > summary,
+.dashboard .doc .reloj-indicadores summary,
+.dashboard .doc .detalle-periodo > summary,
+.dashboard .doc .ux-vencimientos summary {
+  line-height: 1.5;
+}
+
+.dashboard .doc details:not([open]) > summary {
+  cursor: pointer;
+}
+
+.dashboard .dash-heading .muted,
+.dashboard .dash-footer {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .dash-footer {
+  line-height: 1.5;
+  padding: 24px 8px 14px;
+}
+
+@container zona-trabajo (max-width: 930px) {
+  .dashboard .doc .doc-form :is(label, input, select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard .agenda .controlesMes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .dashboard .agenda .controlesMes .selectorDoc {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .doc.ux-consulta .ux-hoy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard .doc.ux-consulta .ux-periodos label {
+    min-width: 0;
+  }
+}
+
+@container (max-width: 920px) {
+  .dashboard .dash-main .fichas-personal.ux-registros {
+    width: 100%;
+  }
+
+  .dashboard .dash-main .doc.ux-consulta .fichas-personal.ux-registros table {
+    min-width: 0;
+  }
+}
+
+@container (max-width: 920px) {
+  .dashboard .dash-main :is(.fichas-personal.ux-registros, .fichas-auditoria, .fichas-resumen),
+  .dashboard .dash-main .pasante-tabla.fichas-personal {
+    max-height: none;
+    overflow: visible;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard .dash-main :is(.ux-registros, .fichas-auditoria, .fichas-resumen, .pasante-tabla).fichas-personal table,
+  .dashboard .dash-main :is(.ux-registros, .fichas-auditoria, .fichas-resumen, .pasante-tabla).fichas-personal tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+.dashboard .tabla-usuarios {
+  container: cuentas / inline-size;
+}
+
+@media screen {
+  @container cuentas (max-width: 560px) {
+    .dashboard .tabla-usuarios .fichas-personal {
+      overflow: visible;
+      max-height: none;
+      border: 0;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal :is(table, tbody) {
+      display: block;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: white;
+      border: 1px solid #dbe6e0;
+      border-radius: 12px;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal tbody td {
+      display: block;
+      min-width: 0;
+      white-space: normal;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal td:first-child {
+      grid-column: 1/-1;
+    }
+
+    .dashboard .tabla-usuarios .tabla-persona {
+      min-width: 0;
+      gap: 11px;
+    }
+
+    .dashboard .tabla-usuarios .tabla-persona small {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard .tabla-usuarios .tabla-iniciales {
+      flex-shrink: 0;
+      align-self: start;
+    }
+
+    .dashboard .tabla-usuarios .fichas-personal .doc button {
+      min-height: 40px;
+    }
+
+    .dashboard .tabla-usuarios .paginador-lista {
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .dashboard .tabla-usuarios .paginador-lista button {
+      min-height: 40px;
+    }
+  }
+
+  @container (max-width: 920px) {
+    .dashboard .dash-main :is(.ux-registros, .fichas-auditoria, .fichas-resumen, .pasante-tabla).fichas-personal thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .dashboard .dash-main :is(.ux-registros, .fichas-auditoria, .fichas-resumen, .pasante-tabla).fichas-personal tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 13px 16px;
+      padding: 16px;
+      border: 1px solid #d8e5de;
+      background: white;
+      border-radius: 12px;
+      margin: 0 0 10px;
+      color: #294c40;
+      break-inside: avoid;
+    }
+
+    .dashboard .dash-main :is(.ux-registros, .fichas-auditoria, .fichas-resumen, .pasante-tabla).fichas-personal tbody tr :is(th, td) {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      line-height: 1.45;
+      border: 0;
+      padding: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: left;
+      font-size: 13px;
+      background: transparent;
+    }
+
+    .dashboard .dash-main .fichas-personal :is(tr > td:first-child, th[scope=row], td[data-titulo="Ficha"], td[data-titulo="Detalle"], td[data-titulo="Registro"]) {
+      grid-column: 1/-1;
+    }
+
+    .dashboard .dash-main .fichas-personal:not(.tabla-scroll) tbody td[data-titulo]::before {
+      content: attr(data-titulo);
+      color: #526a60;
+      display: block;
+      font: 600 12px/1.4 system-ui;
+      margin-bottom: 4px;
+      letter-spacing: .1px;
+    }
+
+    .dashboard .dash-main .fichas-personal td[data-titulo="Pasante"] strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .dashboard .dash-main .doc.ux-consulta .fichas-personal.ux-registros td small {
+      min-width: 0;
+    }
+
+    .dashboard .dash-main .doc.ux-consulta .fichas-personal.ux-registros .marcas-movil {
+      display: none;
+    }
+
+    .dashboard .dash-main .doc.ux-consulta .fichas-personal.ux-registros .ux-identidad strong {
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard .dash-main .doc .fichas-personal details[open] form {
+      min-width: 0;
+      padding: 10px;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .dashboard .dash-main .doc .fichas-personal td summary {
+      padding: 7px 0;
+      min-height: 37px;
+    }
+
+    .dashboard .dash-main .fichas-personal:not(.tabla-scroll) td[data-titulo="Ficha"]::before,
+    .dashboard .dash-main .fichas-personal:not(.tabla-scroll) tbody td[data-titulo="Detalle"]::before {
+      display: none;
+    }
+
+    .dashboard .dash-main .fichas-personal td[data-titulo="Ficha"] .acciones-directorio {
+      display: flex;
+      gap: 9px;
+    }
+
+    .dashboard .dash-main .fichas-personal td[data-titulo="Ficha"] button {
+      min-height: 42px;
+    }
+
+    .dashboard .dash-main .fichas-personal .administracion-ficha {
+      display: block;
+    }
+
+    .dashboard .dash-main .fichas-personal .administracion-ficha dialog {
+      white-space: normal;
+    }
+
+    .dashboard .dash-main .fichas-resumen progress {
+      display: block;
+      width: 100%;
+      max-width: 170px;
+    }
+
+    .dashboard .dash-main .doc .fichas-resumen th[scope=row] {
+      max-width: none;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dce6df;
+    }
+
+    .dashboard .dash-main .fichas-resumen td[data-titulo="Con entrada"] {
+      grid-column: 1/-1;
+    }
+
+    .dashboard .dash-main :is(.fichas-auditoria, .fichas-resumen, .pasante-tabla, .ux-registros).fichas-personal {
+      border: 0;
+      background: transparent;
+    }
+
+    .dashboard .dash-main .fichas-personal tbody tr[hidden] {
+      display: none;
+    }
+
+    .dashboard .dash-main .fichas-personal td[data-titulo="Pasante y turno"] {
+      grid-column: 1/-1;
+    }
+
+    .dashboard .dash-main .fichas-auditoria tr td:last-child {
+      border-top: 1px solid #e2e9e5;
+      padding-top: 10px;
+    }
+
+    .dashboard .dash-main .paginador-lista {
+      margin: 8px 0 14px;
+      justify-content: space-between;
+    }
+  }
+}
+
+@media (pointer: coarse), (max-width: 980px) {
+  .dashboard .dash-main details > summary {
+    min-height: 40px;
+    padding-block: 9px;
+    line-height: 1.5;
+  }
+
+  .dashboard .dash-main .qrdesk .qlog details > summary {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard .sidebar .brand .brand-mark {
+    height: 32px;
+    width: 32px;
+    flex-basis: 32px;
+  }
+
+  .dashboard .sidebar .brand strong {
+    font-size: 10px;
+  }
+
+  .dashboard .sidebar .nav-movil {
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+
+  .dashboard .tabla-usuarios .tabla-filtros button {
+    font-size: 12px;
+  }
+
+  .dashboard .agenda .ux-periodo :is(button, label, b) {
+    max-width: 100%;
+  }
+
+  .dashboard .dash-heading h1 {
+    font-size: 24px;
+    line-height: 1.18;
+  }
+
+  .dashboard .agenda .horarios-acciones button {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard .sidebar .brand div > span {
+    display: none;
+  }
+
+  .dashboard .sidebar .brand strong {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard .sidebar .brand {
+    gap: 6px;
+  }
+
+  .dashboard .tabla-usuarios .tabla-filtros {
+    gap: 1px;
+  }
+
+  .dashboard .tabla-usuarios .tabla-filtros button {
+    font-size: 11px;
+  }
+
+  .dashboard .tabla-usuarios .fichas-personal tbody tr {
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+    padding: 11px;
+  }
+
+  .dashboard .tabla-usuarios .fichas-personal td[data-titulo="Cuenta"] {
+    grid-column: 1/-1;
+  }
+
+  .dashboard .sidebar[data-visible=true] nav {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard .doc.ux-consulta .ux-filtros {
+    padding: 9px;
+  }
+
+  .dashboard :is(.agenda, .doc, .tabla-usuarios, .pasante-card, .usuario-card, .qbox) {
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard .doc.ux-consulta .ux-hoy .ux-grafico span {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .dashboard .sidebar[data-visible=true] nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard .qrdesk .qwork {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dashboard .qrdesk .qbox {
+    padding: 12px;
+  }
+
+  .dashboard .qrdesk .qread header {
+    flex-wrap: wrap;
+  }
+
+  .dashboard .qrdesk .qscan {
+    min-height: 166px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard *,
+  .dashboard *::before,
+  .dashboard *::after,
+  .login-layout * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .dashboard .sidebar,
+  .dashboard .nav-movil {
+    display: none !important;
+  }
+
+  .dashboard,
+  .dashboard .dash-main {
+    container-type: normal;
+  }
+}

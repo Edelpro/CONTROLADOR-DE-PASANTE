@@ -1,57 +1,43 @@
+"""Rutas de las fichas académicas. Solo para Docencia."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import requerir_administrador
 from app.models.usuario import Usuario
-
 from app.schemas.pasante import (
+    PasanteBase,
     PasanteCrear,
+    PasanteListado,
     PasanteRespuesta,
-    PasanteListado
 )
+from app.services import pasante_service
 
-from app.services.pasante_service import (
-    registrar_pasante,
-    listar_pasantes
-)
+router = APIRouter(prefix="/pasantes", tags=["Pasantes"])
 
 
-router = APIRouter(
-    prefix="/pasantes",
-    tags=["Gestión de pasantes"]
-)
-
-
-# Registrar ficha académica
-# La ficha académica utiliza una cuenta ya existente. El servicio verifica que siga activa y que
-# todavía no tenga otra ficha.
-@router.post(
-    "",
-    response_model=PasanteRespuesta,
-    status_code=201
-)
+@router.post("", response_model=PasanteRespuesta, status_code=201)
 def crear_pasante(
     datos: PasanteCrear,
     db: Session = Depends(get_db),
-    administrador: Usuario = Depends(
-        requerir_administrador
-    )
+    admin: Usuario = Depends(requerir_administrador),
 ):
+    return pasante_service.registrar_pasante(db, datos, admin.id_usuario)
 
-    return registrar_pasante(db, datos, administrador.id_usuario)
 
-
-# Consultar pasantes registrados
-@router.get(
-    "",
-    response_model=list[PasanteListado]
-)
+@router.get("", response_model=list[PasanteListado])
 def consultar_pasantes(
-    db: Session = Depends(get_db),
-    administrador: Usuario = Depends(
-        requerir_administrador
-    )
+    db: Session = Depends(get_db), admin: Usuario = Depends(requerir_administrador)
 ):
+    return pasante_service.listar_pasantes(db)
 
-    return listar_pasantes(db)
+
+@router.put("/{id}")
+def editar_pasante(
+    id: int,
+    datos: PasanteBase,
+    db: Session = Depends(get_db),
+    admin: Usuario = Depends(requerir_administrador),
+):
+    return pasante_service.editar_pasante(db, id, datos, admin)

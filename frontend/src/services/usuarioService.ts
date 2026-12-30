@@ -1,20 +1,7 @@
-import { api } from './api'
+/** Consultas y altas de cuentas. */
+import { api, enviar } from './api'
+import type { UsuarioListado } from '../types/usuario'
 
-export type UsuarioListado = {
-  id_usuario: number
-  tiene_foto: boolean
-  cedula: string
-  nombres: string
-  apellidos: string
-  correo: string
-  rol: 'PASANTE' | 'GUARDIA'
-  activo: boolean
-}
+export const listarUsuarios = (token: string) => api<UsuarioListado[]>('/usuarios', {}, token)
 
-export function listarUsuarios(token: string) {
-  return api<UsuarioListado[]>('/usuarios', {}, token)
-}
-
-export function crearUsuario(token: string, datos: Record<string, FormDataEntryValue>) {
-  return api('/usuarios', { method: 'POST', body: JSON.stringify(datos) }, token)
-}
+export const crearUsuario = (token: string, datos: object) => enviar('/usuarios', datos, token)

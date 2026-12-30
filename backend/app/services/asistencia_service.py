@@ -1,23 +1,15 @@
+"""Cálculo de las jornadas: estado, puntualidad, horas y resumen de cada período."""
+
 from collections import Counter
 from datetime import date, datetime, timedelta
 from itertools import pairwise
-from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import text
 
-ZONA = ZoneInfo("America/Guayaquil")
+from app.core.tiempo import ZONA
+
 ACCIONES = ("ENTRADA", "COMIDA", "RETORNO", "SALIDA")
-
-
-# Escribe en la transacción de la operación. Quien confirma el cambio también confirma su
-# registro de auditoría.
-def auditar(db, persona, accion, modulo, descripcion):
-    db.execute(
-        text("""INSERT INTO auditoria(id_usuario,accion,modulo,descripcion)
-                       VALUES(:u,:a,:m,:d)"""),
-        dict(u=persona, a=accion, m=modulo, d=descripcion),
-    )
 
 
 def reglas(db):

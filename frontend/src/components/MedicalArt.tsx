@@ -1,3 +1,4 @@
+/** Ilustración de la pantalla de entrada. Es decorativa. */
 export default function MedicalArt(){
   return <svg className="medical-art" viewBox="0 0 540 365" role="img" aria-label="Ilustración original de profesionales de salud y hospital">
     <defs><linearGradient id="mist" x2="1" y2="1"><stop stopColor="#dce9df"/><stop offset="1" stopColor="#b6cfc0"/></linearGradient></defs>
